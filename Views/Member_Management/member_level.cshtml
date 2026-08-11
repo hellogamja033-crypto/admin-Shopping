@@ -1,0 +1,284 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>회원 레벨관리</h1>
+	
+<form name="frmlist" method="post" action="@Url.Action("SaveMemberLevels", "AdminShop")">
+<div class="information">
+	<h4>회원 레벨 목록</h4>
+	<div class="content">
+<div class="tbl_head01 mart10">
+	<table>
+	<colgroup>
+		<col class="w70">
+		<col class="w170">
+		<col class="w130">
+		<col class="w130">
+		<col>
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col">레벨</th>
+		<th scope="col">레벨명</th>
+		<th scope="col">할인률</th>
+		<th scope="col">절삭</th>
+		<th scope="col">비고</th>
+	</tr>
+	</thead>
+	<tbody class="list" id="member_level_body">
+		<tr class="list0">
+		<td class="bold">
+			Lv.9			<input type="hidden" name="gb_no[0]" value="9">
+			<input type="hidden" name="chk[]" value="0" checked="">
+		</td>
+		<td><input type="text" name="gb_name[0]" value="일반회원" class="frm_input wfull"></td>
+		<td>
+			<input type="text" name="gb_sale[0]" value="0" class="frm_input w70">
+			<select name="gb_sale_rate[0]">
+				<option value="0" selected="selected">%</option>
+				<option value="1">원</option>
+			</select>
+		</td>
+		<td class="tac">
+			<select name="gb_sale_unit[0]">
+				<option value="0" selected="selected">사용안함</option>
+				<option value="10">십원 단위절삭</option>
+				<option value="100">백원 단위절삭</option>
+				<option value="1000">천원 단위절삭</option>
+				<option value="10000">만원 단위절삭</option>
+			</select>
+		</td>
+		<td class="tal">쇼핑몰 이용회원 (최하위)</td>
+	</tr>
+		<tr class="list0">
+		<td class="bold">
+			Lv.8			<input type="hidden" name="gb_no[1]" value="8">
+			<input type="hidden" name="chk[]" value="1" checked="">
+		</td>
+		<td><input type="text" name="gb_name[1]" value="우수회원" class="frm_input wfull"></td>
+		<td>
+			<input type="text" name="gb_sale[1]" value="0" class="frm_input w70">
+			<select name="gb_sale_rate[1]">
+				<option value="0" selected="selected">%</option>
+				<option value="1">원</option>
+			</select>
+		</td>
+		<td class="tac">
+			<select name="gb_sale_unit[1]">
+				<option value="0" selected="selected">사용안함</option>
+				<option value="10">십원 단위절삭</option>
+				<option value="100">백원 단위절삭</option>
+				<option value="1000">천원 단위절삭</option>
+				<option value="10000">만원 단위절삭</option>
+			</select>
+		</td>
+		<td class="tal">쇼핑몰 이용회원</td>
+	</tr>
+		<tr class="list0">
+		<td class="bold">
+			Lv.7			<input type="hidden" name="gb_no[2]" value="7">
+			<input type="hidden" name="chk[]" value="2" checked="">
+		</td>
+		<td><input type="text" name="gb_name[2]" value="특별회원" class="frm_input wfull"></td>
+		<td>
+			<input type="text" name="gb_sale[2]" value="0" class="frm_input w70">
+			<select name="gb_sale_rate[2]">
+				<option value="0" selected="selected">%</option>
+				<option value="1">원</option>
+			</select>
+		</td>
+		<td class="tac">
+			<select name="gb_sale_unit[2]">
+				<option value="0" selected="selected">사용안함</option>
+				<option value="10">십원 단위절삭</option>
+				<option value="100">백원 단위절삭</option>
+				<option value="1000">천원 단위절삭</option>
+				<option value="10000">만원 단위절삭</option>
+			</select>
+		</td>
+		<td class="tal">쇼핑몰 이용회원 (최상위)</td>
+	</tr>
+		<tr class="th_bg">
+		<td class="bold">
+			Lv.6			<input type="hidden" name="gb_no[3]" value="6">
+			<input type="hidden" name="chk[]" value="3" checked="">
+		</td>
+		<td><input type="text" name="gb_name[3]" value="가맹점" class="frm_input wfull"></td>
+		<td>
+			<input type="text" name="gb_sale[3]" value="0" class="frm_input w70">
+			<select name="gb_sale_rate[3]">
+				<option value="0" selected="selected">%</option>
+				<option value="1">원</option>
+			</select>
+		</td>
+		<td class="tac">
+			<select name="gb_sale_unit[3]">
+				<option value="0" selected="selected">사용안함</option>
+				<option value="10">십원 단위절삭</option>
+				<option value="100">백원 단위절삭</option>
+				<option value="1000">천원 단위절삭</option>
+				<option value="10000">만원 단위절삭</option>
+			</select>
+		</td>
+		<td class="tal">가맹점 회원 (최하위)</td>
+	</tr>
+		<tr class="th_bg">
+		<td class="bold">
+			Lv.5			<input type="hidden" name="gb_no[4]" value="5">
+			<input type="hidden" name="chk[]" value="4" checked="">
+		</td>
+		<td><input type="text" name="gb_name[4]" value="지점" class="frm_input wfull"></td>
+		<td>
+			<input type="text" name="gb_sale[4]" value="0" class="frm_input w70">
+			<select name="gb_sale_rate[4]">
+				<option value="0" selected="selected">%</option>
+				<option value="1">원</option>
+			</select>
+		</td>
+		<td class="tac">
+			<select name="gb_sale_unit[4]">
+				<option value="0" selected="selected">사용안함</option>
+				<option value="10">십원 단위절삭</option>
+				<option value="100">백원 단위절삭</option>
+				<option value="1000">천원 단위절삭</option>
+				<option value="10000">만원 단위절삭</option>
+			</select>
+		</td>
+		<td class="tal">가맹점 회원</td>
+	</tr>
+		<tr class="th_bg">
+		<td class="bold">
+			Lv.4			<input type="hidden" name="gb_no[5]" value="4">
+			<input type="hidden" name="chk[]" value="5" checked="">
+		</td>
+		<td><input type="text" name="gb_name[5]" value="" class="frm_input wfull"></td>
+		<td>
+			<input type="text" name="gb_sale[5]" value="0" class="frm_input w70">
+			<select name="gb_sale_rate[5]">
+				<option value="0" selected="selected">%</option>
+				<option value="1">원</option>
+			</select>
+		</td>
+		<td class="tac">
+			<select name="gb_sale_unit[5]">
+				<option value="0" selected="selected">사용안함</option>
+				<option value="10">십원 단위절삭</option>
+				<option value="100">백원 단위절삭</option>
+				<option value="1000">천원 단위절삭</option>
+				<option value="10000">만원 단위절삭</option>
+			</select>
+		</td>
+		<td class="tal">가맹점 회원</td>
+	</tr>
+		<tr class="th_bg">
+		<td class="bold">
+			Lv.3			<input type="hidden" name="gb_no[6]" value="3">
+			<input type="hidden" name="chk[]" value="6" checked="">
+		</td>
+		<td><input type="text" name="gb_name[6]" value="" class="frm_input wfull"></td>
+		<td>
+			<input type="text" name="gb_sale[6]" value="0" class="frm_input w70">
+			<select name="gb_sale_rate[6]">
+				<option value="0" selected="selected">%</option>
+				<option value="1">원</option>
+			</select>
+		</td>
+		<td class="tac">
+			<select name="gb_sale_unit[6]">
+				<option value="0" selected="selected">사용안함</option>
+				<option value="10">십원 단위절삭</option>
+				<option value="100">백원 단위절삭</option>
+				<option value="1000">천원 단위절삭</option>
+				<option value="10000">만원 단위절삭</option>
+			</select>
+		</td>
+		<td class="tal">가맹점 회원</td>
+	</tr>
+		<tr class="th_bg">
+		<td class="bold">
+			Lv.2			<input type="hidden" name="gb_no[7]" value="2">
+			<input type="hidden" name="chk[]" value="7" checked="">
+		</td>
+		<td><input type="text" name="gb_name[7]" value="" class="frm_input wfull"></td>
+		<td>
+			<input type="text" name="gb_sale[7]" value="0" class="frm_input w70">
+			<select name="gb_sale_rate[7]">
+				<option value="0" selected="selected">%</option>
+				<option value="1">원</option>
+			</select>
+		</td>
+		<td class="tac">
+			<select name="gb_sale_unit[7]">
+				<option value="0" selected="selected">사용안함</option>
+				<option value="10">십원 단위절삭</option>
+				<option value="100">백원 단위절삭</option>
+				<option value="1000">천원 단위절삭</option>
+				<option value="10000">만원 단위절삭</option>
+			</select>
+		</td>
+		<td class="tal">가맹점 회원 (최상위)</td>
+	</tr>
+		<tr class="list0">
+		<td class="bold">
+			Lv.1			<input type="hidden" name="gb_no[8]" value="1">
+			<input type="hidden" name="chk[]" value="8" checked="">
+		</td>
+		<td><input type="text" name="gb_name[8]" value="관리자" class="frm_input wfull"></td>
+		<td>
+			<input type="text" name="gb_sale[8]" value="0" class="frm_input w70">
+			<select name="gb_sale_rate[8]">
+				<option value="0" selected="selected">%</option>
+				<option value="1">원</option>
+			</select>
+		</td>
+		<td class="tac">
+			<select name="gb_sale_unit[8]">
+				<option value="0" selected="selected">사용안함</option>
+				<option value="10">십원 단위절삭</option>
+				<option value="100">백원 단위절삭</option>
+				<option value="1000">천원 단위절삭</option>
+				<option value="10000">만원 단위절삭</option>
+			</select>
+		</td>
+		<td class="tal">최고 관리자</td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+	</div>
+</div>
+
+<div class="btn_confirm">
+	<input type="submit" value="저장" class="btn_large">
+</div>
+</form>
+<script>
+    (function () {
+        var rows = @Html.Raw(Json.Encode(ViewBag.MemberLevels ?? new object[0]));
+        var tbody = document.getElementById('member_level_body');
+        if (!tbody) return;
+
+        if (!rows || rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty_table">레벨 데이터가 없습니다.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = rows.map(function (r, idx) {
+            return '' +
+                '<tr class="' + (idx % 2 === 0 ? 'list0' : 'list1') + '">' +
+                '<td class="bold">Lv.' + r.id + '<input type="hidden" name="levelIds" value="' + r.id + '"></td>' +
+                '<td><input type="text" name="levelNames" value="' + (r.name || '') + '" class="frm_input wfull"></td>' +
+                '<td><input type="number" step="0.01" name="discountRates" value="' + (r.discount_rate || 0) + '" class="frm_input w70"> %</td>' +
+                '<td><input type="number" step="0.01" name="pointRates" value="' + (r.point_rate || 0) + '" class="frm_input w70"> %</td>' +
+                '<td class="tal">최소점수 ' + (r.min_score || 0) + '</td>' +
+                '</tr>';
+        }).join('');
+    })();
+</script>
+</div>

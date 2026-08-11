@@ -1,0 +1,323 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>스킨관리_basic</h1>
+	
+<form name="fregform" method="post" action="admin/design/skin1_form_update.php">
+<input type="hidden" name="token" value="">
+
+<div class="information">
+	<h4>상단 메뉴바</h4>
+	<div class="content">
+<div class="tbl_head01">
+	<table class="tablef">
+	<colgroup>
+		<col class="w80">
+		<col class="w180">
+		<col class="w80">
+		<col>
+		<col>
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col">구분</th>
+		<th scope="col">메뉴</th>
+		<th scope="col">TARGET</th>
+		<th scope="col">PC URL</th>
+		<th scope="col">모바일 URL</th>
+	</tr>
+	</thead>
+	<tbody>
+		<tr>
+		<td class="list1">메뉴1</td>
+		<td><input type="text" name="menu_subj[]" value="쇼핑특가" class="frm_input" placeholder="메뉴명"></td>
+		<td>
+			<select name="menu_target[]">
+			<option value="_self" selected="selected">현재창</option>
+			<option value="_blank">새창</option>
+			</select>
+		</td>
+		<td><input type="text" name="menu_href[]" value="/shop/listtype.php?type=1" class="frm_input" placeholder="PC URL"></td>
+		<td><input type="text" name="menu_mobile_href[]" value="/m/shop/listtype.php?type=1" class="frm_input" placeholder="모바일 URL"></td>
+	</tr>
+		<tr>
+		<td class="list1">메뉴2</td>
+		<td><input type="text" name="menu_subj[]" value="베스트셀러" class="frm_input" placeholder="메뉴명"></td>
+		<td>
+			<select name="menu_target[]">
+			<option value="_self" selected="selected">현재창</option>
+			<option value="_blank">새창</option>
+			</select>
+		</td>
+		<td><input type="text" name="menu_href[]" value="/shop/listtype.php?type=2" class="frm_input" placeholder="PC URL"></td>
+		<td><input type="text" name="menu_mobile_href[]" value="/m/shop/listtype.php?type=2" class="frm_input" placeholder="모바일 URL"></td>
+	</tr>
+		<tr>
+		<td class="list1">메뉴3</td>
+		<td><input type="text" name="menu_subj[]" value="신상품" class="frm_input" placeholder="메뉴명"></td>
+		<td>
+			<select name="menu_target[]">
+			<option value="_self" selected="selected">현재창</option>
+			<option value="_blank">새창</option>
+			</select>
+		</td>
+		<td><input type="text" name="menu_href[]" value="/shop/listtype.php?type=3" class="frm_input" placeholder="PC URL"></td>
+		<td><input type="text" name="menu_mobile_href[]" value="/m/shop/listtype.php?type=3" class="frm_input" placeholder="모바일 URL"></td>
+	</tr>
+		<tr>
+		<td class="list1">메뉴4</td>
+		<td><input type="text" name="menu_subj[]" value="인기상품" class="frm_input" placeholder="메뉴명"></td>
+		<td>
+			<select name="menu_target[]">
+			<option value="_self" selected="selected">현재창</option>
+			<option value="_blank">새창</option>
+			</select>
+		</td>
+		<td><input type="text" name="menu_href[]" value="/shop/listtype.php?type=4" class="frm_input" placeholder="PC URL"></td>
+		<td><input type="text" name="menu_mobile_href[]" value="/m/shop/listtype.php?type=4" class="frm_input" placeholder="모바일 URL"></td>
+	</tr>
+		<tr>
+		<td class="list1">메뉴5</td>
+		<td><input type="text" name="menu_subj[]" value="추천상품" class="frm_input" placeholder="메뉴명"></td>
+		<td>
+			<select name="menu_target[]">
+			<option value="_self" selected="selected">현재창</option>
+			<option value="_blank">새창</option>
+			</select>
+		</td>
+		<td><input type="text" name="menu_href[]" value="/shop/listtype.php?type=5" class="frm_input" placeholder="PC URL"></td>
+		<td><input type="text" name="menu_mobile_href[]" value="/m/shop/listtype.php?type=5" class="frm_input" placeholder="모바일 URL"></td>
+	</tr>
+		<tr>
+		<td class="list1">메뉴6</td>
+		<td><input type="text" name="menu_subj[]" value="브랜드샵" class="frm_input" placeholder="메뉴명"></td>
+		<td>
+			<select name="menu_target[]">
+			<option value="_self" selected="selected">현재창</option>
+			<option value="_blank">새창</option>
+			</select>
+		</td>
+		<td><input type="text" name="menu_href[]" value="/shop/brand.php" class="frm_input" placeholder="PC URL"></td>
+		<td><input type="text" name="menu_mobile_href[]" value="/m/shop/brand.php" class="frm_input" placeholder="모바일 URL"></td>
+	</tr>
+		<tr>
+		<td class="list1">메뉴7</td>
+		<td><input type="text" name="menu_subj[]" value="기획전" class="frm_input" placeholder="메뉴명"></td>
+		<td>
+			<select name="menu_target[]">
+			<option value="_self" selected="selected">현재창</option>
+			<option value="_blank">새창</option>
+			</select>
+		</td>
+		<td><input type="text" name="menu_href[]" value="/shop/plan.php" class="frm_input" placeholder="PC URL"></td>
+		<td><input type="text" name="menu_mobile_href[]" value="/m/shop/plan.php" class="frm_input" placeholder="모바일 URL"></td>
+	</tr>
+		<tr>
+		<td class="list1">메뉴8</td>
+		<td><input type="text" name="menu_subj[]" value="타임세일" class="frm_input" placeholder="메뉴명"></td>
+		<td>
+			<select name="menu_target[]">
+			<option value="_self" selected="selected">현재창</option>
+			<option value="_blank">새창</option>
+			</select>
+		</td>
+		<td><input type="text" name="menu_href[]" value="/shop/timesale.php" class="frm_input" placeholder="PC URL"></td>
+		<td><input type="text" name="menu_mobile_href[]" value="/m/shop/timesale.php" class="frm_input" placeholder="모바일 URL"></td>
+	</tr>
+		<tr>
+		<td class="list1">메뉴9</td>
+		<td><input type="text" name="menu_subj[]" value="" class="frm_input" placeholder="메뉴명"></td>
+		<td>
+			<select name="menu_target[]">
+			<option value="_self">현재창</option>
+			<option value="_blank">새창</option>
+			</select>
+		</td>
+		<td><input type="text" name="menu_href[]" value="" class="frm_input" placeholder="PC URL"></td>
+		<td><input type="text" name="menu_mobile_href[]" value="" class="frm_input" placeholder="모바일 URL"></td>
+	</tr>
+		<tr>
+		<td class="list1">메뉴10</td>
+		<td><input type="text" name="menu_subj[]" value="" class="frm_input" placeholder="메뉴명"></td>
+		<td>
+			<select name="menu_target[]">
+			<option value="_self">현재창</option>
+			<option value="_blank">새창</option>
+			</select>
+		</td>
+		<td><input type="text" name="menu_href[]" value="" class="frm_input" placeholder="PC URL"></td>
+		<td><input type="text" name="menu_mobile_href[]" value="" class="frm_input" placeholder="모바일 URL"></td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+	</div>
+</div>
+
+<div class="information mart30">
+	<h4>기본 메뉴명</h4>
+	<div class="content">
+<div class="tbl_head01">
+	<table class="tablef">
+	<colgroup>
+		<col class="w80">
+		<col class="w180">
+		<col>
+		<col class="w200">
+		<col class="w200">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col">구분</th>
+		<th scope="col">메뉴</th>
+		<th scope="col">메인 컨텐츠 상품진열 (상품코드)</th>
+		<th scope="col">PC URL</th>
+		<th scope="col">모바일 URL</th>
+	</tr>
+	</thead>
+	<tbody>
+		<tr>
+				<td class="th_bg br" rowspan="8">기본메뉴</td>
+				<td class="tal"><input type="text" name="de_pname_1" value="쇼핑특가" class="frm_input" placeholder="쇼핑특가"></td>
+		<td><input type="text" name="de_pname_items_1" value="1726045860,1726045859,1726045858,1726045857,1726045856,1726045855,1726045851,1726045850" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+		<td class="tal url"><a href="shop/listtype.php?type=1" target="_blank">/shop/listtype.php?type=1</a></td>
+		<td class="tal url"><a href="m/shop/listtype.php?type=1" target="_blank">/m/shop/listtype.php?type=1</a></td>
+	</tr>
+		<tr>
+				<td class="tal"><input type="text" name="de_pname_2" value="베스트셀러" class="frm_input" placeholder="베스트셀러"></td>
+		<td><input type="text" name="de_pname_items_2" value="1726045860,1726045859,1726045858,1726045857,1726045856,1726045855,1726045851,1726045850" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+		<td class="tal url"><a href="shop/listtype.php?type=2" target="_blank">/shop/listtype.php?type=2</a></td>
+		<td class="tal url"><a href="m/shop/listtype.php?type=2" target="_blank">/m/shop/listtype.php?type=2</a></td>
+	</tr>
+		<tr>
+				<td class="tal"><input type="text" name="de_pname_3" value="신상품" class="frm_input" placeholder="신상품"></td>
+		<td><input type="text" name="de_pname_items_3" value="1726045860,1726045859,1726045858,1726045857,1726045856,1726045855,1726045851,1726045850" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+		<td class="tal url"><a href="shop/listtype.php?type=3" target="_blank">/shop/listtype.php?type=3</a></td>
+		<td class="tal url"><a href="m/shop/listtype.php?type=3" target="_blank">/m/shop/listtype.php?type=3</a></td>
+	</tr>
+		<tr>
+				<td class="tal"><input type="text" name="de_pname_4" value="인기상품" class="frm_input" placeholder="인기상품"></td>
+		<td><input type="text" name="de_pname_items_4" value="1726045860,1726045859,1726045858,1726045857,1726045856,1726045855,1726045851,1726045850" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+		<td class="tal url"><a href="shop/listtype.php?type=4" target="_blank">/shop/listtype.php?type=4</a></td>
+		<td class="tal url"><a href="m/shop/listtype.php?type=4" target="_blank">/m/shop/listtype.php?type=4</a></td>
+	</tr>
+		<tr>
+				<td class="tal"><input type="text" name="de_pname_5" value="추천상품" class="frm_input" placeholder="추천상품"></td>
+		<td><input type="text" name="de_pname_items_5" value="1726045860,1726045859,1726045858,1726045857,1726045856,1726045855,1726045851,1726045850" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+		<td class="tal url"><a href="shop/listtype.php?type=5" target="_blank">/shop/listtype.php?type=5</a></td>
+		<td class="tal url"><a href="m/shop/listtype.php?type=5" target="_blank">/m/shop/listtype.php?type=5</a></td>
+	</tr>
+		<tr>
+				<td class="tal"><input type="text" name="de_pname_6" value="브랜드샵" class="frm_input" placeholder="브랜드샵"></td>
+		<td></td>
+		<td class="tal url"><a href="shop/brand.php" target="_blank">/shop/brand.php</a></td>
+		<td class="tal url"><a href="m/shop/brand.php" target="_blank">/m/shop/brand.php</a></td>
+	</tr>
+		<tr>
+				<td class="tal"><input type="text" name="de_pname_7" value="기획전" class="frm_input" placeholder="기획전"></td>
+		<td></td>
+		<td class="tal url"><a href="shop/plan.php" target="_blank">/shop/plan.php</a></td>
+		<td class="tal url"><a href="m/shop/plan.php" target="_blank">/m/shop/plan.php</a></td>
+	</tr>
+		<tr>
+				<td class="tal"><input type="text" name="de_pname_8" value="타임세일" class="frm_input" placeholder="타임세일"></td>
+		<td></td>
+		<td class="tal url"><a href="shop/timesale.php" target="_blank">/shop/timesale.php</a></td>
+		<td class="tal url"><a href="m/shop/timesale.php" target="_blank">/m/shop/timesale.php</a></td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+	</div>
+</div>
+
+<div class="information mart30">
+	<h4>카테고리별 베스트</h4>
+	<div class="content">
+<div class="tbl_head01">
+	<table>
+	<colgroup>
+		<col class="w80">
+		<col class="w180">
+		<col>
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col">구분</th>
+		<th scope="col">명칭</th>
+		<th scope="col">상품코드</th>
+	</tr>
+	</thead>
+	<tbody>
+	<tr>
+		<td class="list1">타이틀명</td>
+		<td><input type="text" name="de_skin1_name" value="카테고리 베스트상품" class="frm_input" placeholder="최상위 타이틀명"></td>
+		<td></td>
+	</tr>
+		<tr>
+		<td class="list1">탭메뉴 1</td>
+		<td><input type="text" name="item_subj[]" value="" class="frm_input" placeholder="탭메뉴명"></td>
+		<td><input type="text" name="item_code[]" value="" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+	</tr>
+		<tr>
+		<td class="list1">탭메뉴 2</td>
+		<td><input type="text" name="item_subj[]" value="" class="frm_input" placeholder="탭메뉴명"></td>
+		<td><input type="text" name="item_code[]" value="" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+	</tr>
+		<tr>
+		<td class="list1">탭메뉴 3</td>
+		<td><input type="text" name="item_subj[]" value="" class="frm_input" placeholder="탭메뉴명"></td>
+		<td><input type="text" name="item_code[]" value="" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+	</tr>
+		<tr>
+		<td class="list1">탭메뉴 4</td>
+		<td><input type="text" name="item_subj[]" value="" class="frm_input" placeholder="탭메뉴명"></td>
+		<td><input type="text" name="item_code[]" value="" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+	</tr>
+		<tr>
+		<td class="list1">탭메뉴 5</td>
+		<td><input type="text" name="item_subj[]" value="" class="frm_input" placeholder="탭메뉴명"></td>
+		<td><input type="text" name="item_code[]" value="" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+	</tr>
+		<tr>
+		<td class="list1">탭메뉴 6</td>
+		<td><input type="text" name="item_subj[]" value="" class="frm_input" placeholder="탭메뉴명"></td>
+		<td><input type="text" name="item_code[]" value="" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+	</tr>
+		<tr>
+		<td class="list1">탭메뉴 7</td>
+		<td><input type="text" name="item_subj[]" value="" class="frm_input" placeholder="탭메뉴명"></td>
+		<td><input type="text" name="item_code[]" value="" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+	</tr>
+		<tr>
+		<td class="list1">탭메뉴 8</td>
+		<td><input type="text" name="item_subj[]" value="" class="frm_input" placeholder="탭메뉴명"></td>
+		<td><input type="text" name="item_code[]" value="" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+	</tr>
+		<tr>
+		<td class="list1">탭메뉴 9</td>
+		<td><input type="text" name="item_subj[]" value="" class="frm_input" placeholder="탭메뉴명"></td>
+		<td><input type="text" name="item_code[]" value="" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+	</tr>
+		<tr>
+		<td class="list1">탭메뉴 10</td>
+		<td><input type="text" name="item_subj[]" value="" class="frm_input" placeholder="탭메뉴명"></td>
+		<td><input type="text" name="item_code[]" value="" class="frm_input" placeholder="상품코드 입력 콤마(,)로 구분하세요"></td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+	</div>
+</div>
+
+<div class="btn_confirm">
+	<input type="submit" value="저장" class="btn_large" accesskey="s">
+</div>
+</form>
+</div>

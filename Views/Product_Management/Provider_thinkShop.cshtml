@@ -1,0 +1,304 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>공급사 보류상품</h1>
+<script>
+jQuery(function($){
+    $.datepicker.regional["ko"] = {
+        closeText: "닫기",
+        prevText: "이전달",
+        nextText: "다음달",
+        currentText: "오늘",
+        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
+        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
+        dayNames: ["일","월","화","수","목","금","토"],
+        dayNamesShort: ["일","월","화","수","목","금","토"],
+        dayNamesMin: ["일","월","화","수","목","금","토"],
+        weekHeader: "Wk",
+        dateFormat: "yymmdd",
+        firstDay: 0,
+        isRTL: false,
+        showMonthAfterYear: true,
+        yearSuffix: ""
+    };
+	$.datepicker.setDefaults($.datepicker.regional["ko"]);
+});
+</script>
+<h2>기본검색</h2>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="supply2">
+<div class="tbl_frm01">
+	<table class="tablef">
+	<colgroup>
+		<col class="w100">
+		<col>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">검색어</th>
+		<td colspan="3">
+			<select name="sfl">
+				<option value="gname">상품명</option>
+				<option value="gcode">상품코드</option>
+				<option value="mb_id">업체코드</option>
+				<option value="maker">제조사</option>
+				<option value="origin">원산지</option>
+				<option value="model">모델명</option>
+				<option value="explan">짧은설명</option>
+			</select>
+			<input type="text" name="stx" value="" class="frm_input" size="30">
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">카테고리</th>
+		<td colspan="3">
+			<select id="sel_ca1" name="sel_ca1">
+<option value="">=카테고리선택=</option>
+<option value="002">식품/생필품</option>
+<option value="001">패션의류/잡화/뷰티</option>
+<option value="003">출산/유아동</option>
+<option value="004">생활/건강</option>
+<option value="005">가구/인테리어</option>
+<option value="007">스포츠/레저/자동차/공구</option>
+<option value="006">가전/디지털/컴퓨터</option>
+<option value="008">도서/여행/e쿠폰/취미</option>
+</select>
+			<select id="sel_ca2" name="sel_ca2">
+<option value="">=카테고리선택=</option>
+</select>
+			<select id="sel_ca3" name="sel_ca3">
+<option value="">=카테고리선택=</option>
+</select>
+			<select id="sel_ca4" name="sel_ca4">
+<option value="">=카테고리선택=</option>
+</select>
+			<select id="sel_ca5" name="sel_ca5">
+<option value="">=카테고리선택=</option>
+</select>
+
+			<script>
+			$(function() {
+				$("#sel_ca1").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+				$("#sel_ca2").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+				$("#sel_ca3").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+				$("#sel_ca4").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+				$("#sel_ca5").multi_select_box("#sel_ca",5,"","=카테고리선택=");
+			});
+			</script>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">기간검색</th>
+		<td colspan="3">
+			<select name="q_date_field" id="q_date_field">
+				<option value="update_time">최근수정일</option>
+				<option value="reg_time">최초등록일</option>
+			</select>
+			<label for="fr_date" class="sound_only">시작일</label>
+<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
+ ~ 
+<label for="to_date" class="sound_only">종료일</label>
+<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
+<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>
+	</tr>
+	<tr>
+		<th scope="row">브랜드</th>
+		<td>
+			<select name="q_brand">
+				<option value="" selected="selected">전체</option>
+<option value="1">테스트 기업</option>
+<option value="2">테스트 기업</option>
+<option value="3">테스트 기업</option>
+<option value="4">테스트 기업</option>
+<option value="5">테스트 기업</option>
+<option value="6">테스트 기업</option>
+<option value="7">테스트 기업</option>
+<option value="8">테스트 기업</option>
+			</select>
+		</td>
+		<th scope="row">배송가능 지역</th>
+		<td>
+			<select name="q_zone">
+				<option value="" selected="selected">전체</option>
+				<option value="전국">전국</option>
+				<option value="강원도">강원도</option>
+				<option value="경기도">경기도</option>
+				<option value="경상도">경상도</option>
+				<option value="서울/경기도">서울/경기도</option>
+				<option value="서울특별시">서울특별시</option>
+				<option value="전라도">전라도</option>
+				<option value="제주도">제주도</option>
+				<option value="충청도">충청도</option>
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">상품재고</th>
+		<td>
+			<select name="q_stock_field" id="q_stock_field">
+				<option value="stock_qty">재고수량</option>
+				<option value="noti_qty">통보수량</option>
+			</select>
+			<label for="fr_stock" class="sound_only">재고수량 시작</label>
+			<input type="text" name="fr_stock" value="" id="fr_stock" class="frm_input" size="6"> 개 이상 ~
+			<label for="to_stock" class="sound_only">재고수량 끝</label>
+			<input type="text" name="to_stock" value="" id="to_stock" class="frm_input" size="6"> 개 이하
+		</td>
+		<th scope="row">상품가격</th>
+		<td>
+			<select name="q_price_field" id="q_price_field">
+				<option value="goods_price">판매가격</option>
+				<option value="supply_price">공급가격</option>
+				<option value="normal_price">시중가격</option>
+				<option value="gpoint">포인트</option>
+			</select>
+			<label for="fr_price" class="sound_only">상품가격 시작</label>
+			<input type="text" name="fr_price" value="" id="fr_price" class="frm_input" size="6"> 원 이상 ~
+			<label for="to_price" class="sound_only">상품가격 끝</label>
+			<input type="text" name="to_price" value="" id="to_price" class="frm_input" size="6"> 원 이하
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">판매여부</th>
+		<td>
+			<label><input type="radio" name="q_isopen" value="" checked="checked"> 전체</label>
+			<label><input type="radio" name="q_isopen" value="1"> 진열</label>
+			<label><input type="radio" name="q_isopen" value="2"> 품절</label>
+			<label><input type="radio" name="q_isopen" value="3"> 단종</label>
+			<label><input type="radio" name="q_isopen" value="4"> 중지</label>
+		</td>
+		<th scope="row">필수옵션</th>
+		<td>
+			<label><input type="radio" name="q_option" value="" checked="checked"> 전체</label>
+			<label><input type="radio" name="q_option" value="1"> 사용</label>
+			<label><input type="radio" name="q_option" value="0"> 미사용</label>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">과세유형</th>
+		<td>
+			<label><input type="radio" name="q_notax" value="" checked="checked"> 전체</label>
+			<label><input type="radio" name="q_notax" value="1"> 과세</label>
+			<label><input type="radio" name="q_notax" value="0"> 비과세</label>
+		</td>
+		<th scope="row">추가옵션</th>
+		<td>
+			<label><input type="radio" name="q_supply" value="" checked="checked"> 전체</label>
+			<label><input type="radio" name="q_supply" value="1"> 사용</label>
+			<label><input type="radio" name="q_supply" value="0"> 미사용</label>
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<div class="btn_confirm">
+	<input type="submit" value="검색" class="btn_medium">
+	<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+</div>
+</form>
+
+<form name="fgoodslist" id="fgoodslist" method="post" action="admin/goods/goods_list_update.php" onsubmit="return fgoodslist_submit(this);">
+<input type="hidden" name="q1" value="code=supply2">
+<input type="hidden" name="page" value="1">
+
+<div class="local_ov mart30">
+	전체 : <b class="fc_red">0</b> 건 조회
+	<span class="ov_a">
+		<select id="page_rows" onchange="location=&#39;/admin/goods.php?code=supply2&amp;page=1&amp;page_rows=&#39;+this.value;">
+			<option value="30" selected="selected">30줄 정렬</option>
+			<option value="50">50줄 정렬</option>
+			<option value="100">100줄 정렬</option>
+			<option value="150">150줄 정렬</option>
+		</select>
+	</span>
+</div>
+<div class="local_frm01">
+	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<input type="submit" name="act_button" value="선택승인" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<input type="submit" name="act_button" value="선택대기" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<a href="admin/goods/goods_supply2_excel.php?code=supply2" class="btn_lsmall bx-white"><i class="fa fa-file-excel-o"></i> 엑셀저장</a>
+<a href="admin/goods.php?code=form" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 상품등록</a></div>
+
+<div class="tbl_head02">
+	<table id="sodr_list" class="tablef">
+	<colgroup>
+		<col class="w50">
+		<col class="w50">
+		<col class="w60">
+		<col class="w120">
+		<col>
+		<col>
+		<col class="w80">
+		<col class="w80">
+		<col class="w90">
+		<col class="w90">
+		<col class="w90">
+		<col class="w60">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col" rowspan="2"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
+		<th scope="col" rowspan="2">번호</th>
+		<th scope="col" rowspan="2">이미지</th>
+		<th scope="col"><a href="admin/goods.php?code=supply2&amp;page=&amp;filed=gcode&amp;orderby=asc">상품코드</a></th>
+		<th scope="col" colspan="2"><a href="admin/goods.php?code=supply2&amp;page=&amp;filed=gname&amp;orderby=asc">상품명</a></th>
+		<th scope="col"><a href="admin/goods.php?code=supply2&amp;page=&amp;filed=reg_time&amp;orderby=asc">최초등록일</a></th>
+		<th scope="col"><a href="admin/goods.php?code=supply2&amp;page=&amp;filed=isopen&amp;orderby=asc">진열</a></th>
+		<th scope="col" colspan="3" class="th_bg">가격정보</th>
+		<th scope="col" rowspan="2">관리</th>
+	</tr>
+	<tr class="rows">
+		<th scope="col"><a href="admin/goods.php?code=supply2&amp;page=&amp;filed=mb_id&amp;orderby=asc">업체코드</a></th>
+		<th scope="col">공급사명</th>
+		<th scope="col">카테고리</th>
+		<th scope="col"><a href="admin/goods.php?code=supply2&amp;page=&amp;filed=update_time&amp;orderby=asc">최근수정일</a></th>
+		<th scope="col"><a href="admin/goods.php?code=supply2&amp;page=&amp;filed=stock_qty&amp;orderby=asc">재고</a></th>
+		<th scope="col" class="th_bg"><a href="admin/goods.php?code=supply2&amp;page=&amp;filed=normal_price&amp;orderby=asc">시중가</a></th>
+		<th scope="col" class="th_bg"><a href="admin/goods.php?code=supply2&amp;page=&amp;filed=supply_price&amp;orderby=asc">공급가</a></th>
+		<th scope="col" class="th_bg"><a href="admin/goods.php?code=supply2&amp;page=&amp;filed=goods_price&amp;orderby=asc">판매가</a></th>
+	</tr>
+	</thead>
+	<tbody>
+	<tr><td colspan="12" class="empty_table">자료가 없습니다.</td></tr>	</tbody>
+	</table>
+</div>
+<div class="local_frm02">
+	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<input type="submit" name="act_button" value="선택승인" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<input type="submit" name="act_button" value="선택대기" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<a href="admin/goods/goods_supply2_excel.php?code=supply2" class="btn_lsmall bx-white"><i class="fa fa-file-excel-o"></i> 엑셀저장</a>
+<a href="admin/goods.php?code=form" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 상품등록</a></div>
+</form>
+
+
+<script>
+function fgoodslist_submit(f)
+{
+    if(!is_checked("chk[]")) {
+        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
+        return false;
+    }
+
+    if(document.pressed == "선택삭제") {
+        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+$(function(){
+	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
+	$("#fr_date,#to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99", maxDate: "+0d" });
+});
+</script>
+</div>

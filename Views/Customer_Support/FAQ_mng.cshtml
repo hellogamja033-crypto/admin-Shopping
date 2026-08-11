@@ -1,0 +1,134 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>FAQ 관리</h1>
+	
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="faq">
+<div class="information">
+	<h4>검색</h4>
+	<div class="content">
+		<div class="tbl_frm01 mart10">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">검색어</th>
+		<td>
+			<select name="sca">
+				<option value="">FAQ카테고리</option>
+				<option value="1">배송문의</option>
+<option value="2">취소/교환/반품</option>
+<option value="3">환불관련</option>
+<option value="4">주문/결제</option>
+<option value="5">쿠폰/포인트</option>
+<option value="6">회원관련</option>
+<option value="7">기타</option>
+			</select>
+			<select name="sfl">
+				<option value="subject">제목</option>
+				<option value="memo">내용</option>
+			</select>
+			<input type="text" name="stx" value="" class="frm_input" size="30">
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+		<div class="btn_confirm">
+			<input type="submit" value="검색" class="btn_medium">
+			<input type="button" value="초기화" id="frmRest" class="btn_medium grey">	
+		</div>
+	</div>
+</div>
+</form>
+
+<form name="ffaqlist" id="ffaqlist" method="post" action="admin/help/help_faq_delete.php" onsubmit="return ffaqlist_submit(this);">
+<input type="hidden" name="q1" value="code=faq">
+<input type="hidden" name="page" value="1">
+<div class="information mart30">
+	<h4>FAQ 목록</h4>
+	<div class="content">
+<div class="local_ov mart30">
+	전체 : <b class="fc_red">0</b> 건 조회
+</div>
+<div class="local_frm01">
+	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<a href="admin/help.php?code=faq_from" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 추가하기</a></div>
+<div class="tbl_head01">
+	<table>
+	<colgroup>
+		<col class="w50">
+		<col class="w50">
+		<col class="w100">
+		<col>
+		<col class="w80">
+		<col class="w60">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
+		<th scope="col">번호</th>
+		<th scope="col">분류</th>
+		<th scope="col">제목</th>
+		<th scope="col">등록일</th>
+		<th scope="col">관리</th>
+	</tr>
+	</thead>
+	<tbody><tr><td colspan="6" class="empty_table">자료가 없습니다.</td></tr>	</tbody>
+	</table>
+</div>
+<div class="local_frm02">
+	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<a href="admin/help.php?code=faq_from" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 추가하기</a></div>
+	</div>
+</div>
+</form>
+
+
+<script>
+function ffaqlist_submit(f)
+{
+    if(!is_checked("chk[]")) {
+        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
+        return false;
+    }
+
+    if(document.pressed == "선택삭제") {
+        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+var ubDisplay = {
+      q_old : "",
+      a_old : "",
+
+      display : function(seq){
+      var a_new = document.getElementById("view_"+seq);
+
+      if(this.a_old != a_new){
+         if(this.a_old != "")
+             this.a_old.style.display = "none";
+             a_new.style.display = "";
+             this.a_old = a_new;
+         }else{
+             a_new.style.display = "none";
+             this.a_old = "";
+         }
+       }
+   };
+</script>
+</div>

@@ -1,0 +1,284 @@
+﻿@{
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+    decimal agentScore = Math.Floor(Convert.ToDecimal(HttpContext.Current.Session["superscore"]));
+    string agentScoreStr = String.Format("{0:n0}", agentScore);
+    decimal agentLosingPoint = Math.Floor(Convert.ToDecimal(HttpContext.Current.Session["superlosingpoint"]));
+    string agentLosingPointStr = String.Format("{0:n0}", agentLosingPoint);
+    decimal agentRollPoint = Math.Floor(Convert.ToDecimal(HttpContext.Current.Session["superrollpoint"]));
+    string agentRollPointStr = String.Format("{0:n0}", agentRollPoint);
+}
+<script src="~/assets/libs/jquery/jquery.min.js"></script>
+<script src="~/assets/js/custom.js?v=1.04"></script>
+<header id="page-topbar">
+    <div class="navbar-header">
+        <div class="topnav" style=" margin-top: 0px">
+            <div class="container-fluid">
+               
+                    <nav class="navbar navbar-light navbar-expand-lg topnav-menu">
+                        <div class="collapse navbar-collapse" id="topnav-menu-content">
+                            <ul class="navbar-nav">
+                                @{
+                                    <!--대쉬보드-->
+                                    if (agentLevel == 0 || agentLevel == 4)
+                                    {
+                                        <li class="nav-item dropdown">
+                                            <a class="nav-link" href=@Url.Action("PhoneList", "Shop") id="topnav-gameconfig" role="button"
+                                               aria-haspopup="true" aria-expanded="false">
+                                                <i class="bx bxl-magento mr-2"></i>
+                                                <span>대쉬보드</span>
+                                            </a>
+                                        </li>
+                                    }
+                                    <!-- 회원관리-->
+                                    if (agentLevel == 0 || agentLevel == 4)
+                                    {
+                                        <li class="nav-item dropdown">
+                                            <a class="nav-link" href=@Url.Action("CustomerList", "UserManagement") id="topnav-gameconfig" role="button"
+                                               aria-haspopup="true" aria-expanded="false">
+                                                <i class="bx bx-user-pin mr-2"></i>
+                                                <span>운영관리</span>
+                                            </a>
+                                        </li>
+                                    }
+
+                                    <!-- 신규등록-->
+                                    @*if (agentLevel == 0 || agentLevel == 4)
+                                    {
+                                        <li class="nav-item dropdown">
+                                            <a class="nav-link" href=@Url.Action("MachineInfo", "Reel") id="topnav-gameconfig" role="button"
+                                               aria-haspopup="true" aria-expanded="false">
+                                                <i class="bx bx-plus-medical mr-2"></i>
+                                                <span>신규등록</span>
+                                            </a>
+                                        </li>
+                                    }*@
+
+                                    <!--관리자 로그-->
+                                    if (agentLevel == 0)
+                                    {
+                                        <li class="nav-item dropdown">
+                                            <a class="nav-link dropdown-toggle arrow-none" href="#" id="topnav-pages" role="button"
+                                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                <i class="bx bx-history mr-2"></i><span> 관리자 로그 </span> <div class="arrow-down"></div>
+                                            </a>
+                                            <div class="dropdown-menu" aria-labelledby="topnav-pages">
+                                                <a href=@Url.Action("ViewAdminWebLogs", "AdminLog") class="dropdown-item">관리자 로그</a>
+                                                @*<a href=@Url.Action("ViewAdminLoginFailed", "AdminLog") class="dropdown-item">관리자 실패 로그</a>*@
+                                                <a href=@Url.Action("PlayerLoginLogs", "AdminLog") class="dropdown-item">유저 로그인 로그</a>
+                                                <a href=@Url.Action("UserActionHistory", "UserManagement") class="dropdown-item">조작 이력</a>
+                                            </div>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="dropdown d-none d-lg-inline-block ml-1">
+                            <button type="button" class="btn header-item noti-icon waves-effect" data-toggle="fullscreen">
+                                <i class="bx bx-fullscreen"></i>
+                            </button>
+                        </div>
+                        <div class="dropdown d-inline-block">
+                            @*<button type="button" class="btn header-item noti-icon waves-effect" id="page-header-notifications-dropdown"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="bx bx-bell bx-tada"></i>
+                                <span class="badge badge-danger badge-pill" id="spanAlertCount"></span>
+                            </button>*@
+                            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right p-0"
+                                 aria-labelledby="page-header-notifications-dropdown">
+                                <div class="p-3">
+                                    <div class="row align-items-center">
+                                        <div class="col">
+                                            <h6 class="m-0"> 알림 </h6>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div data-simplebar style="max-height: 230px;" id="divNotifications">
+                                    @{
+                                        if (agentLevel == 0 || agentLevel == 4)
+                                        {
+                                            if (agentLevel != 4)
+                                            {
+                                                <a href="/TransRequest/SearchAgentAlDepositRequest" class="text-reset notification-item" id="aAgentDeposit">
+                                                    <div class="media">
+                                                        <div class="media-body">
+                                                            <h6 class="mt-0 mb-1" style="color:red">알충전 관리</h6>
+                                                            <div class="font-size-12 text-muted">
+                                                                <p class="mb-1" id="pAgentDepositCount"></p><p class="mb-1">알충전요청이 도착하였습니다.</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                                <a href="/TransRequest/SearchAgentAlWithdrawRequest" class="text-reset notification-item" id="aAgentWithdraw">
+                                                    <div class="media">
+                                                        <div class="media-body">
+                                                            <h6 class="mt-0 mb-1" style="color:red">알환전 관리</h6>
+                                                            <div class="font-size-12 text-muted">
+                                                                <p class="mb-1" id="pAgentWithdrawCount"></p><p class="mb-1">알환전요청이 도착하였습니다.</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                                <a href="/TransRequest/SearchDepositRequest" class="text-reset notification-item" id="aDeposit">
+                                                    <div class="media">
+                                                        <div class="media-body">
+                                                            <h6 class="mt-0 mb-1" style="color:red">충전요청</h6>
+                                                            <div class="font-size-12 text-muted">
+                                                                <p class="mb-1" id="pDepositCount"></p><p class="mb-1">충전 요청이 도착했습니다</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                                <a href="/TransRequest/SearchWithdrawRequest" class="text-reset notification-item" id="aWithdraw">
+                                                    <div class="media">
+                                                        <div class="media-body">
+                                                            <h6 class="mt-0 mb-1" style="color:red">환전요청</h6>
+                                                            <div class="font-size-12 text-muted">
+                                                                <p class="mb-1" id="pWithdrawCount"></p><p class="mb-1">환전 요청이 도착했습니다</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            }
+
+                                            <a href="/TransRequest/ReleaseMachineRequest?status=0" class="text-reset notification-item" id="aMoveMoney">
+                                                <div class="media">
+                                                    <div class="media-body">
+                                                        <h6 class="mt-0 mb-1" style="color:red">머니이동 요청</h6>
+                                                        <div class="font-size-12 text-muted">
+                                                            <p class="mb-1" id="pMoveMoneyCount"></p><p class="mb-1">머니이동 요청이 도착했습니다</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            <a href="/TransRequest/ReleaseMachineRequest?status=1" class="text-reset notification-item" id="aReleaseMachine">
+                                                <div class="media">
+                                                    <div class="media-body">
+                                                        <h6 class="mt-0 mb-1" style="color:red">기계해제 요청</h6>
+                                                        <div class="font-size-12 text-muted">
+                                                            <p class="mb-1" id="pReleaseMachine"></p><p class="mb-1">기계 해제 요청이 도착했습니다</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            <a href="/TransRequest/ReleaseMachineRequest?status=4" class="text-reset notification-item" id="aAddMoney">
+                                                <div class="media">
+                                                    <div class="media-body">
+                                                        <h6 class="mt-0 mb-1" style="color:red">추가머니 요청</h6>
+                                                        <div class="font-size-12 text-muted">
+                                                            <p class="mb-1" id="pReleaseMachine"></p><p class="mb-1">추가머니 요청이 도착했습니다</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            <a href="/Reel/ReserveList" class="text-reset notification-item" id="aReserveMachine">
+                                                <div class="media">
+                                                    <div class="media-body">
+                                                        <h6 class="mt-0 mb-1" style="color:red">기계예약 요청</h6>
+                                                        <div class="font-size-12 text-muted">
+                                                            <p class="mb-1" id="pReserveMachine"></p><p class="mb-1">기계 예약 요청이 도착했습니다</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            if (agentLevel != 4)
+                                            {
+                                                <a href="/GameConfig/QnA" class="text-reset notification-item" id="aQnA">
+                                                    <div class="media">
+                                                        <div class="media-body">
+                                                            <h6 class="mt-0 mb-1" style="color:red">1:1 문의</h6>
+                                                            <div class="font-size-12 text-muted">
+                                                                <p class="mb-1" id="pQnA"></p><p class="mb-1">1:1 문의 도착했습니다</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                                <a href="/UserManagement/CustomerList" class="text-reset notification-item" id="aPlayerList">
+                                                    <div class="media">
+                                                        <div class="media-body">
+                                                            <h6 class="mt-0 mb-1" style="color:red">신규회원 가입요청</h6>
+                                                            <div class="font-size-12 text-muted">
+                                                                <p class="mb-1" id="pPlayerList"></p><p class="mb-1">신규회원 가입요청이 도착했습니다</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            }
+                                        }
+                                    }
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="dropdown d-inline-block">
+                            <button type="button" class="btn header-item waves-effect" id="page-header-user-dropdown"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+
+                                <span class="d-xl-inline-block ml-1">@HttpContext.Current.Session["superagentnickname"]</span>
+                                <i class="mdi mdi-chevron-down d-xl-inline-block"></i>
+                            </button>
+                            
+                            <div class="dropdown-menu dropdown-menu-right">
+                            <a class="dropdown-item" href="/Auth/ChangePassword"><i class="bx bx-lock-open font-size-16 align-middle mr-1"></i> <span>비밀번호 변경</span></a>
+                            <div class="dropdown-divider"></div>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item text-danger" href="/Auth/LogOff"><i class="bx bx-power-off font-size-16 align-middle mr-1 text-danger"></i> <span>로그 아웃</span></a>
+                            </div>
+                        </div>
+                    </nav>
+            </div>
+        </div>
+    </div>
+</header>
+
+<script>
+    //$("#btnRollChange").on('click', function (e) {
+    //});
+    function RollChange() {
+        var data = {
+        };
+        $.ajax({
+            type    : "POST",
+            url     : "/Agent/ChangeRollMoney",
+            data    : data,
+            success: function (d) {
+                var data = $.parseJSON(d);
+                if (data.Status == 0) {
+                    toastr.options = {
+                        "closeButton": true,
+                        "debug": false,
+                        "newestOnTop": true,
+                        "progressBar": false,
+                        "positionClass": "toast-bottom-center",
+                        "preventDuplicates": false,
+                        "onclick": null,
+                        "showDuration": 200,
+                        "hideDuration": 200,
+                        "timeOut": 3000,
+                        "extendedTimeOut": 1000,
+                        "showEasing": "swing",
+                        "hideEasing": "linear",
+                        "showMethod": "fadeIn",
+                        "hideMethod": "fadeOut"
+                    }
+                    toastr["success"]("롤전환되였습니다", "성공");
+                    $("#txtScore").val(data.Score);
+                    $("#txtRollPoint").val(data.RollPoint);
+                }
+                else if (data.Status == 1) {
+                    Swal.fire({ title: '본사에 알머니가 충분하지 못하므로 롤전환을 할수없습니다.', confirmButtonColor: '#556ee6', });
+                }
+                else if (data.Status == 2) {
+                    Swal.fire({ title: '금액이 0입니다.', confirmButtonColor: '#556ee6', });
+                }
+                else {
+                    Swal.fire({ title: '예상치 못한 오류가 발생했습니다. 나중에 시도하십시오.', confirmButtonColor: '#556ee6', });
+                }
+            },
+            error: function (err) {
+                Swal.fire({ title: '예상치 못한 오류가 발생했습니다. 나중에 시도하십시오.', confirmButtonColor: '#556ee6' });
+            }
+        });
+    }
+</script>
+

@@ -1,0 +1,114 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>공급사 입점 설정</h1>
+	
+<form name="fregform" method="post" onsubmit="return fregform_submit(this);">
+<input type="hidden" name="token" value="">
+
+<div class="information">
+	<h4>기본설정</h4>
+	<div class="content">
+<div class="tbl_frm01 mart10">
+	<table>
+	<colgroup>
+		<col class="w180">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">입점서비스 사용</th>
+		<td class="td_label">
+			<label><input type="radio" name="seller_reg_yes" value="1" checked="checked"> 사용함</label>
+			<label><input type="radio" name="seller_reg_yes" value="0"> 사용안함</label>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">미니샵 사용</th>
+		<td class="td_label">
+			<label><input type="radio" name="seller_minishop_use" value="1"> 사용함</label>
+			<label><input type="radio" name="seller_minishop_use" value="0" checked="checked"> 사용안함</label>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">상품등록 승인여부</th>
+		<td class="td_label">
+			<label><input type="radio" name="seller_reg_auto" value="1" checked="checked"> 관리자 승인</label>
+			<label><input type="radio" name="seller_reg_auto" value="0"> 등록시 바로 승인</label>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">상품수정 승인여부</th>
+		<td class="td_label">
+			<label><input type="radio" name="seller_mod_auto" value="1" checked="checked"> 관리자 승인</label>
+			<label><input type="radio" name="seller_mod_auto" value="0"> 수정시 바로 승인</label>
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+	</div>
+</div>
+
+<div class="information mart30">
+	<h4>가입설정</h4>
+	<div class="content">
+<div class="tbl_frm01 mart10">
+	<table class="tablef">
+	<colgroup>
+		<col class="w180">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">입점 가입약관</th>
+		<td><textarea name="seller_reg_agree" class="frm_textbox wfull" rows="7">해당 쇼핑몰에 맞는 입점 가입약관을 입력합니다.</textarea></td>
+	</tr>
+	<tr>
+		<th scope="row">PC 입점 이용안내</th>
+		<td>
+			<span class="sound_only">웹에디터 시작</span>
+<script src="./공급사입점설정_files/HuskyEZCreator.js.download"></script>
+<script>var tw_editor_url = "plugin/editor/smarteditor2", oEditors = [];</script>
+<script src="./공급사입점설정_files/config.js.download"></script>
+<textarea id="seller_reg_guide" name="seller_reg_guide" class="smarteditor2" maxlength="65536" style="width: 100%; display: none;">입점 이용안내 내용 또는 이미지를 입력해주세요.</textarea><iframe frameborder="0" scrolling="no" src="./공급사입점설정_files/SmartEditor2Skin.html" style="width: 100%; height: 369px;"></iframe>
+<span class="sound_only">웹 에디터 끝</span>		</td>
+	</tr>
+	<tr>
+		<th scope="row">모바일 입점 이용안내</th>
+		<td>
+			<span class="sound_only">웹에디터 시작</span>
+<textarea id="seller_reg_mobile_guide" name="seller_reg_mobile_guide" class="smarteditor2" maxlength="65536" style="width: 100%; display: none;">입점 이용안내 내용 또는 이미지를 입력해주세요.</textarea><iframe frameborder="0" scrolling="no" src="./공급사입점설정_files/SmartEditor2Skin(1).html" style="width: 100%; height: 369px;"></iframe>
+<span class="sound_only">웹 에디터 끝</span>		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+	</div>
+</div>
+
+<div class="btn_confirm">
+	<input type="submit" value="저장" class="btn_large" accesskey="s">
+</div>
+</form>
+
+<script>
+function fregform_submit(f) {
+	var seller_reg_guide_editor_data = oEditors.getById['seller_reg_guide'].getIR();
+oEditors.getById['seller_reg_guide'].exec('UPDATE_CONTENTS_FIELD', []);
+if(jQuery.inArray(document.getElementById('seller_reg_guide').value.toLowerCase().replace(/^\s*|\s*$/g, ''), ['&nbsp;','<p>&nbsp;</p>','<p><br></p>','<div><br></div>','<p></p>','<br>','']) != -1){document.getElementById('seller_reg_guide').value='';}
+	var seller_reg_mobile_guide_editor_data = oEditors.getById['seller_reg_mobile_guide'].getIR();
+oEditors.getById['seller_reg_mobile_guide'].exec('UPDATE_CONTENTS_FIELD', []);
+if(jQuery.inArray(document.getElementById('seller_reg_mobile_guide').value.toLowerCase().replace(/^\s*|\s*$/g, ''), ['&nbsp;','<p>&nbsp;</p>','<p><br></p>','<div><br></div>','<p></p>','<br>','']) != -1){document.getElementById('seller_reg_mobile_guide').value='';}
+
+	f.action = "./config/supply_update.php";
+    return true;
+}
+</script>
+</div>

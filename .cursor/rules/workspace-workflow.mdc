@@ -1,0 +1,25 @@
+---
+description: 소스/퍼블리시 경로 매핑 — Sinage·Gamja 쇼핑몰·관리자 수정·배포 규칙
+alwaysApply: true
+---
+
+# 소스 ↔ 퍼블리시 경로
+
+| 역할 | 경로 | 설명 |
+|------|------|------|
+| 사이니지 **소스** | `C:\Sinage_sln` | 사이니지 솔루션. 코드/기능 수정은 여기서만 |
+| 사이니지 **퍼블리시** | `C:\Signage_System` | `Sinage_sln` 배포 결과. IIS 실행 대상 |
+| 쇼핑몰 **소스** | `C:\Gamja_user_shop_sln` | 쇼핑몰(유저) 솔루션. 코드/기능 수정은 여기서만 |
+| 쇼핑몰 **퍼블리시** | `C:\Gamaja_user_shop` | `Gamja_user_shop_sln` 배포 결과. 실행 대상 |
+| 쇼핑몰 관리자 **소스** | `C:\Gamja_Shop_admin` | 쇼핑몰 관리자 페이지 소스. 코드/기능 수정은 여기서만 |
+| 쇼핑몰 관리자 **퍼블리시** | `C:\GamjaShop_admin_publish` | `Gamja_Shop_admin` 배포 결과. 실행 대상 |
+
+## 작업 규칙
+
+1. 수정·개발·디버깅은 항상 **소스** 폴더에서 수행한다.
+2. 수정 후 퍼블리시는 **자기 프로젝트의 퍼블리시 경로**에만 반영한다.
+   - Sinage → `C:\Signage_System`
+   - Gamja 쇼핑몰 → `C:\Gamaja_user_shop`
+   - Gamja 쇼핑몰 관리자 → `C:\GamjaShop_admin_publish`
+3. 퍼블리시 폴더만 직접 고쳐 기능을 바꾸지 않는다. (일시 확인은 가능, 본 수정은 소스로 되돌린다.)
+4. 사용자가 "수정"을 요청하면 해당 기능이 속한 **소스**를 기준으로 작업한다.

@@ -1,0 +1,218 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>가맹점 주문통계</h1>
+<script>
+jQuery(function($){
+    $.datepicker.regional["ko"] = {
+        closeText: "닫기",
+        prevText: "이전달",
+        nextText: "다음달",
+        currentText: "오늘",
+        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
+        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
+        dayNames: ["일","월","화","수","목","금","토"],
+        dayNamesShort: ["일","월","화","수","목","금","토"],
+        dayNamesMin: ["일","월","화","수","목","금","토"],
+        weekHeader: "Wk",
+        dateFormat: "yymmdd",
+        firstDay: 0,
+        isRTL: false,
+        showMonthAfterYear: true,
+        yearSuffix: ""
+    };
+	$.datepicker.setDefaults($.datepicker.regional["ko"]);
+});
+</script>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="order1">
+<div class="information">
+	<h4>검색</h4>
+	<div class="content">
+		<div class="tbl_frm01 mart10">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">검색어</th>
+		<td>
+			<select name="sfl">
+				<option value="id">아이디</option>
+				<option value="name">회원명</option>
+			</select>
+			<input type="text" name="stx" value="" class="frm_input" size="30">
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">주문일</th>
+		<td>
+			<label for="fr_date" class="sound_only">시작일</label>
+<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
+ ~ 
+<label for="to_date" class="sound_only">종료일</label>
+<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
+<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>
+	</tr>
+	<tr>
+		<th scope="row">레벨검색</th>
+		<td>
+			<label><input type="radio" name="sst" value="" checked="checked"> 전체</label>
+<label><input type="radio" name="sst" value="6"> 가맹점</label>
+<label><input type="radio" name="sst" value="5"> 지점</label>
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+		<div class="btn_confirm">
+			<input type="submit" value="검색" class="btn_medium">
+			<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+		</div>
+	</div>
+</div>
+</form>
+
+<div class="information mart30">
+	<h4>주문 통계</h4>
+	<div class="content">
+<div class="local_ov mart30">
+	전체 : <b class="fc_red">2</b> 명 조회
+	<strong class="ov_a">총 주문액 : 615,600원</strong>
+	<strong class="ov_a">총 판매상품수 : 1건</strong>
+</div>
+<div class="local_frm01">
+	<a href="admin/partner/pt_order1excel.php?code=order1" class="btn_small bx-white"><i class="fa fa-file-excel-o"></i> 엑셀저장</a></div>
+<div class="tbl_head02">
+	<table id="partner_list">
+	<colgroup>
+		<col class="w50">
+		<col class="w130">
+		<col class="w130">
+		<col class="w130">
+		<col>
+		<col class="w100">
+		<col class="w100">
+		<col class="w100">
+		<col class="w100">
+		<col class="w100">
+		<col class="w100">
+		<col class="w100">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col" rowspan="2">번호</th>
+		<th scope="col" rowspan="2"><a href="admin/partner.php?code=order1&amp;page=&amp;filed=name&amp;orderby=asc">회원명</a></th>
+		<th scope="col" rowspan="2"><a href="admin/partner.php?code=order1&amp;page=&amp;filed=id&amp;orderby=asc">아이디</a></th>
+		<th scope="col" rowspan="2"><a href="admin/partner.php?code=order1&amp;page=&amp;filed=grade&amp;orderby=asc">레벨</a></th>
+		<th scope="col" rowspan="2">그래프 (주문액)</th>
+		<th scope="col" colspan="2">검색집계</th>
+		<th scope="col" colspan="5">최근집계 (오늘날짜 기준)</th>
+	</tr>
+	<tr class="rows">
+		<th scope="col" class="th_bg2">판매상품수</th>
+		<th scope="col" class="th_bg2">주문액</th>
+		<th scope="col" class="th_bg">오늘</th>
+		<th scope="col" class="th_bg">어제</th>
+		<th scope="col" class="th_bg">일주일</th>
+		<th scope="col" class="th_bg">지난달</th>
+		<th scope="col" class="th_bg">3개월</th>
+	</tr>
+	</thead>
+	<tbody class="list">
+	<tr class="list0">
+		<td>2</td>
+		<td class="tal"><span class="sv_wrap">
+<a href="javascript:void(0);" class="sv_member">가맹점몰</a>
+<span class="sv">
+<a href="admin/pop_memberform.php?mb_id=submall" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
+<a href="admin/formmail.php?mb_id=submall&amp;name=%EA%B0%80%EB%A7%B9%EC%A0%90%EB%AA%B0&amp;email=2NWdkZ2d0JOpxKbUx66a12PJ1M8=" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
+<a href="admin/sms/sms_user.php?ph=01030263093" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
+<a href="admin/admin_ss_login.php?mb_id=submall" target="_blank">쇼핑몰로그인</a>
+<a href="admin/admin_ss_login.php?mb_id=submall&amp;lg_type=P" target="_blank">가맹점로그인</a>
+</span>
+
+<noscript class="sv_nojs"><span class="sv">
+<a href="admin/pop_memberform.php?mb_id=submall" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
+<a href="admin/formmail.php?mb_id=submall&name=%EA%B0%80%EB%A7%B9%EC%A0%90%EB%AA%B0&email=2NWdkZ2d0JOpxKbUx66a12PJ1M8=" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
+<a href="admin/sms/sms_user.php?ph=01030263093" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
+<a href="admin/admin_ss_login.php?mb_id=submall" target="_blank">쇼핑몰로그인</a>
+<a href="admin/admin_ss_login.php?mb_id=submall&lg_type=P" target="_blank">가맹점로그인</a>
+</span>
+</noscript></span></td>
+		<td class="tal">submall</td>
+		<td>가맹점</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td class="tac">0</td>
+		<td class="tar">0</td>
+		<td class="tar">0</td>
+		<td class="tar">0</td>
+		<td class="tar">0</td>
+		<td class="tar">0</td>
+		<td class="tar">0</td>
+	</tr>
+		<tr class="list1">
+		<td>1</td>
+		<td class="tal"><span class="sv_wrap">
+<a href="javascript:void(0);" class="sv_member">한글만</a>
+<span class="sv">
+<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
+<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
+<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
+<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
+<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
+</span>
+
+<noscript class="sv_nojs"><span class="sv">
+<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
+<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
+<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
+<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
+<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
+</span>
+</noscript></span></td>
+		<td class="tal">test1</td>
+		<td>가맹점</td>
+		<td><div class="graph"><span class="bar" style="width:100.0%"></span></div></td>
+		<td class="tac">1</td>
+		<td class="tar">615,600</td>
+		<td class="tar">0</td>
+		<td class="tar">0</td>
+		<td class="tar">0</td>
+		<td class="tar">0</td>
+		<td class="tar">0</td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+<div class="local_frm02">
+	<a href="admin/partner/pt_order1excel.php?code=order1" class="btn_small bx-white"><i class="fa fa-file-excel-o"></i> 엑셀저장</a></div>
+	</div>
+</div>
+
+
+<div class="information">
+	<h4>도움말</h4>
+	<div class="content">
+		<div class="desc02">
+			<p>ㆍ가맹점 주문통계는 <strong>(취소/환불/반품)</strong> 내역은 제외 입니다.</p>
+			<p>ㆍ최근집계 항목은 검색결과에 반영되지 않으며 오늘날짜를 기준으로 고정되어 노출됩니다.</p>
+		</div>
+	 </div>
+</div>
+
+<script>
+$(function(){
+	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
+	$("#fr_date, #to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99" });
+});
+</script>
+</div>

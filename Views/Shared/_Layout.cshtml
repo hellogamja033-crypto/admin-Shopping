@@ -1,0 +1,1392 @@
+@{
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+    decimal agentScore = Math.Floor(Convert.ToDecimal(HttpContext.Current.Session["superscore"]));
+    string agentScoreStr = String.Format("{0:n0}", agentScore);
+    decimal agentLosingPoint = Math.Floor(Convert.ToDecimal(HttpContext.Current.Session["superlosingpoint"]));
+    string agentLosingPointStr = String.Format("{0:n0}", agentLosingPoint);
+    decimal agentRollPoint = Math.Floor(Convert.ToDecimal(HttpContext.Current.Session["superrollpoint"]));
+    string agentRollPointStr = String.Format("{0:n0}", agentRollPoint);
+    string agentName = HttpContext.Current.Session["superagentname"].ToString();
+
+    int login_partner_id = Convert.ToInt32(HttpContext.Current.Session["login_partner_id"]);
+    string login_partner_enterprise_name = HttpContext.Current.Session["login_partner_enterprise_name"].ToString();
+    string login_partner_nickName = HttpContext.Current.Session["login_partner_nickName"].ToString();
+    int login_partner_level = Convert.ToInt32(HttpContext.Current.Session["login_partner_level"]);
+    string login_partner_levelName = HttpContext.Current.Session["login_partner_levelName"].ToString();
+    string login_partner_balance = HttpContext.Current.Session["login_partner_balance"].ToString();
+    string login_partner_rollMoney = HttpContext.Current.Session["login_partner_rollMoney"].ToString();
+
+    var loginIdRaw = HttpContext.Current.Session["login_partner_enterprise_name"] as string;
+    if (string.IsNullOrWhiteSpace(loginIdRaw))
+    {
+        loginIdRaw = HttpContext.Current.Session["saloginid"] as string;
+    }
+    string displayLoginId = string.IsNullOrWhiteSpace(loginIdRaw) ? "-" : loginIdRaw.Trim();
+    string displayLoginShort = displayLoginId.Length > 0 && displayLoginId != "-"
+        ? displayLoginId.Substring(0, 1).ToUpperInvariant()
+        : "?";
+}
+<html lang="ko">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=1">
+    <meta name="csrf-token" content="HrtgFijZaYfI6diKtUHQVdUvoJHycpni7m1hS0kt">
+    <title>감자 쇼핑몰 관리자</title>
+    <meta content="" name="description">
+    <meta content="" name="author">
+    <link rel="shortcut icon" href="@Url.Content("~/assets/img/gamja-logo.png")" />
+    <link rel="icon" href="@Url.Content("~/assets/img/gamja-logo.png")" type="image/png" />
+
+    <!-- 본문 폰트: ~/assets/font/SCDream4 (reset.css / admin.css) -->
+
+    <!-- 쇼핑몰 관리(데모프랜) 공통 CSS -->
+    <link href="@Url.Content("~/assets/css/reset.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/basic.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/button.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/ionicons.css")" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link href="@Url.Content("~/assets/swalAlert2/sweetalert2.css")" rel="stylesheet" />
+    <!-- ================== BEGIN BASE CSS STYLE ================== -->
+    <link href="@Url.Content("~/assets/plugins/jquery-ui-1.12.1/jquery-ui.min.css")" rel="stylesheet">
+    <link href="@Url.Content("~/assets/plugins/bootstrap/css/bootstrap.min.css")" rel="stylesheet">
+
+    <!-- Styles (쇼핑몰 관리 마크업용 admin.css 포함) -->
+    <link href="@Url.Content("~/assets/css/all.min.css")" rel="stylesheet">
+    <link href="@Url.Content("~/assets/css/app.css")" rel="stylesheet">
+    <link href="@Url.Content("~/assets/css/admin.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/gamja-admin-theme.css")?v=20260811a" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/icheck-bootstrap.min.css")" rel="stylesheet" />
+
+    <!-- 쇼핑몰 관리(데모프랜) 페이지용 스크립트 — assets 기준 절대 경로 -->
+    <script src="@Url.Content("~/assets/js/jquery-1.8.3.min.js")"></script>
+    <script src="@Url.Content("~/assets/js/common.js")"></script>
+    <script src="@Url.Content("~/assets/js/categorylist.js")"></script>
+    <script src="@Url.Content("~/assets/swalAlert2/sweetalert2.js")"></script>
+    <script src="@Url.Content("~/assets/js/swal-alert-bridge.js")"></script>
+    <script type="text/javascript" src="@Url.Content("~/assets/js/app.js")"></script>
+    @* app.js 가 window.jQuery 를 덮어쓰므로, jQuery UI 는 반드시 그 이후에 로드 *@
+    <script src="@Url.Content("~/assets/plugins/jquery-ui-1.12.1/jquery-ui.min.js")"></script>
+    <script src="@Url.Content("~/assets/js/admin.js")"></script>
+    <script src="@Url.Content("~/assets/js/icheck-bootstrap-init.js")"></script>
+
+</head>
+<body>
+      <div class="header d-flex align-items-center justify-content-between">
+      <div class="header-brand-group d-flex align-items-center">
+      <h1 class="brand-lockup mb-0 px-3">
+                    <a class="brand-lockup__link" href="@Url.Action("DashboardInfo", "Shop")" title="대시보드">
+                        <img class="brand-lockup__banner" src="@Url.Content("~/assets/img/gamja-admin-wordmark.png")" alt="감자쇼핑몰관리자" />
+                    </a>
+                </h1>
+        <div id="toggle-sidebar">
+            <button class="btn btn_sidebar fw-bold" type="button" aria-label="사이드바"><i class="fas fa-bars"></i></button>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center p-3 ms-auto header-right">
+        <div class="header-stat-strip" aria-label="현황 요약">
+          <a class="header-stat" href="@Url.Action("Index", "Order_Management", new { page = "Order_List" })">주문요청 <span class="header-stat-badge is-zero" id="dashboard_order_request_count">0</span></a>
+          <a class="header-stat" href="@Url.Action("Index", "Order_Management", new { page = "Order_ChargeReq" })">입금요청 <span class="header-stat-badge is-zero" id="dashboard_deposit_request_count">0</span></a>
+          <a class="header-stat" href="@Url.Action("Index", "Order_Management", new { page = "Ordering" })">배송중 <span class="header-stat-badge is-zero" id="dashboard_shipping_count">0</span></a>
+          <a class="header-stat header-stat--warn" href="@Url.Action("Index", "Order_Management", new { page = "Order_CancelCharge" })">취소 <span class="header-stat-badge is-zero" id="dashboard_cancel_request_count">0</span></a>
+          <a class="header-stat header-stat--warn" href="@Url.Action("Index", "Order_Management", new { page = "Order_AfterChange" })">교환 <span class="header-stat-badge is-zero" id="dashboard_exchange_request_count">0</span></a>
+          <a class="header-stat header-stat--warn" href="@Url.Action("Index", "Order_Management", new { page = "Order_Refund" })">반품 <span class="header-stat-badge is-zero" id="dashboard_return_request_count">0</span></a>
+          <a class="header-stat header-stat--warn" href="@Url.Action("Index", "Order_Management", new { page = "Order_BeforeWithdraw" })">환불 <span class="header-stat-badge is-zero" id="dashboard_refund_request_count">0</span></a>
+          <a class="header-stat" href="@Url.Action("Index", "Customer_Support", new { page = "TAQ" })">1:1 <span class="header-stat-badge is-zero" id="dashboard_cs_one_to_one_count">0</span></a>
+        </div>
+        <div class="me-2">
+            <a class="d-block font_12 px-3 py-1 text-white pointer" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="d-none d-md-block">@Html.Encode(displayLoginId)</span>
+                <span class="d-block d-md-none font_18b">@Html.Encode(displayLoginShort)</span>
+            </a>
+            <div class="dropdown-menu header_admin_dropdown">
+                <div class="dropdown-item px-3">
+                    <div class="menu-content d-flex align-items-center">
+                        <div class="d-flex flex-column">
+                            <div class="fw-bolder d-flex align-items-center">
+                                @Html.Encode(displayLoginId)
+                                <span class="badge bg-secondary px-2 py-1 ms-2">@(string.IsNullOrWhiteSpace(login_partner_levelName) ? "관리자" : login_partner_levelName)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="dropdown-item">
+                    <a href="/admin/password">비밀번호</a>
+                </div>
+                <div class="dropdown-item">
+                    <a href="@Url.Action("LogOff", "Auth")">로그아웃</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  </div>
+   <div class="page-wrapper ice-theme sidebar-bg bg2 toggled">
+       <div class="page-content bg-light">
+<nav id="sidebar" class="sidebar-wrapper">
+               <div class="sidebar-content hover-scroll-overlay-y">
+                   <div class="sidebar-item sidebar-menu">
+                       <ul>
+                           <li class="sidebar-dropdown text-white" id="menu_group_design_management">
+                               <a href="@Url.Action("Index", "Design_Management", new { page = "Logo_mng" })"><i class="fas fa-palette me-2"></i><span class="menu-text">디자인관리</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Design_Management", new { page = "Logo_mng" })">Logo_mng</a></li>
+                                       <li><a href="@Url.Action("Index", "Design_Management", new { page = "ABanner_mng" })">ABanner_mng</a></li>
+                                       <li><a href="@Url.Action("Index", "Design_Management", new { page = "EachPage_mng" })">EachPage_mng</a></li>
+                                       <li><a href="@Url.Action("Index", "Design_Management", new { page = "Popup_mng" })">Popup_mng</a></li>
+                                   </ul>
+                               </div>
+                           </li>
+<li class="sidebar-dropdown text-white" id="menu_group_settings">
+                               <a href="#"><i class="fas fa-cog me-2"></i><span class="menu-text">환경설정</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Settings", new { page = "AISettings" })">AI 설정</a></li>
+                                       <li><a href="@Url.Action("Index", "Settings", new { page = "ChannelSettings" })">채널 연동 설정</a></li>
+                                   </ul>
+                               </div>
+                           </li>
+                           <li class="sidebar-dropdown text-white" id="menu_group_overview">
+                               <a href="@Url.Action("DashboardInfo", "Shop")"><i class="fas fa-chart-pie me-2"></i><span class="menu-text">전체현황</span></a>
+                           </li>
+<li class="sidebar-dropdown text-white" id="menu_group_member_management">
+                               <a href="#"><i class="fas fa-user me-2"></i><span class="menu-text">회원관리</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Member_Management", new { page = "member_list" })">member_list</a></li>
+                                       <li><a href="@Url.Action("Index", "Member_Management", new { page = "member_register" })">member_register</a></li>
+                                       <li><a href="@Url.Action("Index", "Member_Management", new { page = "member_level" })">member_level</a></li>
+
+                                       <li><a href="@Url.Action("Index", "Member_Management", new { page = "member_emailsend" })">member_emailsend</a></li>
+                                       <li><a href="@Url.Action("Index", "Member_Management", new { page = "member_excel" })">member_excel</a></li>
+                                       <li><a href="@Url.Action("Index", "Member_Management", new { page = "member_logindayily" })">member_logindayily</a></li>
+                                       <li><a href="@Url.Action("Index", "Member_Management", new { page = "member_monthlylogin" })">member_monthlylogin</a></li>
+                                   </ul>
+                               </div>
+                           </li>
+<li class="sidebar-dropdown text-white" id="menu_group_category_management">
+                               <a href="#"><i class="fas fa-sitemap me-2"></i><span class="menu-text">카테고리관리</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Category_Management", new { page = "Category_Management" })">Category_Management</a></li>
+                                       <li><a href="@Url.Action("Index", "Category_Management", new { page = "Category_list" })">Category_list</a></li>
+                                   </ul>
+                               </div>
+                           </li>
+<li class="sidebar-dropdown text-white" id="menu_group_product_management">
+                               <a href="#"><i class="fas fa-box-open me-2"></i><span class="menu-text">상품관리</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "AllProudctMng" })">AllProudctMng</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "RegisterProduct" })">RegisterProduct</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ChannelProductMng" })">채널 상품 관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "BeforeMng" })">BeforeMng</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "BrandMng" })">BrandMng</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "CuponO" })">CuponO</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "CuponP" })">CuponP</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "Fiancise_ShopMng" })">Fiancise_ShopMng</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "OptionExcel" })">OptionExcel</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "PriceEquals" })">PriceEquals</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductAskMng" })">ProductAskMng</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductDetailC" })">ProductDetailC</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductExcelChange" })">ProductExcelChange</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductExcelRegister" })">ProductExcelRegister</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductLeftMng" })">ProductLeftMng</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductOptionMng" })">ProductOptionMng</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductReview" })">ProductReview</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductViewArray" })">ProductViewArray</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "Provider_thinkShop" })">Provider_thinkShop</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "SearchingWordList" })">SearchingWordList</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "SearchingWordMng" })">SearchingWordMng</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "WaitingShopMng" })">WaitingShopMng</a></li>
+                                   </ul>
+                               </div>
+                           </li>
+<li class="sidebar-dropdown text-white" id="menu_group_order_management">
+                               <a href="#"><i class="fas fa-shopping-cart me-2"></i><span class="menu-text">주문관리</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_List" })">Order_List</a></li>
+
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Ready" })">Order_Ready</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Refund" })">Order_Refund</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Ordering" })">Ordering</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_AfterChange" })">Order_AfterChange</a></li>
+
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Done" })">Order_Done</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_BeforeWithdraw" })">Order_BeforeWithdraw</a></li>
+
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Charge_Done" })">Order_Charge_Done</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_ChargeReq" })">Order_ChargeReq</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_CancelCharge" })">Order_CancelCharge</a></li>
+
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Excel" })">Order_Excel</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "AdminMemo" })">AdminMemo</a></li>
+
+                                   </ul>
+                               </div>
+                           </li>
+<li class="sidebar-dropdown text-white" id="menu_group_customer_support">
+                               <a href="#"><i class="fas fa-headset me-2"></i><span class="menu-text">고객지원</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "DIS_User" })">DIS_User</a></li>
+                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "FAQ_fen" })">FAQ_fen</a></li>
+                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "FAQ_mng" })">FAQ_mng</a></li>
+                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "TAQ" })">TAQ</a></li>
+                                   </ul>
+                               </div>
+                           </li>
+<li class="sidebar-dropdown text-white" id="menu_group_franchise_management">
+                               <a href="#"><i class="fas fa-store me-2"></i><span class="menu-text">가맹점관리</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_List" })">Franchise_List</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_parent_log" })">Franchise_parent_log</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_detail" })">Franchise_profit_detail</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_list" })">Franchise_profit_list</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_policy" })">Franchise_profit_policy</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_req" })">Franchise_profit_req</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_register_req" })">Franchise_register_req</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_setting" })">Franchise_setting</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_SS" })">Franchise_SS</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_tree" })">Franchise_tree</a></li>
+                                   </ul>
+                               </div>
+                           </li>
+                       </ul>
+                   </div>
+               </div>
+           </nav>
+           <div id="overlay" class="overlay"></div>
+           <div class="py-3 py-lg-5">
+              @RenderBody()
+           </div>
+           <footer id="ft" class="layout-page-footer border-top bg-white text-center small text-secondary py-3 px-3 mt-2">
+               <p class="mb-0">Copyright © 행복을 주는 쇼핑몰!. All rights reserved.</p>
+           </footer>
+       </div>
+            </div>
+   <script>
+                if (typeof Echo !== 'undefined') {
+
+                    Echo.private('admin-8debe5cc-0036-4721-9ea4-04ca92f68233')
+                        .listen('AdminUserBroadcast', function (json) {
+                            console.log('AdminUserBroadcast');
+                            console.log(json);
+                        });
+
+                    Echo.private('admin')
+                        .listen('AdminBroadcast', function (json) {
+                            //consoleLog(json);
+                            switch (json.event) {
+                                case 'ADMIN_ALARM':
+                                    setAdminAlarm(json.result.data);
+                                    break;
+                                case 'DASHBOARD':
+                                    setDashboard(json.result.data);
+                                    break;
+                            }
+                        });
+
+                    Echo.channel('admin-XeraddTdOS3144p16aZ9cNbrKMdyPE9HZiKdcFI1')
+                        .listen('AdminSessionBroadcast', function (json) {
+                            // console.log('AdminSessionBroadcast');
+                            // console.log(json);
+                            switch (json.event) {
+                                case 'LOGOUT': {
+                                    var S = window.Swal || window.Sweetalert2;
+                                    var msg = (json.result && json.result.message) ? String(json.result.message) : "세션이 종료되었습니다.";
+                                    if (S && S.fire) {
+                                        S.fire({ text: msg, icon: "warning", confirmButtonText: "확인" }).then(function () {
+                                            redirect('@Url.Action("LogOff", "Auth")');
+                                        });
+                                    } else {
+                                        alert(msg);
+                                        redirect('@Url.Action("LogOff", "Auth")');
+                                    }
+                                    break;
+                                }
+                            }
+                        });
+                }
+            </script>
+   
+   @RenderSection("scripts", required: false)
+    <script src="@Url.Content("~/assets/js/loadingoverlay.js")"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof refreshHeaderStatBadges === 'function') refreshHeaderStatBadges();
+            let soundReady = false;
+
+            const unlockAudio = () => {
+                if (soundReady) return;
+
+                try {
+                    const testAudio = document.getElementById('admin_alarm_sound_1');
+                    if (testAudio) {
+                        testAudio.play().then(() => {
+                            testAudio.pause();
+                            testAudio.currentTime = 0;
+                            soundReady = true;
+                            console.log("✅ 사운드 재생 권한 확보됨");
+                        }).catch((e) => {
+                            console.warn("❌ 사운드 권한 실패:", e);
+                        });
+                    }
+                } catch (e) {
+                    console.warn("권한 확보 실패", e);
+                }
+            };
+
+            // 모바일 및 데스크탑 모두 대응
+            document.addEventListener('click', unlockAudio, { once: true });
+            document.addEventListener('touchstart', unlockAudio, { once: true });
+        });
+
+        let ADMIN_DATA = JSON.parse('{"alarm":null}');    // for alarm
+        let DASHBOARD = JSON.parse('{"egg":{"honor_transfer":"462660"},"money":{"total_money":"5483217.00","total_point":"37781.80","deposit_amount":"0","withdrawal_amount":"0","diff_amount":"0","deposit_count":"0","withdrawal_count":"0","transfer_count":"0","invoice_count":"0","unread_deposit_count":"0","unread_withdrawal_count":"0","unread_invoice_count":"0","total_comp":"0.00","total_game_money":"0"},"member":{"total_count":"82","join_count":"0","waiting_count":"0","qna_count":"0","current_count":"0","unread_waiting_count":"0","unread_qna_count":"0","coupon_use_count":"0","coupon_request_count":"0","unread_coupon_use_count":"0","unread_coupon_request_count":"0"},"trading":{"SG":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"CL":{"kind_list":{"CL3M":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"CL5M":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PBG":{"kind_list":{"PBG1":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"WRKENOPB":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"REEL":{"kind_list":{"STAR_SEASTORY100":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"STAR_SEASTORY200":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"STAR_SEASTORY300":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"STAR_SEASTORY500":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"STAR_SEASTORY1000":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"WRKENOCD":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"INPLAY":{"kind_list":{"INPLAY_FOOTBALL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"INPLAY_BASKETBALL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"INPLAY_BASEBALL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"INPLAY_VOLLEYBALL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"INPLAY_ICEHOCKEY":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"INPLAY_MIX":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PSR":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"WRKENO":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"HPB":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"MSL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"ESPORTS":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"HCA":{"kind_list":{"VT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"SL":{"kind_list":{"PRAGMATIC_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"HABANERO_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"CQ9_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"BOOONGO_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"MICROGAMING_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PLAYSON_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PLAYNGO_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"BLUEPRINT_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"HS_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"NETENT_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"AUX_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"FANTASMA_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"NETGAMING_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"BGAMING_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"NLC_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"BOOMING_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"RELAX_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"EVOLUTION_REDTIGER":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PGSOFT_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PS_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"AG_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"QUICKSPIN_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"REDRAKE_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"GAMEART_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"WAZDAN_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"DRAGOON_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"DREAMTECH_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"INTOUCH_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"POPOK_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"ONETOUCH_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"MOJO_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"MANCALA_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"SPINO_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"AMATIC_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"KAGAMING_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"REVOLVER_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"JDB_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"NOVOMATIC_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"FACHAI_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"THUNDERKICK_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"YGG_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"YOLTED_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PETERSONS_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"BFGAMES_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PLATIPUS_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"RETRO_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PLANTING_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"MACAW_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"MERKUR_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"KALAMBA_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"1X2_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"OCTOPLAY_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"SLOTMILL_SLOT":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"EVOPB":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"WRKENOPL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"EOS":{"kind_list":{"EOS3M":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"EOS5M":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"KINO":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"WRBEXPB":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"WRBTCPB":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"WRBTCPL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PB":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"SP":{"kind_list":{"FOOTBALL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"BASKETBALL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"BASEBALL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"VOLLEYBALL":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"ICEHOCKEY":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"MIX":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"LCA":{"kind_list":{"EV":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"PR":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"DG":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"AG":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"MG":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"CPB":{"kind_list":{"CPB3M":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"CPB5M":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"NPB":{"kind_list":{"NPB1":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0},"BOARDGAME":{"bet_amount":0,"result_amount":0,"current_bet_amount":0,"commission_amount":0,"losing_amount":0,"profit_amount":0}},"system":{"yesterday_remain_count":"0","updated_at":"2026-01-09 08:55:02.734489+09","remain_count":"0","yesterday_bet_count":"0","bet_count":"0","yesterday_block_count":"0","block_count":"0","yesterday_api_error_count":"0","api_error_count":"0","yesterday_api_response_count":"0","api_response_count":"0","yesterday_api_request_count":"0","api_request_count":"0","yesterday_api_recover_count":"0","api_recover_count":"0","yesterday_api_check_count":"0","api_check_count":"0"},"bet_alarm":{"bet_alarm_total":"0","bet_alarm_unread":"0","result_alarm_total":"0","result_alarm_unread":"0"}}');      // from view
+        // consoleLog(ADMIN_DATA);
+
+        // for alarm
+        let IS_PLAYING = false;
+        let PLAY_LIST = [];
+
+        function setDashboard(dashboard) {
+            //  consoleLog(dashboard);
+            setBadgeCount(dashboard.member);
+            setBadgeCount(dashboard.money);
+            setBadgeCount(dashboard.bet_alarm);
+
+            setDashboardNormal('member', dashboard.member);
+            setDashboardNormal('money', dashboard.money);
+            setDashboardNormal('egg', dashboard.egg);
+            setDashboardNormal('bet_alarm', dashboard.bet_alarm);
+            setDashboardTrading(dashboard.trading);
+
+            // update
+            DASHBOARD = dashboard;
+
+
+            checkAlarm();
+        }
+
+        function setDashboardCountEl(id, value) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            var n = parseInt(value, 10);
+            if (isNaN(n)) n = 0;
+            var text = (typeof viewNumber === 'function') ? viewNumber(value) : String(n);
+            el.textContent = text;
+            if (el.classList.contains('header-stat-badge')) {
+                el.classList.toggle('is-zero', n <= 0);
+                el.classList.toggle('is-hot', n > 0);
+            }
+        }
+
+        function refreshHeaderStatBadges() {
+            var badges = document.querySelectorAll('.header-stat-badge');
+            for (var i = 0; i < badges.length; i++) {
+                var raw = (badges[i].textContent || '0').replace(/[^\d-]/g, '');
+                setDashboardCountEl(badges[i].id, raw === '' ? 0 : raw);
+            }
+        }
+
+        // local data 와 비료해 다르면 update 처리
+        function setDashboardNormal(kind, data) {
+            $.each(data, function (key, value) {
+                if (DASHBOARD[kind][key] === value) {
+                    //consoleLog(kind + ' ' + key + ' passed');
+                    return true;
+                }
+                // count 는 badge 에서 처리
+                switch (key) {
+                    case 'qna_count':
+                    case 'deposit_count':
+                    case 'withdrawal_count':
+                    case 'invoice_count':
+                    case 'waiting_count':
+                    case 'coupon_use_count':
+                    case 'coupon_request_count':
+                    case 'unread_qna_count':
+                    case 'unread_waiting_count':
+                    case 'unread_deposit_count':
+                    case 'unread_withdrawal_count':
+                    case 'unread_invoice_count':
+                    case 'unread_coupon_use_count':
+                    case 'unread_coupon_request_count':
+                    case 'bet_alarm_total':
+                    case 'result_alarm_total':
+                        return true;
+                }
+                // consoleLog("dashboard_" + kind + "_" + key + " : " + value);
+                setDashboardCountEl("dashboard_" + kind + "_" + key, value);
+                //document.getElementById("dashboard_" + kind + "_" + key).textContent = viewNumber(value);
+            })
+        }
+
+        function setDashboardTrading(data) {
+            $.each(data, function (trading_group, group) {
+                $.each(group, function (key, value) {
+                    switch (key) {
+                        case 'bet_amount':
+                        case 'result_amount':
+                        case 'commission_amount':
+                        case 'profit_amount':
+                        // case 'losing_amount':
+                        case 'current_bet_amount':
+                            if (key && DASHBOARD['trading'][trading_group] && DASHBOARD['trading'][trading_group][key] !== value) {
+                                const elem = document.getElementById("dashboard_" + trading_group + "_" + key);
+                                if (elem) {
+                                    elem.innerHTML = viewProfitLossNumber(value);
+                                }
+                            } else {
+                                //consoleLog("dashboard_" + trading_group + "_" + key + " passed");
+                            }
+                            break;
+                        case 'kind_list':
+                            setKindList(trading_group, value);
+                            break;
+                    }
+                });
+            });
+        }
+
+        function setKindList(trading_group, data) {
+            $.each(data, function (trading_kind, kind) {
+                $.each(kind, function (key, value) {
+                    switch (key) {
+                        case 'bet_amount':
+                        case 'result_amount':
+                        case 'commission_amount':
+                        case 'profit_amount':
+                        // case 'losing_amount':
+                        case 'current_bet_amount':
+                            if (DASHBOARD.trading?.[trading_group]?.kind_list?.[trading_kind]?.[key] !== value) {
+                                const elem = document.getElementById("dashboard_" + trading_group + "_" + trading_kind + "_" + key);
+                                if (elem) {
+                                    elem.innerHTML = viewProfitLossNumber(value);
+                                }
+                            } else {
+                                //consoleLog("dashboard_" + trading_group + "_" + trading_kind + "_" + key + " passed");
+                            }
+                            break;
+                    }
+                })
+            })
+        }
+
+        function setBadgeCount(data) {
+            $.each(data, function (kind, count) {
+                if (parseInt(count) === 0) {
+                    count = '';
+                }
+                switch (kind) {
+                    case 'qna_count':
+                    case 'waiting_count':
+                    case 'deposit_count':
+                    case 'withdrawal_count':
+                    case 'invoice_count':
+                    case 'coupon_use_count':
+                    case 'bet_alarm_unread':
+                    case 'result_alarm_unread':
+                        // case 'coupon_request_count':
+                        const el = document.getElementById("dashboard_" + kind);
+                        if (el) {
+                            el.textContent = count;
+                        }
+                        break;
+                }
+            });
+        }
+
+        // only alarm 처리 (alarm 을 보낼때 dashboard 정보도 보내기 때문에)
+        // 단발성 alarm (즉시 울림)
+        function setAdminAlarm(data) {
+            // consoleLog(data);
+            if (!isset(ADMIN_DATA.alarm)) {
+                return;
+            }
+            const alarm = ADMIN_DATA.alarm;
+            if (alarm.is_active !== true) {
+                consoleLog('alarm disabled');
+                return;
+            }
+
+            let alarm_sound = "0";
+            $.each(data, function (event, count) {
+                alarm_sound = alarm.alarm_sound[event];
+            });
+            if (alarm_sound === "0") {
+                return;
+            }
+            $('#admin_alarm_sound_' + alarm_sound).get(0).play();
+        }
+
+        // 연속 알림
+        function checkAlarm() {
+            if (IS_PLAYING) {
+                return;
+            }
+
+            if (!isset(ADMIN_DATA.alarm)) {
+                return;
+            }
+
+            if (ADMIN_DATA.alarm.is_active !== true) {
+                return;
+            }
+
+            if (ADMIN_DATA.alarm.is_active2 !== true) {
+                return;
+            }
+
+            let alarm_sound = "0";
+            if (parseInt(DASHBOARD.member['unread_waiting_count']) > 0) {
+                alarm_sound = ADMIN_DATA.alarm.alarm_sound['waiting_count'];
+                if (alarm_sound !== "0") {
+                    PLAY_LIST.push(alarm_sound);
+                }
+            }
+
+            if (parseInt(DASHBOARD.member['unread_qna_count']) > 0) {
+                alarm_sound = ADMIN_DATA.alarm.alarm_sound['qna_count'];
+                if (alarm_sound !== "0") {
+                    PLAY_LIST.push(alarm_sound);
+                }
+            }
+
+            if (parseInt(DASHBOARD.member['unread_coupon_use_count']) > 0) {
+                alarm_sound = ADMIN_DATA.alarm.alarm_sound['coupon_use_count'];
+                if (alarm_sound !== "0") {
+                    PLAY_LIST.push(alarm_sound);
+                }
+            }
+
+            if (parseInt(DASHBOARD.money['unread_deposit_count']) > 0) {
+                alarm_sound = ADMIN_DATA.alarm.alarm_sound['deposit_count'];
+                if (alarm_sound !== "0") {
+                    PLAY_LIST.push(alarm_sound);
+                }
+            }
+
+            if (parseInt(DASHBOARD.money['unread_withdrawal_count']) > 0) {
+                alarm_sound = ADMIN_DATA.alarm.alarm_sound['withdrawal_count'];
+                if (alarm_sound !== "0") {
+                    PLAY_LIST.push(alarm_sound);
+                }
+            }
+
+            if (parseInt(DASHBOARD.money['unread_invoice_count']) > 0) {
+                alarm_sound = ADMIN_DATA.alarm.alarm_sound['invoice_count'];
+                if (alarm_sound !== "0") {
+                    PLAY_LIST.push(alarm_sound);
+                }
+            }
+
+            if (parseInt(DASHBOARD.bet_alarm['bet_alarm_unread']) > 0) {
+                alarm_sound = ADMIN_DATA.alarm.alarm_sound['bet_alarm_count'];
+                if (alarm_sound !== "0") {
+                    PLAY_LIST.push(alarm_sound);
+                }
+            }
+
+            if (parseInt(DASHBOARD.bet_alarm['result_alarm_unread']) > 0) {
+                alarm_sound = ADMIN_DATA.alarm.alarm_sound['result_alarm_count'];
+                if (alarm_sound !== "0") {
+                    PLAY_LIST.push(alarm_sound);
+                }
+            }
+
+            if (PLAY_LIST.length > 0) {
+                IS_PLAYING = true;
+                //$('#admin_alarm_sound_' + alarm_sound).get(0).play();
+                playNext('FIRST');
+            }
+        }
+
+        function playNext(kind) {
+            if (PLAY_LIST.length > 0) {
+                let sound_num = PLAY_LIST.shift();
+                $('#admin_alarm_sound_' + sound_num).get(0).play();
+                // consoleLog(sound_num + ' PLAY');
+            } else {
+                IS_PLAYING = false;
+            }
+        }
+
+        function setDashboardSystem(system) {
+            $.each(system, function (index, value) {
+                switch (index) {
+                    case 'updated_at':
+                        $("#system_updated_at").html(viewDateMin(value));
+                        break;
+                    default:
+                        $("#system_" + index).html(viewNumber(value));
+                        break;
+                }
+            });
+        }
+    </script>
+    <script>
+        $(function () {
+            $("#menu_group_none").addClass('active');
+            $("#menu_group_none .sidebar-submenu").slideDown(0);
+            $("#menu_none").addClass('active');
+        });
+
+        // function setAdminMenuAlarm(result) {
+        //
+        //     console.log("setAdminMenuAlarm", result);
+        //
+        //     switch (result.kind) {
+        //         case 'join':
+        //             $("#menu_group_user > a > .badge").html(result.alarm.join_count);
+        //             $("#menu_user_list > a > .badge").html(result.alarm.join_count);
+        //             break;
+        //         case 'qna':
+        //             $("#menu_group_cs > a > .badge").html(result.alarm.qna_count);
+        //             $("#menu_qna > a > .badge").html(result.alarm.qna_count);
+        //             break;
+        //         case 'deposit':
+        //         case 'withdrawal':
+        //             $("#menu_group_transfer > a > .badge").html(result.alarm.transfer_count);
+        //             $("#menu_deposit_list > a > .badge").html(result.alarm.deposit_count);
+        //             $("#menu_withdrawal_list > a > .badge").html(result.alarm.withdrawal_count);
+        //             break;
+        //         case 'commission':
+        //             $("#menu_group_commission > a > .badge").html(result.alarm.commission_count);
+        //             $("#menu_commission > a > .badge").html(result.alarm.commission_count);
+        //             break;
+        //     }
+        //
+        //
+        //     if (result.is_alarm) {
+        //         if (isEmpty(ADMIN_DATA)) {
+        //             $('#admin_menu_sound_'+result.kind).get(0).play();
+        //         } else {
+        //             if (isEmpty(ADMIN_DATA['is_alarm_all']) || ADMIN_DATA['is_alarm_all'] == "true") {
+        //                 if (isEmpty(ADMIN_DATA['is_alarm_' + result.kind]) || ADMIN_DATA['is_alarm_' + result.kind] == "true") {
+        //                     $('#admin_menu_sound_'+result.kind).get(0).play();
+        //                 }
+        //             }
+        //         }
+        //     }
+        //
+        // }
+
+        // function initAdminMenuAlarm(alarm) {
+        //     let join_count, transfer_count, deposit_count, withdrawal_count, qna_count, commission_count;
+        //
+        //     join_count = parseInt(alarm.join_count) > 0 ? viewNumber(alarm.join_count) : '';
+        //     transfer_count = parseInt(alarm.transfer_count) > 0 ? viewNumber(alarm.transfer_count) : '';
+        //     deposit_count = parseInt(alarm.deposit_count) > 0 ? viewNumber(alarm.deposit_count) : '';
+        //     withdrawal_count = parseInt(alarm.withdrawal_count) > 0 ? viewNumber(alarm.withdrawal_count) : '';
+        //     qna_count = parseInt(alarm.qna_count) > 0 ? viewNumber(alarm.qna_count) : '';
+        //     commission_count = parseInt(alarm.commission_count) > 0 ? viewNumber(alarm.commission_count) : '';
+        //
+        //     $("#menu_group_user > a > .badge").html(join_count);
+        //     $("#menu_user_list > a > .badge").html(join_count);
+        //
+        //     $("#menu_group_transfer > a > .badge").html(transfer_count);
+        //     $("#menu_deposit_list > a > .badge").html(deposit_count);
+        //     $("#menu_withdrawal_list > a > .badge").html(withdrawal_count);
+        //
+        //     $("#menu_group_cs > a > .badge").html(qna_count);
+        //     $("#menu_qna > a > .badge").html(qna_count);
+        //
+        //     $("#menu_group_commission > a > .badge").html(commission_count);
+        //     $("#menu_commission > a > .badge").html(commission_count);
+        // }
+    </script>
+    <script>
+        function openCreateUser(user_type, merchant_class, merchant_user_id) {
+            merchant_user_id = isset(merchant_user_id) ? merchant_user_id : '';
+            let params = `/?user_type=${user_type}&merchant_class=${merchant_class}&merchant_user_id=${merchant_user_id}`;
+            window.open('/user/create' + params, 'create_user', POPUP_OPTION).focus();
+        }
+
+        function getMerchantName(MERCHANT_CLASS, merchant_class) {
+            let color;
+            switch (merchant_class) {
+                case 0:
+                    color = 'text-danger';
+                    break;
+                case 1:
+                    color = 'text-primary';
+                    break;
+                case 2:
+                    color = 'text-info';
+                    break;
+                case 3:
+                    color = 'text-success';
+                    break;
+                default:
+                    color = 'text-dark';
+                    break;
+            }
+            return `<span class="${color}">[${MERCHANT_CLASS[merchant_class]}]</span>`
+        }
+    </script>
+    <script>
+        window.tb_admin_url = window.tb_admin_url || '/admin';
+        if (window.jQuery && typeof window.jQuery.fn.multi_select_box !== 'function') {
+            window.jQuery.fn.multi_select_box = function (targetSelector, depth, url, placeholder) {
+                var $source = this;
+                var $target = window.jQuery(targetSelector);
+                if (!$source.length || !$target.length) return $source;
+
+                var ph = placeholder || '=선택=';
+                var safeRender = function (items) {
+                    $target.empty();
+                    var list = Array.isArray(items) ? items : [];
+                    if (!list.length) {
+                        $target.append(window.jQuery('<option></option>').val('').text(ph));
+                        return;
+                    }
+                    $target.append(window.jQuery('<option></option>').val('').text(ph));
+                    list.forEach(function (it) {
+                        var id = (it && (it.id ?? it.value ?? it.ca_id)) || '';
+                        var name = (it && (it.name ?? it.text ?? it.ca_name)) || '';
+                        if (id === '' || name === '') return;
+                        $target.append(window.jQuery('<option></option>').val(String(id)).text(String(name)));
+                    });
+                };
+
+                var fetchByParent = function (parentVal) {
+                    window.jQuery.ajax({
+                        url: url,
+                        type: 'GET',
+                        dataType: 'json',
+                        data: { parent: parentVal || '' }
+                    }).done(function (res) {
+                        if (Array.isArray(res)) safeRender(res);
+                        else if (res && Array.isArray(res.items)) safeRender(res.items);
+                        else safeRender([]);
+                    }).fail(function () {
+                        safeRender([]);
+                    });
+                };
+
+                fetchByParent('');
+                $source.on('change', function () {
+                    fetchByParent(window.jQuery(this).val() || '');
+                });
+                return $source;
+            };
+        }
+        function redirect(url) {
+            try {
+                const absolute = new URL(url, window.location.origin);
+                if (absolute.pathname === "/AdminShop/Page") {
+                    const folderMap = {
+                        "가맹점관리": "Franchise_Management",
+                        "고객지원": "Customer_Support",
+                        "디자인관리": "Design_Management",
+                        "상품관리": "Product_Management",
+                        "주문관리": "Order_Management",
+                        "카테고리관리": "Category_Management",
+                        "회원관리": "Member_Management"
+                    };
+                    const pageMap = {
+                        "member_register": "member_register",
+                        "member_list": "member_list",
+                        "member_monthlylogin": "member_monthlylogin",
+                        "member_logindayily": "member_logindayily",
+                        "상담문의": "TAQ",
+                        "쿠폰관리(온라인)": "CuponO",
+                        "주문관리(전체)": "Order_List",
+                        "전체상품관리": "AllProudctMng",
+                        "카테고리관리": "Category_Management"
+                    };
+
+                    const folder = absolute.searchParams.get("folder");
+                    const page = absolute.searchParams.get("page");
+                    const normalizedFolder = folderMap[folder] || folder;
+                    const normalizedPage = pageMap[page] || page;
+                    if (normalizedFolder && normalizedPage) {
+                        window.location.href = "/" + encodeURIComponent(normalizedFolder) + "/" + encodeURIComponent(normalizedPage);
+                        return;
+                    }
+                }
+            } catch (e) {
+                // fallback: keep original url
+            }
+            window.location.href = url;
+        }
+
+        $(function () {
+            const pageLabelMap = {
+                // Category_Management
+                "Category_Management": "카테고리 관리",
+                "Category_list": "카테고리 목록",
+
+                // Customer_Support
+                "DIS_User": "회원 탈퇴내역",
+                "FAQ_fen": "FAQ 분류",
+                "FAQ_mng": "FAQ 관리",
+                "TAQ": "1:1 상담문의",
+
+                // Design_Management
+                "Logo_mng": "로고 관리",
+                "ABanner_mng": "통합 배너관리",
+                "EachPage_mng": "개별 페이지관리",
+                "Popup_mng": "팝업 관리",
+
+                // Franchise_Management
+                "Franchise_List": "가맹점 전체목록",
+                "Franchise_parent_log": "추천인변경 로그",
+                "Franchise_profit_detail": "가맹점 수수료보기",
+                "Franchise_profit_list": "가맹점 수수료내역",
+                "Franchise_profit_policy": "가맹점 수수료정책",
+                "Franchise_profit_req": "가맹점 수수료정산요청",
+                "Franchise_register_req": "가맹점 신규신청",
+                "Franchise_setting": "가맹점 환경설정",
+                "Franchise_SS": "가맹점 주문통계",
+                "Franchise_tree": "가맹점 트리구조",
+
+                // Member_Management
+                "index": "회원관리",
+                "member_emailsend": "회원 일괄메일발송",
+                "member_excel": "회원 엑셀일괄등록",
+                "member_level": "회원 레벨관리",
+                "member_list": "회원 목록",
+                "member_logindayily": "일별 가입통계분석",
+                "member_monthlylogin": "월별 가입통계분석",
+                "member_register": "회원 등록하기",
+
+                // Order_Management
+                "AdminMemo": "관리자메모",
+                "Order_AfterChange": "배송후 교환",
+                "Order_BeforeWithdraw": "입금전 취소",
+                "Order_CancelCharge": "취소/교환/반품/환불 관리",
+                "Order_Charge_Done": "입금완료",
+                "Order_ChargeReq": "입금대기",
+                "Order_Done": "배송완료",
+                "Order_Excel": "엑셀 배송일괄처리",
+                "Order_List": "주문리스트(전체)",
+                "Order_Ready": "배송준비",
+                "Order_Refund": "배송전 환불",
+                "Ordering": "배송중",
+
+                // Product_Management
+                "AllProudctMng": "전체 상품관리",
+                "BeforeMng": "공급사 보류상품",
+                "BrandMng": "브랜드 관리",
+                "CuponO": "쿠폰관리 (온라인)",
+                "CuponP": "쿠폰관리 (인쇄용)",
+                "Fiancise_ShopMng": "가맹점 상품관리",
+                "OptionExcel": "옵션 엑셀일괄등록",
+                "PriceEquals": "가격비교사이트 연동",
+                "ProductAskMng": "상품 문의관리",
+                "ProductDetailC": "상품정보수정",
+                "ProductExcelChange": "상품 엑셀일괄수정",
+                "ProductExcelRegister": "상품 엑셀일괄등록",
+                "ProductLeftMng": "상품 재고관리",
+                "ProductOptionMng": "상품 옵션재고관리",
+                "ProductReview": "상품 후기관리",
+                "ProductViewArray": "상품 진열관리",
+                "Provider_thinkShop": "공급사 대기상품",
+                "RegisterProduct": "상품 등록",
+                "ChannelProductMng": "채널 상품 관리",
+                "ChannelSettings": "채널 연동 설정",
+                "AISettings": "AI 설정",
+                "SearchingWordList": "상품 검색어순위",
+                "SearchingWordMng": "상품 검색어관리",
+                "WaitingShopMng": "공급사 신규신청"
+            };
+
+            $("#sidebar .sidebar-submenu a").each(function () {
+                const $a = $(this);
+                const href = $a.attr("href") || "";
+                const pageKey = decodeURIComponent(href.split("/").pop() || "");
+                if (pageLabelMap[pageKey]) {
+                    $a.text(pageLabelMap[pageKey]);
+                }
+            });
+
+            // 현재 URL에 맞는 메뉴 선택 표시
+            (function highlightCurrentMenu() {
+                var path = (window.location.pathname || "").replace(/\/+$/, "").toLowerCase();
+                if (!path) return;
+                $("#sidebar .sidebar-submenu a").each(function () {
+                    var href = $(this).attr("href") || "";
+                    var absPath = "";
+                    try { absPath = new URL(href, window.location.origin).pathname.replace(/\/+$/, "").toLowerCase(); }
+                    catch (e) { return; }
+                    if (!absPath) return;
+                    if (path === absPath || path.indexOf(absPath + "/") === 0) {
+                        $(this).closest("li").addClass("active");
+                        var $dd = $(this).closest(".sidebar-dropdown");
+                        $dd.addClass("active");
+                        $dd.children(".sidebar-submenu").show();
+                    }
+                });
+            })();
+
+            const $wrapper = $(".page-wrapper");
+            $wrapper.addClass("toggled");
+            $("#sidebar .sidebar-dropdown.active").children(".sidebar-submenu").show();
+
+            $(document).on("click", "#sidebar .sidebar-submenu a", function () {
+                const $dropdown = $(this).closest(".sidebar-dropdown");
+                $wrapper.addClass("toggled");
+                $("#sidebar .sidebar-dropdown").removeClass("active");
+                $("#sidebar .sidebar-submenu li").removeClass("active");
+                $dropdown.addClass("active");
+                $(this).closest("li").addClass("active");
+                $("#sidebar .sidebar-submenu").hide();
+                $dropdown.children(".sidebar-submenu").show();
+            });
+        });
+    </script>
+    <script>
+        $(document).on('click', '.icon_sort', function () {
+            $("#form_search input[name=order_by]").val($(this).data('order_by'));
+            $("#form_search input[name=order_by_direction]").val($(this).data('order_by_direction'));
+            if (typeof searchForm == 'function') {
+                searchForm();
+            }
+        });
+
+        $(document).on('click', '.icon_search_field', function () {
+            $("#search_field_select").val($(this).data('search_field'));    // select
+            $('#search_field').attr('name', $(this).data('search_field'));  // name
+            $("#search_field").val($(this).data('search_field_value'));     // value
+            searchForm();
+        });
+
+        $(document).on('click', '.icon_copy', function () {
+            const copy_data = $(this).data('copy');
+            copy(copy_data);
+        });
+
+        $(document).on('keyup', '.numeric_comma', function () {
+            let rgx1 = /\D/g;
+            let rgx2 = /(\d+)(\d{3})/;
+            let num = this.value.replace(rgx1, "");
+
+            while (rgx2.test(num)) num = num.replace(rgx2, '$1' + ',' + '$2');
+            this.value = num;
+        });
+
+        $(document).on('keyup', '.numeric', function () {
+            let rgx1 = /\D/g;
+            let rgx2 = /(\d+)(\d{3})/;
+            let num = this.value.replace(rgx1, "");
+            this.value = num;
+        });
+
+        function popupOpen(kind, id) {
+            id = typeof id == 'undefined' ? '' : id;
+            let popup_option = 'width=780,height=650menubar=no,status=no,toolbar=no,location=no,scrollbars=yes,resizable=yes,fullscreen=no';
+
+            switch (kind) {
+                case 'qna':
+                    popup_option = 'width=1200,height=780,menubar=no,status=no,toolbar=no,location=no,scrollbars=yes,resizable=yes,fullscreen=no';
+                    window.open('/cs/qna/' + id, 'qna_' + id, popup_option).focus();
+                    break;
+                case 'notice':
+                    window.open('/cs/notice/' + id, 'notice_' + id, popup_option).focus();
+                    break;
+                case 'template':
+                    window.open('/config/template/' + id, 'template_' + id, popup_option).focus();
+                    break;
+                case 'note':
+                    window.open('/admin/note/send_note?uuid=' + id, 'note_' + id, popup_option).focus();
+                    break;
+                case 'note_notification_list':
+                    window.open('/admin/note/send_note/?id=' + id, 'notification_list_' + id, popup_option).focus();
+                    break;
+                case 'coupon':
+                    window.open('/coupon/coupon_config/' + id, 'coupon_' + id, popup_option).focus();
+                    break;
+            }
+        }
+    </script>
+    <script>
+        const POPUP_OPTION = 'width=1280,height=780,menubar=no,status=no,toolbar=no,location=no,scrollbars=yes,resizable=yes,fullscreen=no';
+
+        $(document).on('click', '.icon_instant_login', function () {
+            ajaxCall('/instant_auth/issue', 'uuid=' + $(this).data('uuid'), function (json) {
+                if (json.resultType !== 'success') return false;
+                window.open('http://localhost/auth/instant_login/' + json.result.enc_instant_auth_key);
+            })
+        });
+
+        $(document).on('click', '.open_json_viewer', function () {
+            const json_string = $(this).data('json_string');
+            window.open(`/common/json_viewer/?json_string=${json_string}`, Math.random().toString(36).substr(2, 11), POPUP_OPTION).focus();
+        });
+
+        $(document).on('click', '.open_json_viewer2', function () {
+            const kind = $(this).data('kind');
+            const id = $(this).data('id');
+            window.open(`/common/json_viewer2/?id=${id}&kind=${kind}`, `json_view_${kind}_${id}`, POPUP_OPTION).focus();
+        });
+
+        $(document).on('click', '.open_user_info', function () {
+            const uuid = $(this).data('uuid');
+            const tab = coalesce($(this).data('tab'), 'edit_user_info');
+            window.open(`/admin/user/${uuid}/${tab}`, uuid, POPUP_OPTION).focus();
+        });
+
+        $(document).on('click', '.open_user_info_with_user_id', function () {
+            const user_id = $(this).data('user_id');
+            const tab = coalesce($(this).data('tab'), 'edit_user_info');
+            window.open(`/admin/user/open_user_info?user_id=${user_id}&tab=${tab}`, user_id, POPUP_OPTION).focus();
+        });
+
+        $(document).on('click', '.open_menu_data', function () {
+            const menu_id = $(this).data('menu_id');
+            window.open(`/admin/common/menu_data?menu_id=${menu_id}`, menu_id, POPUP_OPTION).focus();
+        });
+        // });
+
+        $(document).on('click', '.icon_ip_block', function () {
+            const ip = $(this).data('ip');
+            toastConfirm('선택된 IP를 차단 하시겠습니까?', function () {
+                ajaxCall('/block/set_block_ip', "ip=" + ip);
+            });
+        });
+
+        $(document).on('click', '.icon_logout', function () {
+            const uuid = $(this).data('uuid');
+            toastConfirm('해당 사용자를 로그아웃 하시겠습니까?', function () {
+                ajaxCall('/user/command', "command=LOGOUT&select_list[]=" + uuid);
+            });
+        });
+
+        $(document).on('click', '.btn_memo', function () {
+            let disabled = parseInt($(this).data('input_disabled')) === 0 ? 1 : 0;
+            $(this).data('input_disabled', disabled);
+            $(this).parent().parent().children('.input_memo').attr('disabled', parseBool(disabled));
+
+            if (disabled === 1) {
+                $(this).text('수정');
+                let memo = encodeURI($(this).parent().parent().children('.input_memo').val());
+                let send_data = `command=${$(this).data('command')}&command_id=${$(this).data('command_id')}&memo=${memo}`;
+                ajaxCall('/common/set_memo', send_data, null, 'POST', null, false);
+            } else {
+                $(this).text('저장');
+            }
+        });
+
+
+        function genUserInfo(uuid, user_id, nickname, tab, color) {
+            color = isEmpty(color) ? 'inherit' : color;
+            return `
+                <span class="open_user_info font_10b" data-uuid="${uuid}" data-tab="${tab}" style="color:${color}">${user_id} / ${nickname} <i class="fas fa-external-link-alt"></i></span>
+            `;
+        }
+
+        const DOMAIN_GROUP = { "BASE": "\uae30\ubcf8", "3RD": "\uadf8\ub8f93" };
+        const DOMAIN_COLOR = { "BASE": "#c8c8c8", "3RD": "#4c1130" };
+
+        function genDomainGroup(domain_group) {
+            return `<span style="color: ${DOMAIN_COLOR[domain_group]};">${DOMAIN_GROUP[domain_group]}</span>`;
+        }
+
+        // let AudioContext;
+        // let audioContext;
+        // window.onload = function () {
+        //     navigator.mediaDevices.getUserMedia({audio: true}).then(() => {
+        //         AudioContext = window.AudioContext || window.webkitAudioContext;
+        //         audioContext = new AudioContext();
+        //     }).catch(e => {
+        //         console.error(`Audio permissions denied: ${e}`);
+        //     });
+        // }
+
+        function setPageNum(form_id) {
+            $("#" + form_id + " input[name=page_num]").val(1);
+        }
+
+        function genMemo(command, id, memo) {
+            return `
+               <div class="input-group">
+                    <input type="text" name="memo" value="${memo}" class="form-control form-control-sm input_memo" disabled maxlength="50" autocomplete="off">
+                    <div class="input-group-append">
+                        <button type="button" class="btn btn-secondary btn-sm btn_memo" data-input_disabled=1 data-command="${command}" data-command_id="${id}">수정</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getOpenJsonViewer2(kind, id) {
+            return `<span class="open_json_viewer2 pointer text-gray" data-id="${id}" data-kind="${kind}">
+                        <i class="fas fa-external-link-alt text_gray"></i>
+                    </span>`;
+        }
+
+    </script>
+    <script>
+        $(document).one('click touchstart scroll keydown', function () {
+            audioPermissionGranted = true; // 첫 상호작용 시 오디오 권한 부여
+        });
+        $(document).ready(function () {
+
+        });
+        //천단위 콤마 펑션
+        function addComma(num) {
+            num = String(num);
+            return num.replace(/(\d)(?=(?:\d{3})+(?!\d))/g, '$1,');
+        }
+        function numberSeparator(x) {
+            return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+        function onScrollTop() {
+            //document.body.scrollTop = document.documentElement.scrollTop = 0;
+            $('html, body',).animate({ scrollTop: $('#page-container').position().top }, 'slow');
+        }
+        function ShowAlert(logTitle, logTxt) {
+
+            Swal.fire({
+                title: "<h5 style='color:red; font-size:16px;'>" + logTitle + "</h5>",
+                text: logTxt,
+
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Swal.fire('Saved!', '', 'success')
+                } else if (result.isDenied) {
+                    // Swal.fire('Changes are not saved', '', 'info')
+                }
+            })
+        }
+
+        var currentPage = 1;
+        function createPagination(pages, page) {
+
+            let str = '<ul>';
+            let active;
+            let pageCutLow = page - 1;
+            let pageCutHigh = page + 1;
+            // Show the Previous button only if you are on a page other than the first
+            if (page > 1) {
+                str += '<li class="page-item previous no"><a onclick="createPagination(pages, ' + (page - 1) + '); clickPagnationPage(' + (page - 1) + ');">이전</a></li>';
+            }
+            // Show all the pagination elements if there are less than 6 pages total
+            if (pages < 6) {
+                for (let p = 1; p <= pages; p++) {
+                    active = page == p ? "active" : "no";
+                    str += '<li class="' + active + '"><a onclick="createPagination(pages, ' + p + '); clickPagnationPage(' + p + ');">' + p + '</a></li>';
+                }
+            }
+            // Use "..." to collapse pages outside of a certain range
+            else {
+                // Show the very first page followed by a "..." at the beginning of the
+                // pagination section (after the Previous button)
+                if (page > 2) {
+                    str += '<li class="no page-item"><a onclick="createPagination(pages, 1);  clickPagnationPage(1);">1</a></li>';
+                    if (page > 3) {
+                        str += '<li class="out-of-range"><a onclick="createPagination(pages,' + (page - 2) + '); clickPagnationPage(' + (page - 2) + ');">...</a></li>';
+                    }
+                }
+                // Determine how many pages to show after the current page index
+                if (page === 1) {
+                    pageCutHigh += 2;
+                } else if (page === 2) {
+                    pageCutHigh += 1;
+                }
+                // Determine how many pages to show before the current page index
+                if (page === pages) {
+                    pageCutLow -= 2;
+                } else if (page === pages - 1) {
+                    pageCutLow -= 1;
+                }
+                // Output the indexes for pages that fall inside the range of pageCutLow
+                // and pageCutHigh
+                for (let p = pageCutLow; p <= pageCutHigh; p++) {
+                    if (p === 0) {
+                        p += 1;
+                    }
+                    if (p > pages) {
+                        continue
+                    }
+                    active = page == p ? "active" : "no";
+                    str += '<li class="page-item ' + active + '"><a onclick="createPagination(pages, ' + p + ');  clickPagnationPage(' + p + ');">' + p + '</a></li>';
+                }
+                // Show the very last page preceded by a "..." at the end of the pagination
+                // section (before the Next button)
+                if (page < pages - 1) {
+                    if (page < pages - 2) {
+                        str += '<li class="out-of-range"><a onclick="createPagination(pages,' + (page + 2) + ');  clickPagnationPage(' + (page + 2) + ');">...</a></li>';
+                    }
+                    str += '<li class="page-item no"><a onclick="createPagination(pages, pages); clickPagnationPage(pages);">' + pages + '</a></li>';
+                }
+            }
+            // Show the Next button only if you are on a page other than the last
+            if (page < pages) {
+                str += '<li class="page-item next no"><a onclick="createPagination(pages, ' + (page + 1) + '); clickPagnationPage(' + (page + 1) + ');">다음</a></li>';
+            }
+            str += '</ul>';
+            // Return the pagination string to be outputted in the pug templates
+            document.getElementById('pagination').innerHTML = str;
+            return str;
+        }
+        function createPaginationWithID(pages, page, eID) {
+
+            let str = '<ul>';
+            let active;
+            let pageCutLow = page - 1;
+            let pageCutHigh = page + 1;
+            // Show the Previous button only if you are on a page other than the first
+            if (page > 1) {
+                str += '<li class="page-item previous no"><a onclick="createPaginationWithID(pages, ' + (page - 1) + ',\'' + eID + '\'); clickPagnationPage(' + (page - 1) + ');">이전</a></li>';
+            }
+            // Show all the pagination elements if there are less than 6 pages total
+            if (pages < 6) {
+                for (let p = 1; p <= pages; p++) {
+                    active = page == p ? "active" : "no";
+                    str += '<li class="' + active + '"><a onclick="createPaginationWithID(pages, ' + p + ',\'' + eID + '\'); clickPagnationPage(' + p + ');">' + p + '</a></li>';
+                }
+            }
+            // Use "..." to collapse pages outside of a certain range
+            else {
+                // Show the very first page followed by a "..." at the beginning of the
+                // pagination section (after the Previous button)
+                if (page > 2) {
+                    str += '<li class="no page-item"><a onclick="createPaginationWithID(pages, 1);  clickPagnationPage(1);">1</a></li>';
+                    if (page > 3) {
+                        str += '<li class="out-of-range"><a onclick="createPaginationWithID(pages,' + (page - 2) + ',\'' + eID + '\'); clickPagnationPage(' + (page - 2) + ');">...</a></li>';
+                    }
+                }
+                // Determine how many pages to show after the current page index
+                if (page === 1) {
+                    pageCutHigh += 2;
+                } else if (page === 2) {
+                    pageCutHigh += 1;
+                }
+                // Determine how many pages to show before the current page index
+                if (page === pages) {
+                    pageCutLow -= 2;
+                } else if (page === pages - 1) {
+                    pageCutLow -= 1;
+                }
+                // Output the indexes for pages that fall inside the range of pageCutLow
+                // and pageCutHigh
+                for (let p = pageCutLow; p <= pageCutHigh; p++) {
+                    if (p === 0) {
+                        p += 1;
+                    }
+                    if (p > pages) {
+                        continue
+                    }
+                    active = page == p ? "active" : "no";
+                    str += '<li class="page-item ' + active + '"><a onclick="createPaginationWithID(pages, ' + p + ',\'' + eID + '\');  clickPagnationPage(' + p + ');">' + p + '</a></li>';
+                }
+                // Show the very last page preceded by a "..." at the end of the pagination
+                // section (before the Next button)
+                if (page < pages - 1) {
+                    if (page < pages - 2) {
+                        str += '<li class="out-of-range"><a onclick="createPaginationWithID(pages,' + (page + 2) + ',\'' + eID + '\');  clickPagnationPage(' + (page + 2) + ');">...</a></li>';
+                    }
+                    str += '<li class="page-item no"><a onclick="createPaginationWithID(pages, pages); clickPagnationPage(pages);">' + pages + '</a></li>';
+                }
+            }
+            // Show the Next button only if you are on a page other than the last
+            if (page < pages) {
+                str += '<li class="page-item next no"><a onclick="createPaginationWithID(pages, ' + (page + 1) + ',\'' + eID + '\'); clickPagnationPage(' + (page + 1) + ');">다음</a></li>';
+            }
+            str += '</ul>';
+            // Return the pagination string to be outputted in the pug templates
+            document.getElementById(eID).innerHTML = str;
+            return str;
+        }
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.location.pathname.indexOf('/Order_Management/') === 0) {
+                document.body.classList.add('order-management-view');
+            }
+            if (window.location.pathname.indexOf('/Product_Management/') === 0) {
+                document.body.classList.add('product-management-view');
+            }
+
+            const headings = document.querySelectorAll('h2');
+            headings.forEach(function (heading) {
+                const h1 = document.createElement('h1');
+
+                for (let i = 0; i < heading.attributes.length; i++) {
+                    const attr = heading.attributes[i];
+                    h1.setAttribute(attr.name, attr.value);
+                }
+
+                h1.innerHTML = heading.innerHTML;
+                heading.parentNode.replaceChild(h1, heading);
+            });
+
+        });
+    </script>
+    <style>
+        .ko-datetime-cell .ko-datetime-date {
+            display: block;
+            line-height: 1.2;
+        }
+        .ko-datetime-cell .ko-datetime-time {
+            display: block;
+            line-height: 1.2;
+            margin-top: 2px;
+        }
+    </style>
+    <script>
+        (function () {
+            function splitDateTimeCell(el) {
+                if (!el || el.dataset.koDatetimeSplit === '1') {
+                    return;
+                }
+
+                var text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                var match = text.match(/^(\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.)\s*(오전|오후)\s*(\d{1,2}:\d{2}:\d{2})$/);
+                if (!match) {
+                    return;
+                }
+
+                var datePart = match[1].replace(/\s+/g, ' ').trim();
+                var timePart = (match[2] + ' ' + match[3]).trim();
+                el.innerHTML =
+                    '<span class="ko-datetime-date">' + datePart + '</span>' +
+                    '<span class="ko-datetime-time">' + timePart + '</span>';
+                el.classList.add('ko-datetime-cell');
+                el.dataset.koDatetimeSplit = '1';
+            }
+
+            function applySplit(root) {
+                var scope = root || document;
+                var cells = scope.querySelectorAll ? scope.querySelectorAll('td, th') : [];
+                for (var i = 0; i < cells.length; i++) {
+                    splitDateTimeCell(cells[i]);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    applySplit(document);
+                });
+            } else {
+                applySplit(document);
+            }
+
+            var observer = new MutationObserver(function (mutations) {
+                for (var i = 0; i < mutations.length; i++) {
+                    var m = mutations[i];
+                    for (var j = 0; j < m.addedNodes.length; j++) {
+                        var node = m.addedNodes[j];
+                        if (node.nodeType === 1) {
+                            if (node.matches && (node.matches('td') || node.matches('th'))) {
+                                splitDateTimeCell(node);
+                            }
+                            applySplit(node);
+                        }
+                    }
+                }
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        })();
+    </script>
+</body>
+</html>

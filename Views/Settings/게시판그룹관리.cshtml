@@ -1,0 +1,103 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>게시판 그룹관리</h1>
+	
+<form name="fboardgrouplist" id="fboardgrouplist" method="post" action="admin/config/board_group_list_update.php" onsubmit="return fboardgrouplist_submit(this);">
+<input type="hidden" name="q1" value="code=board_group_list">
+<input type="hidden" name="page" value="1">
+<div class="information mart30">
+	<h4>그룹 목록</h4>
+	<div class="content">
+<div class="local_ov">
+	전체 : <b class="fc_red">3</b> 건 조회
+</div>
+<div class="local_frm01">
+	<input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<a href="admin/config.php?code=board_group_form" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 추가하기</a></div>
+<div class="tbl_head01">
+	<table>
+	<colgroup>
+		<col class="w50">
+		<col class="w120">
+		<col>
+		<col class="w60">
+		<col class="w60">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
+		<th scope="col">그룹아이디</th>
+		<th scope="col">제목</th>
+		<th scope="col">게시판</th>
+		<th scope="col">관리</th>
+	</tr>
+	</thead>
+	<tbody class="list">
+	<tr class="list0">
+		<td>			
+			<input type="hidden" name="gr_id[0]" value="gr_mall">
+			<input type="checkbox" name="chk[]" value="0">
+		</td>
+		<td class="tal">gr_mall</td>
+		<td class="tal"><input type="text" name="gr_subject[0]" value="쇼핑몰" class="frm_input"></td>
+		<td>2</td>
+		<td><a href="admin/config.php?code=board_group_form&amp;w=u&amp;gr_id=gr_mall&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list1">
+		<td>			
+			<input type="hidden" name="gr_id[1]" value="gr_item">
+			<input type="checkbox" name="chk[]" value="1">
+		</td>
+		<td class="tal">gr_item</td>
+		<td class="tal"><input type="text" name="gr_subject[1]" value="공급사" class="frm_input"></td>
+		<td>2</td>
+		<td><a href="admin/config.php?code=board_group_form&amp;w=u&amp;gr_id=gr_item&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list0">
+		<td>			
+			<input type="hidden" name="gr_id[2]" value="gr_home">
+			<input type="checkbox" name="chk[]" value="2">
+		</td>
+		<td class="tal">gr_home</td>
+		<td class="tal"><input type="text" name="gr_subject[2]" value="가맹점" class="frm_input"></td>
+		<td>2</td>
+		<td><a href="admin/config.php?code=board_group_form&amp;w=u&amp;gr_id=gr_home&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+<div class="local_frm02">
+	<input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<a href="admin/config.php?code=board_group_form" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 추가하기</a></div>
+	</div>
+</div>
+</form>
+
+
+<script>
+function fboardgrouplist_submit(f)
+{
+    if(!is_checked("chk[]")) {
+        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
+        return false;
+    }
+
+    if(document.pressed == "선택삭제") {
+        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
+            return false;
+        }
+    }
+
+    return true;
+}
+</script>
+</div>

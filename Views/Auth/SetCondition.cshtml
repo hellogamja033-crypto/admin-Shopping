@@ -1,0 +1,199 @@
+﻿@{
+    ViewBag.Title = "관리";
+    ViewBag.pTitle = "비밀번호 변경";
+    ViewBag.pageTitle = "관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+
+<input type="hidden" id="agentid" value="@ViewBag.agentid" />
+
+<br>
+<div class="col-12">
+    <h4 class="card-title  text-primary mb-0">업체 환경설정</h4>
+</div>
+<div class="col-sm-6   mt-3 ml-5 mr-5">
+    <div class="form-group">
+        <div class="input-group">
+            <div class="input-group-prepend input-group-sm">
+                <span class="input-group-text input-group-sm" style=" padding: 0.4rem 0.557rem; font-size: 0.857rem; width: 120px;">은행명</span>
+            </div>
+            <input type="text" class="form-control form-control-sm" id="txtBankName" value="@ViewBag.bankname" placeholder="은행명">
+        </div>
+    </div>
+</div>
+<div class="col-sm-6   mt-3 ml-5 mr-5">
+    <div class="form-group">
+        <div class="input-group">
+            <div class="input-group-prepend input-group-sm">
+                <span class="input-group-text input-group-sm" style=" padding: 0.4rem 0.557rem; font-size: 0.857rem; width: 120px;">계좌명</span>
+            </div>
+            <input type="text" class="form-control form-control-sm" id="txtBankAccount" value="@ViewBag.bankmaster" placeholder="계좌명">
+        </div>
+    </div>
+</div>
+<div class="col-sm-6   mt-3 ml-5 mr-5">
+    <div class="form-group">
+        <div class="input-group">
+            <div class="input-group-prepend input-group-sm">
+                <span class="input-group-text input-group-sm" style=" padding: 0.4rem 0.557rem; font-size: 0.857rem; width: 120px;">예금주</span>
+            </div>
+            <input type="text" class="form-control form-control-sm" id="txtBankUser" value="@ViewBag.bankaccount" placeholder="예금주">
+        </div>
+    </div>
+</div>
+@if (@agentLevel == 0)
+{
+    <div class="col-sm-6   mt-3 ml-5 mr-5">
+        <div class="form-group">
+            <div class="input-group">
+                <div class="input-group-prepend input-group-sm">
+                    <span class="input-group-text input-group-sm" style=" padding: 0.4rem 0.557rem; font-size: 0.857rem; width: 120px;">전체롤링퍼센트</span>
+                </div>
+                <input type="text" class="form-control form-control-sm" id="txtRollingPercent" value="@ViewBag.rollfee" placeholder="롤링퍼센트">
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6   mt-3 ml-5 mr-5">
+        <div class="form-group">
+            <div class="input-group">
+                <div class="input-group-prepend input-group-sm">
+                    <span class="input-group-text input-group-sm" style=" padding: 0.4rem 0.557rem; font-size: 0.857rem; width: 120px;">슈퍼 롤링퍼센트</span>
+                </div>
+                <input type="text" class="form-control form-control-sm" id="txtSuperRollingPercent" value="@ViewBag.superRollfee" placeholder="슈퍼롤링퍼센트">
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row justify-content-start pb-3 pr-3 mt-5">
+    <div class="col-lg-10 text-right">
+        <button type="button" id="btnSettingOK" class="btn btn-primary btn-sm"> 저장</button>&nbsp;&nbsp;
+        <button type="button" id="btnSettingCancel" class="btn btn-danger btn-sm">취소</button>
+    </div>
+</div>
+
+
+<script>
+    $("#btnOK").on('click', function (e) {
+        var data = {
+            oldpassword: $('#txtOldPassword').val(),
+            newpassword: $('#txtNewPassword').val(),
+            confirmpassword: $('#txtConfirmPassword').val(),
+            userid: $('#txtUserID').val(),
+        };
+        $.ajax({
+            type: "POST",
+            url: "/Auth/ChangePassword",
+            data: data
+        }).done(function (data) {
+
+            if (data == 1) {
+                toastr.options = {
+                    "closeButton": true,
+                    "debug": false,
+                    "newestOnTop": true,
+                    "progressBar": false,
+                    "positionClass": "toast-bottom-center",
+                    "preventDuplicates": false,
+                    "onclick": null,
+                    "showDuration": 200,
+                    "hideDuration": 200,
+                    "timeOut": 3000,
+                    "extendedTimeOut": 1000,
+                    "showEasing": "swing",
+                    "hideEasing": "linear",
+                    "showMethod": "fadeIn",
+                    "hideMethod": "fadeOut"
+                }
+                toastr["success"]("성공적으로 비번 변경", "성공")
+            }
+            else if (data == -1) {
+                Swal.fire({ title: '입력값 오류', confirmButtonColor: '#556ee6', });
+            }
+            else if (data == -2) {
+                Swal.fire({ title: '비밀번호 확인 오류', confirmButtonColor: '#556ee6', });
+            }
+            else if (data == -3) {
+                Swal.fire({ title: '이전 비밀번호 오류', confirmButtonColor: '#556ee6', });
+            }
+            else {
+                Swal.fire({ title: '동작이 실패하였습니다', confirmButtonColor: '#556ee6', });
+            }
+        }).fail(function () {
+            /**/
+
+            Swal.fire({ title: '동작이 실패하였습니다', confirmButtonColor: '#556ee6', });
+            /**/
+        });
+
+    });
+    $("#btnCancel").on('click', function (e) {
+        $('#txtOldPassword').val("");
+        $('#txtNewPassword').val("");
+        $('#txtConfirmPassword').val("");
+    });
+
+    $("#btnSettingOK").on('click', function (e) {
+        var data = {
+            userid: $('#txtUserID').val(),
+            bankName: $('#txtBankName').val(),
+            bankmaster: $('#txtBankAccount').val(),
+            bankaccount: $('#txtBankUser').val(),
+            rollfee: $('#txtRollingPercent').val(),
+            superRollfee: $('#txtSuperRollingPercent').val(),
+        };
+        $.ajax({
+            type: "POST",
+            url: "/Auth/ChangeSetting",
+            data: data
+        }).done(function (data) {
+
+            if (data == 1) {
+                toastr.options = {
+                    "closeButton": true,
+                    "debug": false,
+                    "newestOnTop": true,
+                    "progressBar": false,
+                    "positionClass": "toast-bottom-center",
+                    "preventDuplicates": false,
+                    "onclick": null,
+                    "showDuration": 200,
+                    "hideDuration": 200,
+                    "timeOut": 3000,
+                    "extendedTimeOut": 1000,
+                    "showEasing": "swing",
+                    "hideEasing": "linear",
+                    "showMethod": "fadeIn",
+                    "hideMethod": "fadeOut"
+                }
+                toastr["success"]("성공적으로 저장", "성공")
+            }
+            else if (data == -1) {
+                Swal.fire({ title: '입력값 오류', confirmButtonColor: '#556ee6', });
+            }
+            else if (data == -2) {
+                Swal.fire({ title: '비밀번호 확인 오류', confirmButtonColor: '#556ee6', });
+            }
+            else if (data == -3) {
+                Swal.fire({ title: '이전 비밀번호 오류', confirmButtonColor: '#556ee6', });
+            }
+            else {
+                Swal.fire({ title: '동작이 실패하였습니다', confirmButtonColor: '#556ee6', });
+            }
+        }).fail(function () {
+            /**/
+
+            Swal.fire({ title: '동작이 실패하였습니다', confirmButtonColor: '#556ee6', });
+            /**/
+        });
+
+    });
+    $("#btnCancel").on('click', function (e) {
+        $('#txtOldPassword').val("");
+        $('#txtNewPassword').val("");
+        $('#txtConfirmPassword').val("");
+    });
+</script>
+

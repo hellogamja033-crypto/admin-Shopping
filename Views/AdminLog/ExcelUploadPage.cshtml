@@ -1,0 +1,330 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+
+<script src="~/Frontend/plugins/jquery/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.15.5/xlsx.full.min.js"></script>
+
+<link href="/Content/laypage.css" rel="stylesheet" type="text/css" />
+
+<input type="hidden" id="parentid" value="@ViewBag.parentid" />
+<input type="hidden" id="agentname" value="@ViewBag.agentname" />
+<br />
+
+<div class="row">
+    <div class="col-sm-3">
+        <div class="form-group">
+            <label>Excel 파일:</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <input type="file" onchange="readExcel()">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="form-group">
+            <label>IDX:</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <input type="text" id="rowIdx" value="0" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="form-group">
+            <button type="button" class="btn btn-primary" onclick="save()">
+                <i class="fa fa-plus-square"></i>
+                업로드
+            </button>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="form-group">
+            <button type="button" class="btn btn-primary" onclick="alldelete()">
+                <i class="fa fa-plus-square"></i>
+                전부삭제
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row ">
+    <div class="col-12">
+        <div class="card card-outline card-gray-dark">
+            <div class="card-bodySm">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card card-bodySm">
+                            <div class="card-header ">
+                                <h3 class="card-title"><b><i class="fas fa-th-list"></i>&nbsp; 차단된 유저목록</b></h3>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-bodySm">
+                                <table class="table table-bordered  table-hover table-sm">
+                                    <!--table-striped-->
+                                    <thead class="thead-light" style="height:15px">
+                                        <tr class="col-md-12">
+                                            <th class="text-center" style="width: 10px"><b><i class="fas fa-caret-down"></i></b></th>
+                                            <th class="text-center">
+                                                C_TYPE
+                                            </th>
+                                            <th class="text-center">
+                                                AREA_SEQ
+                                            </th>
+                                            <th class="text-center">
+                                                TITLE
+                                            </th>
+                                            <th class="text-center">
+                                                SERVICE_NAME
+                                            </th>
+                                            <th class="text-center">
+                                                SUB_SERVICE_NAME
+                                            </th>
+                                            <th class="text-center">
+                                                SERVICE_INTRO
+                                            </th>
+                                            <th class="text-center">
+                                                CONTENTS
+                                            </th>
+                                            <th class="text-center">
+                                                MGR_NUMBER
+                                            </th>
+                                            <th class="text-center">
+                                                SERVICE_YN
+                                            </th>
+                                            <th class="text-center">
+                                                EVENT_YN
+                                            </th>
+                                            <th class="text-center">
+                                                COUPON_YN
+                                            </th>
+                                            <th class="text-center">
+                                                PREMIUM_YN
+                                            </th>
+                                            <th class="text-center">
+                                                PLUS_YN
+                                            </th>
+                                            <th class="text-center">
+                                                LOCATION
+                                            </th>
+                                            <th class="text-center">
+                                                THUMB_IMAGE_URL
+                                            </th>
+                               
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyAgent">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- /.card -->
+                    </div>
+                    <!-- /.col -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade login-modal" id="editOperatorModal" tabindex="-1" role="dialog" aria-labelledby="editOperatorModal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered popup-call-win" style="max-width: 600px" role="document">
+        <div class="modal-content popup-modal-content">
+            <div class="card card-info">
+                <div class="card-header text-center">
+                    <h2 class="card-title text-center"><b><i class="fas fa-user-plus"></i> 유저 편집</b></h2>
+                </div>
+                <!-- /.card-header -->
+                <!-- form start -->
+                <form class="form-horizontal">
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="txtEditID" placeholder="ID" autocomplete="off" hidden>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">아이디</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="txtEditUserName" placeholder="아이디" autocomplete="off" autofocus>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">비밀번호</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="txtEditUserPwd" placeholder="비번" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">이메일</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="txtEditUserNickName" placeholder="닉네임" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">전화번호</label>
+                            <div class="col-sm-10">
+                                <input type="number" class="form-control" id="txtEditUserPhoneNumber" placeholder="01012345678" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">포인트</label>
+                            <div class="col-sm-10">
+                                <input type="number" class="form-control" id="txtEditUserPoint" placeholder="유저포인트" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">레벨</label>
+                            <div class="col-sm-10">
+                                <input type="number" class="form-control" id="txtEditUserLv" placeholder="유저레벨" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">댓글개수</label>
+                            <div class="col-sm-10">
+                                <input type="number" class="form-control" id="txtEditUserLv" placeholder="0" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="offset-sm-2 col-sm-10">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="checkpoint">
+                                    <label class="form-check-label">차단하기</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /.card-body -->
+                    <div class="card-footer">
+                        <button type="button" class="btn btn-info" onclick="SaveEditPlayer()">저장</button>
+                        <button type="button" class="btn btn-danger float-right" id="btn-close" data-dismiss="modal" aria-label="Close" onclick="">취소</button>
+                    </div>
+                    <!-- /.card-footer -->
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- App js -->
+
+<script>
+    function readExcel() {
+        let input = event.target;
+        let reader = new FileReader();
+        reader.onload = function () {
+            let data = reader.result;
+            let workBook = XLSX.read(data, { type: 'binary' });
+            workBook.SheetNames.forEach(function (sheetName) {
+                console.log('SheetName: ' + sheetName);
+                let rows = XLSX.utils.sheet_to_json(workBook.Sheets[sheetName]);
+                console.log(JSON.stringify(rows));
+                DrawExcel(rows);
+            })
+        };
+        reader.readAsBinaryString(input.files[0]);
+    }
+    var dataRow;
+    function DrawExcel(rows)
+    {
+        $("#tbodyAgent").html("");
+        var appendData = "";
+        for (var i = 0; i < rows.length; i++) {
+
+            if (rows[i].AREA_SEQ == undefined || rows[i].TITLE == undefined)
+                break;
+
+            appendData += '<tr>';
+            appendData += '<td class="text-center">'+(i+1)+'</td>';
+            appendData += ' <td class="text-center">' + rows[i].C_TYPE              +'</td>';
+            appendData += ' <td class="text-center">' + rows[i].AREA_SEQ            +'</td>';
+            appendData += ' <td class="text-center">' + rows[i].TITLE               +'</td>';
+            //appendData += ' <td class="text-center">' + rows[i].SERVICE_NAME        +'</td>';
+            //appendData += ' <td class="text-center">' + rows[i].SUB_SERVICE_NAME    +'/td>';
+            //appendData += ' <td class="text-center">' + rows[i].SERVICE_INTRO       +'</td';
+            //appendData += ' <td class="text-center">' + rows[i].CONTENTS            +'</td>';
+            //appendData += ' <td class="text-center">' + rows[i].MGR_NUMBER          +'</td>';
+            //appendData += ' <td class="text-center">' + rows[i].SERVICE_YN          +'</td>';
+            //appendData += ' <td class="text-center">' + rows[i].EVENT_YN            +'</td>';
+            //appendData += ' <td class="text-center">' + rows[i].COUPON_YN           +'</td>';
+            //appendData += ' <td class="text-center">' + rows[i].PREMIUM_YN          +'</td>';
+            //appendData += ' <td class="text-center">' + rows[i].PLUS_YN             +'</td>';
+            //appendData += ' <td class="text-center">' + rows[i].LOCATION            +'</td>';
+            //appendData += ' <td class="text-center">' + rows[i].THUMB_IMAGE_URL     +'</td>';
+            appendData += '</tr>';
+
+        }
+        $("#tbodyAgent").append(appendData);
+        dataRow = rows;
+    }
+
+    var sid = 0;
+    function alldelete()
+    {
+        
+        $.ajax({
+            type: "POST",
+            url: "/AdminLog/DeleteSP",
+            dataType: 'json',
+            contentType: 'application/json',
+        }).done(function (d) {
+            
+        }).fail(function () {
+            
+        });
+    }
+    function save() {
+        var rows = dataRow;
+        var rw = JSON.stringify(rows);
+
+        $("#rowIdx").val(sid);
+
+        
+        var modelform =
+        {
+            C_TYPE              : rows[sid].C_TYPE,
+            AREA_SEQ            : rows[sid].AREA_SEQ,
+            TITLE               : rows[sid].TITLE,
+            SERVICE_NAME        : rows[sid].SERVICE_NAME,
+            SUB_SERVICE_NAME    : rows[sid].SUB_SERVICE_NAME,
+            SERVICE_INTRO       : rows[sid].SERVICE_INTRO,
+            CONTENTS            : rows[sid].CONTENTS,
+            MGR_NUMBER          : rows[sid].MGR_NUMBER,
+            SERVICE_YN          : rows[sid].SERVICE_YN,
+            EVENT_YN            : rows[sid].EVENT_YN,
+            COUPON_YN           : rows[sid].COUPON_YN,
+            PREMIUM_YN          : rows[sid].PREMIUM_YN,
+            PLUS_YN             : rows[sid].PLUS_YN,
+            LOCATION            : rows[sid].LOCATION,
+            THUMB_IMAGE_URL     : rows[sid].THUMB_IMAGE_URL,
+        }
+
+        $.ajax({
+            type: "POST",
+            url: "/AdminLog/SaveData",
+            dataType: 'json',
+            contentType: 'application/json',
+            data: JSON.stringify(modelform)
+        }).done(function (d)
+        {
+            console.log(sid);
+            
+            sid++;
+            if (dataRow[sid].AREA_SEQ != undefined || dataRow[sid].TITLE != undefined) {
+                save();
+            }
+            else
+            {
+                
+                swal("업로드 완료", "업로드 완료되였습니다.", "success");
+            }
+        }).fail(function () {
+            
+            swal("등록 실패", "등록 실패하였습니다.", "error");
+        });
+    }
+</script>
+

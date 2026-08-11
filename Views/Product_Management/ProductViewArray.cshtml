@@ -1,0 +1,400 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>상품 진열관리</h1>
+	
+<h2>기본검색</h2>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="type">
+<div class="tbl_frm01">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">검색어</th>
+		<td>
+			<select name="sfl">
+				<option value="gname">상품명</option>
+				<option value="gcode">상품코드</option>
+				<option value="mb_id">업체코드</option>
+				<option value="maker">제조사</option>
+				<option value="origin">원산지</option>
+				<option value="model">모델명</option>
+				<option value="explan">짧은설명</option>
+			</select>
+			<input type="text" name="stx" value="" class="frm_input" size="30">
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">카테고리</th>
+		<td colspan="3">
+			<select id="sel_ca1" name="sel_ca1">
+<option value="">=카테고리선택=</option>
+<option value="002">식품/생필품</option>
+<option value="001">패션의류/잡화/뷰티</option>
+<option value="003">출산/유아동</option>
+<option value="004">생활/건강</option>
+<option value="005">가구/인테리어</option>
+<option value="007">스포츠/레저/자동차/공구</option>
+<option value="006">가전/디지털/컴퓨터</option>
+<option value="008">도서/여행/e쿠폰/취미</option>
+</select>
+			<select id="sel_ca2" name="sel_ca2">
+<option value="">=카테고리선택=</option>
+</select>
+			<select id="sel_ca3" name="sel_ca3">
+<option value="">=카테고리선택=</option>
+</select>
+			<select id="sel_ca4" name="sel_ca4">
+<option value="">=카테고리선택=</option>
+</select>
+			<select id="sel_ca5" name="sel_ca5">
+<option value="">=카테고리선택=</option>
+</select>
+
+			<script>
+			$(function() {
+				$("#sel_ca1").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+				$("#sel_ca2").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+				$("#sel_ca3").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+				$("#sel_ca4").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+				$("#sel_ca5").multi_select_box("#sel_ca",5,"","=카테고리선택=");
+			});
+			</script>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">진열영역</th>
+		<td>
+			<label><input type="checkbox" name="q_type1" value="1"> 쇼핑특가</label>
+			<label><input type="checkbox" name="q_type2" value="1"> 베스트셀러</label>
+			<label><input type="checkbox" name="q_type3" value="1"> 신상품</label>
+			<label><input type="checkbox" name="q_type4" value="1"> 인기상품</label>
+			<label><input type="checkbox" name="q_type5" value="1"> 추천상품</label>
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<div class="btn_confirm">
+	<input type="submit" value="검색" class="btn_medium">
+	<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+</div>
+</form>
+
+<form name="fgoodslist" method="post" action="admin/goods/goods_type_update.php">
+<input type="hidden" name="q1" value="code=type">
+<input type="hidden" name="page" value="1">
+
+<div class="local_ov mart30">
+	전체 : <b class="fc_red">13</b> 건 조회
+	<span class="ov_a">
+		<select id="page_rows" onchange="location=&#39;/admin/goods.php?code=type&amp;page=1&amp;page_rows=&#39;+this.value;">
+			<option value="30" selected="selected">30줄 정렬</option>
+			<option value="50">50줄 정렬</option>
+			<option value="100">100줄 정렬</option>
+			<option value="150">150줄 정렬</option>
+		</select>
+	</span>
+</div>
+<div class="local_frm01">
+	<button type="submit" class="btn_lsmall red"><i class="fa fa-refresh fa-spin"></i> 일괄적용</button></div>
+
+<div class="tbl_head01">
+	<table>
+	<colgroup>
+		<col class="w60">
+		<col class="w60">
+		<col class="w80">
+		<col>
+		<col class="w50">
+		<col class="w50">
+		<col class="w50">
+		<col class="w50">
+		<col class="w50">
+		<col class="w80">
+		<col class="w80">
+		<col class="w80">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col" rowspan="2">번호</th>
+		<th scope="col" rowspan="2">이미지</th>
+		<th scope="col" rowspan="2">상품코드</th>
+		<th scope="col" rowspan="2">상품명</th>
+		<th scope="col" class="th_bg">쇼핑특가</th>
+		<th scope="col" class="th_bg">베스트셀러</th>
+		<th scope="col" class="th_bg">신상품</th>
+		<th scope="col" class="th_bg">인기상품</th>
+		<th scope="col" class="th_bg">추천상품</th>
+		<th scope="col" rowspan="2">진열</th>
+		<th scope="col" rowspan="2">재고</th>
+		<th scope="col" rowspan="2">판매가</th>
+	</tr>
+	<tr class="rows">
+		<th scope="col" class="th_bg"><input type="checkbox" name="chkall1" value="1" onclick="check_all1(this.form);"></th>
+		<th scope="col" class="th_bg"><input type="checkbox" name="chkall2" value="1" onclick="check_all2(this.form);"></th>
+		<th scope="col" class="th_bg"><input type="checkbox" name="chkall3" value="1" onclick="check_all3(this.form);"></th>
+		<th scope="col" class="th_bg"><input type="checkbox" name="chkall4" value="1" onclick="check_all4(this.form);"></th>
+		<th scope="col" class="th_bg"><input type="checkbox" name="chkall5" value="1" onclick="check_all5(this.form);"></th>
+	</tr>
+	</thead>
+	<tbody class="list">
+	<tr class="list0">
+		<td>
+			<input type="hidden" name="gs_id[0]" value="13">
+			13		</td>
+		<td><a href="shop/view.php?index_no=13" target="_blank"><img src="./상품진열관리_files/thumb-L1HcL19cWvrb9W1DvdDN46aaTm9BTh_40x40.jpg" width="40" height="40"></a></td>
+		<td>1735175576</td>
+		<td class="tal">테스트 상품3</td>
+		<td><input type="checkbox" name="it_type1[0]" value="1"></td>
+		<td><input type="checkbox" name="it_type2[0]" value="1"></td>
+		<td><input type="checkbox" name="it_type3[0]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[0]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[0]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">0</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="gs_id[1]" value="12">
+			12		</td>
+		<td><a href="shop/view.php?index_no=12" target="_blank"><img src="./상품진열관리_files/thumb-12_Mldks366mBjnWJd2fh4qlnX491lr3K_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045860</td>
+		<td class="tal">테스트 상품 - 플라워 프린팅 플라운스 원피스 F7093  287</td>
+		<td><input type="checkbox" name="it_type1[1]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type2[1]" value="1"></td>
+		<td><input type="checkbox" name="it_type3[1]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[1]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[1]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">615,600</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="gs_id[2]" value="11">
+			11		</td>
+		<td><a href="shop/view.php?index_no=11" target="_blank"><img src="./상품진열관리_files/thumb-11_SRBXGgqj9P8AftNpfQyHedUUk4KzAf_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045859</td>
+		<td class="tal">테스트 상품 스몰 체리 롱 슬리브 티셔츠</td>
+		<td><input type="checkbox" name="it_type1[2]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type2[2]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type3[2]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[2]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[2]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">89,000</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="gs_id[3]" value="10">
+			10		</td>
+		<td><a href="shop/view.php?index_no=10" target="_blank"><img src="./상품진열관리_files/thumb-10_37tXzNudBWjLx9cZWEFbE3R5PSbZUm_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045858</td>
+		<td class="tal">테스트 플랫 카라 골지 니트 (GBSKN045P)</td>
+		<td><input type="checkbox" name="it_type1[3]" value="1"></td>
+		<td><input type="checkbox" name="it_type2[3]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type3[3]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[3]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[3]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">35,000</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="gs_id[4]" value="9">
+			9		</td>
+		<td><a href="shop/view.php?index_no=9" target="_blank"><img src="./상품진열관리_files/thumb-9_4_37tXzNudBWjLx9cZWEFbE3R5PSbZUm_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045857</td>
+		<td class="tal">테스트 플랫 카라 골지 니트 (GBSKN045P)</td>
+		<td><input type="checkbox" name="it_type1[4]" value="1"></td>
+		<td><input type="checkbox" name="it_type2[4]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type3[4]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[4]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[4]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">35,000</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="gs_id[5]" value="8">
+			8		</td>
+		<td><a href="shop/view.php?index_no=8" target="_blank"><img src="./상품진열관리_files/thumb-8_5_SRBXGgqj9P8AftNpfQyHedUUk4KzAf_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045856</td>
+		<td class="tal">테스트 상품 스몰 체리 롱 슬리브 티셔츠</td>
+		<td><input type="checkbox" name="it_type1[5]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type2[5]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type3[5]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[5]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[5]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">89,000</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="gs_id[6]" value="7">
+			7		</td>
+		<td><a href="shop/view.php?index_no=7" target="_blank"><img src="./상품진열관리_files/thumb-7_6_Mldks366mBjnWJd2fh4qlnX491lr3K_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045855</td>
+		<td class="tal">테스트 상품 - 플라워 프린팅 플라운스 원피스 F7093  287</td>
+		<td><input type="checkbox" name="it_type1[6]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type2[6]" value="1"></td>
+		<td><input type="checkbox" name="it_type3[6]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[6]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[6]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">615,600</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="gs_id[7]" value="6">
+			6		</td>
+		<td><a href="shop/view.php?index_no=6" target="_blank"><img src="./상품진열관리_files/thumb-6_Mldks366mBjnWJd2fh4qlnX491lr3K_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045851</td>
+		<td class="tal">테스트 상품 - 플라워 프린팅 플라운스 원피스 F7093  287</td>
+		<td><input type="checkbox" name="it_type1[7]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type2[7]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type3[7]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[7]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[7]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">615,600</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="gs_id[8]" value="5">
+			5		</td>
+		<td><a href="shop/view.php?index_no=5" target="_blank"><img src="./상품진열관리_files/thumb-5_SRBXGgqj9P8AftNpfQyHedUUk4KzAf_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045850</td>
+		<td class="tal">테스트 상품 스몰 체리 롱 슬리브 티셔츠</td>
+		<td><input type="checkbox" name="it_type1[8]" value="1"></td>
+		<td><input type="checkbox" name="it_type2[8]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type3[8]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[8]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[8]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">89,000</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="gs_id[9]" value="4">
+			4		</td>
+		<td><a href="shop/view.php?index_no=4" target="_blank"><img src="./상품진열관리_files/thumb-4_37tXzNudBWjLx9cZWEFbE3R5PSbZUm_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045849</td>
+		<td class="tal">테스트 플랫 카라 골지 니트 (GBSKN045P)</td>
+		<td><input type="checkbox" name="it_type1[9]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type2[9]" value="1"></td>
+		<td><input type="checkbox" name="it_type3[9]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[9]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[9]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">35,000</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="gs_id[10]" value="3">
+			3		</td>
+		<td><a href="shop/view.php?index_no=3" target="_blank"><img src="./상품진열관리_files/thumb-37tXzNudBWjLx9cZWEFbE3R5PSbZUm_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045737</td>
+		<td class="tal">테스트 플랫 카라 골지 니트 (GBSKN045P)</td>
+		<td><input type="checkbox" name="it_type1[10]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type2[10]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type3[10]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[10]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[10]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">35,000</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="gs_id[11]" value="2">
+			2		</td>
+		<td><a href="shop/view.php?index_no=2" target="_blank"><img src="./상품진열관리_files/thumb-SRBXGgqj9P8AftNpfQyHedUUk4KzAf_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726045193</td>
+		<td class="tal">테스트 상품 스몰 체리 롱 슬리브 티셔츠</td>
+		<td><input type="checkbox" name="it_type1[11]" value="1" checked="checked"></td>
+		<td><input type="checkbox" name="it_type2[11]" value="1"></td>
+		<td><input type="checkbox" name="it_type3[11]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[11]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[11]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">89,000</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="gs_id[12]" value="1">
+			1		</td>
+		<td><a href="shop/view.php?index_no=1" target="_blank"><img src="./상품진열관리_files/thumb-Mldks366mBjnWJd2fh4qlnX491lr3K_40x40.jpg" width="40" height="40"></a></td>
+		<td>1726043335</td>
+		<td class="tal">테스트 상품 - 플라워 프린팅 플라운스 원피스 F7093  287</td>
+		<td><input type="checkbox" name="it_type1[12]" value="1"></td>
+		<td><input type="checkbox" name="it_type2[12]" value="1"></td>
+		<td><input type="checkbox" name="it_type3[12]" value="1"></td>
+		<td><input type="checkbox" name="it_type4[12]" value="1"></td>
+		<td><input type="checkbox" name="it_type5[12]" value="1"></td>
+		<td>진열</td>
+		<td class="tar">0</td>
+		<td class="tar">615,600</td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+<div class="local_frm02">
+	<button type="submit" class="btn_lsmall red"><i class="fa fa-refresh fa-spin"></i> 일괄적용</button></div>
+</form>
+
+
+<script>
+function check_all1(f) {
+    var chk = $("input[name^=it_type1]");
+
+    for(i=0; i<chk.length; i++)
+        chk[i].checked = f.chkall1.checked;
+}
+function check_all2(f) {
+    var chk = $("input[name^=it_type2]");
+
+    for(i=0; i<chk.length; i++)
+        chk[i].checked = f.chkall2.checked;
+}
+function check_all3(f) {
+    var chk = $("input[name^=it_type3]");
+
+    for(i=0; i<chk.length; i++)
+        chk[i].checked = f.chkall3.checked;
+}
+function check_all4(f) {
+    var chk = $("input[name^=it_type4]");
+
+    for(i=0; i<chk.length; i++)
+        chk[i].checked = f.chkall4.checked;
+}
+function check_all5(f) {
+    var chk = $("input[name^=it_type5]");
+
+    for(i=0; i<chk.length; i++)
+        chk[i].checked = f.chkall5.checked;
+}
+</script>
+</div>

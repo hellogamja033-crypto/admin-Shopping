@@ -1,0 +1,194 @@
+@using AdminPanel.Common
+@{
+    ViewBag.Title = "로고 관리";
+    ViewBag.pTitle = "로고 관리";
+    ViewBag.pageTitle = "로고 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var ready = ViewBag.LogoReady as bool? ?? false;
+    var basicPath = (ViewBag.BasicLogo as string) ?? "";
+    var mobilePath = (ViewBag.MobileLogo as string) ?? "";
+    var snsPath = (ViewBag.SnsLogo as string) ?? "";
+    var faviconPath = (ViewBag.FaviconIco as string) ?? "";
+
+    var basicPreview = !string.IsNullOrWhiteSpace(basicPath)
+        ? ShopMediaHelper.ToAdminPreviewUrl(basicPath)
+        : Url.Content("~/assets/img/logo-mng/basic-logo.png");
+    var mobilePreview = !string.IsNullOrWhiteSpace(mobilePath)
+        ? ShopMediaHelper.ToAdminPreviewUrl(mobilePath)
+        : Url.Content("~/assets/img/logo-mng/mobile-logo.png");
+    var snsPreview = !string.IsNullOrWhiteSpace(snsPath)
+        ? ShopMediaHelper.ToAdminPreviewUrl(snsPath)
+        : Url.Content("~/assets/img/logo-mng/sns-logo.png");
+    var faviconPreview = !string.IsNullOrWhiteSpace(faviconPath)
+        ? ShopMediaHelper.ToAdminPreviewUrl(faviconPath)
+        : Url.Content("~/assets/img/logo-mng/favicon.ico");
+    var saveUrl = Url.Action("LogoSaveAjax", "AdminShop");
+}
+<div class="s_wrap">
+    <h1>로고 관리</h1>
+
+    @if (TempData["LogoMessage"] != null)
+    {
+        <script>alert(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(TempData["LogoMessage"])));</script>
+    }
+
+    @if (!ready)
+    {
+        <div class="tbl_frm01"><p class="fc_red">shop_site_config 테이블이 없습니다. DB 스키마를 적용해 주세요.</p></div>
+    }
+    else
+    {
+        <form name="flogo" id="logoForm" method="post" action="#" enctype="multipart/form-data">
+            <div class="information">
+                <h4>쇼핑몰 로고</h4>
+                <div class="content">
+                    <div class="tbl_frm01 mart10">
+                        <table>
+                            <colgroup>
+                                <col class="w180" />
+                                <col />
+                            </colgroup>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">대표 로고</th>
+                                    <td>
+                                        <div class="gm-file">
+                                            <input type="file" class="gm-file__input" name="basic_logo" id="basic_logo" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                                            <label for="basic_logo" class="gm-file__btn"><i class="fas fa-cloud-upload-alt"></i> 이미지 선택</label>
+                                            <span class="gm-file__name" data-for="basic_logo">선택된 파일 없음</span>
+                                        </div>
+                                        <div class="banner_or_img gm-file__preview">
+                                            <img id="preview_basic_logo" src="@basicPreview" alt="대표 로고" />
+                                        </div>
+                                        <span class="frm_info fc_125 gm-file__hint">PC 헤더 로고 · 권장 사이즈 (160px * 60px) · jpg/png</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">모바일 로고</th>
+                                    <td>
+                                        <div class="gm-file">
+                                            <input type="file" class="gm-file__input" name="mobile_logo" id="mobile_logo" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                                            <label for="mobile_logo" class="gm-file__btn"><i class="fas fa-cloud-upload-alt"></i> 이미지 선택</label>
+                                            <span class="gm-file__name" data-for="mobile_logo">선택된 파일 없음</span>
+                                        </div>
+                                        <div class="banner_or_img gm-file__preview">
+                                            <img id="preview_mobile_logo" src="@mobilePreview" alt="모바일 로고" />
+                                        </div>
+                                        <span class="frm_info fc_125 gm-file__hint">모바일 상단 로고 · 미등록 시 대표 로고 사용</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">SNS 기본 로고</th>
+                                    <td>
+                                        <div class="gm-file">
+                                            <input type="file" class="gm-file__input" name="sns_logo" id="sns_logo" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                                            <label for="sns_logo" class="gm-file__btn"><i class="fas fa-cloud-upload-alt"></i> 이미지 선택</label>
+                                            <span class="gm-file__name" data-for="sns_logo">선택된 파일 없음</span>
+                                        </div>
+                                        <div class="banner_or_img gm-file__preview gm-file__preview--square">
+                                            <img id="preview_sns_logo" src="@snsPreview" alt="SNS 로고" />
+                                        </div>
+                                        <span class="frm_info fc_125 gm-file__hint">OG/공유 이미지 · 최소 사이즈 (200px * 200px)</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="information mart30">
+                <h4>파비콘 (favicon) 설정</h4>
+                <div class="content">
+                    <div class="tbl_frm01 mart10">
+                        <table class="tablef">
+                            <colgroup>
+                                <col class="w180" />
+                                <col />
+                            </colgroup>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">파비콘 아이콘 (ico파일)</th>
+                                    <td>
+                                        <div class="gm-file">
+                                            <input type="file" class="gm-file__input" name="favicon_ico" id="favicon_ico" accept=".ico,.png,.jpg,.jpeg,.gif,.webp" />
+                                            <label for="favicon_ico" class="gm-file__btn"><i class="fas fa-cloud-upload-alt"></i> 아이콘 선택</label>
+                                            <span class="gm-file__name" data-for="favicon_ico">선택된 파일 없음</span>
+                                        </div>
+                                        <div class="gm-file__preview gm-file__preview--favicon">
+                                            <img id="preview_favicon_ico" src="@faviconPreview" alt="선택 파비콘" />
+                                        </div>
+                                        <span class="frm_info fc_125 gm-file__hint">고정 사이즈 (16px * 16px) · ico/png</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn_confirm" style="text-align:center; margin-top:1.5rem;">
+                <button type="button" id="btnLogoSave" class="btn_medium green" accesskey="s">저장</button>
+            </div>
+        </form>
+    }
+</div>
+
+@if (ready)
+{
+<script>
+(function () {
+    var saveUrl = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(saveUrl));
+
+    function bindLocalPreview(inputId, imgId) {
+        var input = document.getElementById(inputId);
+        var img = document.getElementById(imgId);
+        var nameEl = document.querySelector('.gm-file__name[data-for="' + inputId + '"]');
+        if (!input || !img) return;
+        input.addEventListener('change', function () {
+            if (!input.files || !input.files[0]) {
+                if (nameEl) nameEl.textContent = '선택된 파일 없음';
+                return;
+            }
+            var file = input.files[0];
+            if (nameEl) nameEl.textContent = file.name;
+            img.src = URL.createObjectURL(file);
+        });
+    }
+
+    bindLocalPreview('basic_logo', 'preview_basic_logo');
+    bindLocalPreview('mobile_logo', 'preview_mobile_logo');
+    bindLocalPreview('sns_logo', 'preview_sns_logo');
+    bindLocalPreview('favicon_ico', 'preview_favicon_ico');
+
+    function applyPreview(logos) {
+        if (!logos) return;
+        if (logos.basic_logo) document.getElementById('preview_basic_logo').src = logos.basic_logo;
+        if (logos.mobile_logo) document.getElementById('preview_mobile_logo').src = logos.mobile_logo;
+        if (logos.sns_logo) document.getElementById('preview_sns_logo').src = logos.sns_logo;
+        if (logos.favicon_ico) document.getElementById('preview_favicon_ico').src = logos.favicon_ico;
+    }
+
+    document.getElementById('btnLogoSave').addEventListener('click', function () {
+        var fd = new FormData(document.getElementById('logoForm'));
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', saveUrl, true);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            try {
+                var res = JSON.parse(xhr.responseText);
+                alert(res.message || (res.ok ? '저장됨' : '실패'));
+                if (res.ok) {
+                    applyPreview(res.logos);
+                    location.reload();
+                }
+            } catch (e) {
+                alert('응답 오류');
+            }
+        };
+        xhr.send(fd);
+    });
+})();
+</script>
+}

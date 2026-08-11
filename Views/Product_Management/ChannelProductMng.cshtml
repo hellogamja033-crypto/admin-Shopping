@@ -1,0 +1,217 @@
+@using AdminPanel.Common
+@{
+    ViewBag.Title = "채널 상품 관리";
+    ViewBag.pTitle = "채널 상품 관리";
+    ViewBag.pageTitle = "채널 상품 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var ready = ViewBag.ChannelSyncReady as bool? ?? false;
+    var rows = ViewBag.ChannelSyncRows as System.Collections.Generic.List<ChannelSyncHelper.SyncRow>
+        ?? new System.Collections.Generic.List<ChannelSyncHelper.SyncRow>();
+    var maps = ViewBag.ChannelCategoryMaps as System.Collections.Generic.List<ChannelSyncHelper.CategoryMapRow>
+        ?? new System.Collections.Generic.List<ChannelSyncHelper.CategoryMapRow>();
+    var cats = ViewBag.Categories as System.Collections.Generic.List<ShopCatalogHelper.CategoryRow>
+        ?? new System.Collections.Generic.List<ShopCatalogHelper.CategoryRow>();
+    var filter = (ViewBag.ChannelFilter as string) ?? "";
+}
+<div class="s_wrap">
+    <h1>채널 상품 관리</h1>
+    <p class="local_desc02">네이버·카카오 동기화 상태를 확인하고 재전송·일시중지·연동해제를 할 수 있습니다.
+        <a href="@Url.Action("Index", "Settings", new { page = "ChannelSettings" })">채널 연동 설정</a>
+    </p>
+
+    @if (!ready)
+    {
+        <div class="tbl_frm01"><p class="fc_red">shop_channel_sync 테이블을 준비하지 못했습니다.</p></div>
+    }
+    else
+    {
+        <div class="local_sch01 mart10">
+            <a class="btn_small @(filter == "" ? "bx-blue" : "bx-white")" href="@Url.Action("Index", "Product_Management", new { page = "ChannelProductMng" })">전체</a>
+            <a class="btn_small @(filter == "naver" ? "bx-blue" : "bx-white")" href="@Url.Action("Index", "Product_Management", new { page = "ChannelProductMng", ch = "naver" })">네이버</a>
+            <a class="btn_small @(filter == "kakao" ? "bx-blue" : "bx-white")" href="@Url.Action("Index", "Product_Management", new { page = "ChannelProductMng", ch = "kakao" })">카카오</a>
+        </div>
+
+        <div class="tbl_head01 mart15">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:70px;">상품ID</th>
+                        <th>상품명</th>
+                        <th style="width:80px;">채널</th>
+                        <th style="width:160px;">외부ID</th>
+                        <th style="width:90px;">상태</th>
+                        <th style="width:150px;">동기화시각</th>
+                        <th>오류</th>
+                        <th style="width:220px;">관리</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (rows.Count == 0)
+                    {
+                        <tr><td colspan="8" class="empty_table">연동 기록이 없습니다. 상품 등록 시 채널 옵션을 선택하거나 설정에서 자동동기화를 켜 주세요.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var r in rows)
+                        {
+                            <tr data-pid="@r.product_id" data-ch="@r.channel">
+                                <td>@r.product_id</td>
+                                <td>@(string.IsNullOrWhiteSpace(r.product_name) ? "-" : r.product_name)</td>
+                                <td>@(r.channel == "naver" ? "네이버" : r.channel == "kakao" ? "카카오" : r.channel)</td>
+                                <td><code>@(string.IsNullOrWhiteSpace(r.external_product_id) ? "-" : r.external_product_id)</code></td>
+                                <td>@r.sync_status</td>
+                                <td>@(r.last_synced_at.HasValue ? r.last_synced_at.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm") : "-")</td>
+                                <td class="tal" style="max-width:280px;word-break:break-all;">@(string.IsNullOrWhiteSpace(r.last_error) ? "-" : r.last_error)</td>
+                                <td>
+                                    <button type="button" class="btn_small bx-white btn-resync">재전송</button>
+                                    @if (string.Equals(r.sync_status, "paused", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <button type="button" class="btn_small green btn-resume">재개</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn_small grey btn-pause">중지</button>
+                                    }
+                                    <button type="button" class="btn_small red btn-unlink">해제</button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="information mart30">
+            <h4>카테고리 매핑</h4>
+            <div class="content">
+                <p class="frm_info fc_125">자사 카테고리 → 네이버/카카오 리프 카테고리 ID</p>
+                <div class="tbl_frm01">
+                    <table>
+                        <colgroup><col class="w180" /><col class="w120" /><col /><col class="w160" /><col class="w100" /></colgroup>
+                        <tbody>
+                            <tr>
+                                <th>자사 카테고리</th>
+                                <td>
+                                    <select id="mapShopCat" class="frm_input">
+                                        @foreach (var c in cats)
+                                        {
+                                            <option value="@c.id">@c.name (@c.id)</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <select id="mapChannel" class="frm_input" style="width:100px;">
+                                        <option value="naver">네이버</option>
+                                        <option value="kakao">카카오</option>
+                                    </select>
+                                    <input type="text" id="mapExtId" class="frm_input" style="width:160px;" placeholder="외부 카테고리 ID" />
+                                    <input type="text" id="mapExtName" class="frm_input" style="width:160px;" placeholder="이름(선택)" />
+                                </td>
+                                <td><button type="button" class="btn_medium" id="btnSaveMap">매핑 저장</button></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="tbl_head01 mart10">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>자사CatID</th>
+                                <th>채널</th>
+                                <th>외부CatID</th>
+                                <th>이름</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (maps.Count == 0)
+                            {
+                                <tr><td colspan="4" class="empty_table">매핑 없음</td></tr>
+                            }
+                            else
+                            {
+                                foreach (var m in maps)
+                                {
+                                    <tr>
+                                        <td>@m.shop_category_id</td>
+                                        <td>@m.channel</td>
+                                        <td>@m.external_category_id</td>
+                                        <td>@m.external_category_name</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (ready)
+{
+<script>
+(function () {
+    function post(url, data, cb) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', url, true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            try { cb(JSON.parse(xhr.responseText || '{}')); } catch (e) { alert('응답 오류'); }
+        };
+        var body = Object.keys(data).map(function (k) {
+            return encodeURIComponent(k) + '=' + encodeURIComponent(data[k] == null ? '' : data[k]);
+        }).join('&');
+        xhr.send(body);
+    }
+
+    document.querySelectorAll('tr[data-pid][data-ch]').forEach(function (row) {
+        var pid = row.getAttribute('data-pid');
+        var ch = row.getAttribute('data-ch');
+        var resync = row.querySelector('.btn-resync');
+        var pause = row.querySelector('.btn-pause');
+        var resume = row.querySelector('.btn-resume');
+        var unlink = row.querySelector('.btn-unlink');
+        if (resync) resync.onclick = function () {
+            post('@Url.Action("ProductChannelSyncAjax", "AdminShop")', { productId: pid, channel: ch }, function (r) {
+                alert(r.message || '');
+                if (r.ok) location.reload();
+            });
+        };
+        if (pause) pause.onclick = function () {
+            post('@Url.Action("ProductChannelPauseAjax", "AdminShop")', { productId: pid, channel: ch, paused: 'true' }, function (r) {
+                alert(r.message || '');
+                if (r.ok) location.reload();
+            });
+        };
+        if (resume) resume.onclick = function () {
+            post('@Url.Action("ProductChannelPauseAjax", "AdminShop")', { productId: pid, channel: ch, paused: 'false' }, function (r) {
+                alert(r.message || '');
+                if (r.ok) location.reload();
+            });
+        };
+        if (unlink) unlink.onclick = function () {
+            if (!confirm('연동을 해제할까요? (원격 상품 삭제는 별도)')) return;
+            post('@Url.Action("ProductChannelUnlinkAjax", "AdminShop")', { productId: pid, channel: ch }, function (r) {
+                alert(r.message || '');
+                if (r.ok) location.reload();
+            });
+        };
+    });
+
+    var btnMap = document.getElementById('btnSaveMap');
+    if (btnMap) btnMap.onclick = function () {
+        post('@Url.Action("ChannelCategoryMapSaveAjax", "AdminShop")', {
+            shopCategoryId: document.getElementById('mapShopCat').value,
+            channel: document.getElementById('mapChannel').value,
+            externalCategoryId: document.getElementById('mapExtId').value,
+            externalCategoryName: document.getElementById('mapExtName').value
+        }, function (r) {
+            alert(r.message || '');
+            if (r.ok) location.reload();
+        });
+    };
+})();
+</script>
+}

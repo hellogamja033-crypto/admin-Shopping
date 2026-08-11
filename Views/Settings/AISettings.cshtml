@@ -1,0 +1,98 @@
+@{
+    ViewBag.Title = "AI 설정";
+    ViewBag.pTitle = "AI 설정";
+    ViewBag.pageTitle = "AI 설정";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var keyMasked = (ViewBag.OpenAiApiKeyMasked as string) ?? "";
+    var model = (ViewBag.OpenAiModel as string) ?? "gpt-4o-mini";
+}
+<div class="s_wrap">
+    <h1>AI 설정</h1>
+    <p class="local_desc02">Web.config 대신 관리자 화면에서 OpenAI 키/모델을 저장해 사용합니다.</p>
+
+    <div class="information">
+        <h4>API 설정</h4>
+        <div class="content">
+    <div class="tbl_frm01 mart10">
+        <table>
+            <colgroup>
+                <col class="w180" />
+                <col />
+            </colgroup>
+            <tbody>
+                <tr>
+                    <th scope="row">현재 API Key 상태</th>
+                    <td id="openAiKeyStatus">@(!string.IsNullOrWhiteSpace(keyMasked) ? ("저장됨 (" + keyMasked + ")") : "미설정")</td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="openAiApiKey">OpenAI API Key</label></th>
+                    <td>
+                        <input type="password" id="openAiApiKey" class="frm_input" style="width:460px;" placeholder="sk-..." autocomplete="off" />
+                        <span class="frm_info fc_125">변경할 때만 입력하세요. 빈 값 저장 시 키가 삭제됩니다.</span>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="openAiModel">OpenAI Model</label></th>
+                    <td>
+                        @Html.TextBox("openAiModel", model, new { id = "openAiModel", @class = "frm_input", style = "width:260px;" })
+                        <span class="frm_info fc_125">예: gpt-4o-mini</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="btn_confirm mart20">
+        <button type="button" class="btn_large" id="btnSaveOpenAiSettings">저장</button>
+    </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        function postJson(url, data, cb) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', url, true);
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) return;
+                try { cb(JSON.parse(xhr.responseText || '{}')); } catch (e) { alert('응답 처리 오류'); }
+            };
+            var body = Object.keys(data).map(function (k) {
+                return encodeURIComponent(k) + '=' + encodeURIComponent(data[k] == null ? '' : data[k]);
+            }).join('&');
+            xhr.send(body);
+        }
+
+        function refreshStatus() {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', '@Url.Action("GetOpenAiSettings", "AdminShop")', true);
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) return;
+                try {
+                    var r = JSON.parse(xhr.responseText || '{}');
+                    if (!r.ok) return;
+                    var status = document.getElementById('openAiKeyStatus');
+                    status.textContent = r.hasKey ? ('저장됨 (' + (r.keyMasked || '****') + ')') : '미설정';
+                    if (r.model) document.getElementById('openAiModel').value = r.model;
+                } catch (e) { }
+            };
+            xhr.send();
+        }
+
+        var btn = document.getElementById('btnSaveOpenAiSettings');
+        if (btn) btn.onclick = function () {
+            var apiKey = document.getElementById('openAiApiKey').value || '';
+            var model = document.getElementById('openAiModel').value || '';
+            postJson('@Url.Action("SaveOpenAiSettings", "AdminShop")', { apiKey: apiKey, model: model }, function (r) {
+                if (!r.ok) { alert(r.message || '저장 실패'); return; }
+                alert('저장되었습니다.');
+                document.getElementById('openAiApiKey').value = '';
+                refreshStatus();
+            });
+        };
+
+        refreshStatus();
+    })();
+</script>

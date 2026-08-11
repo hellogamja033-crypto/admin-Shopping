@@ -1,0 +1,264 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>상품 검색어순위</h1>
+<script>
+jQuery(function($){
+    $.datepicker.regional["ko"] = {
+        closeText: "닫기",
+        prevText: "이전달",
+        nextText: "다음달",
+        currentText: "오늘",
+        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
+        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
+        dayNames: ["일","월","화","수","목","금","토"],
+        dayNamesShort: ["일","월","화","수","목","금","토"],
+        dayNamesMin: ["일","월","화","수","목","금","토"],
+        weekHeader: "Wk",
+        dateFormat: "yymmdd",
+        firstDay: 0,
+        isRTL: false,
+        showMonthAfterYear: true,
+        yearSuffix: ""
+    };
+	$.datepicker.setDefaults($.datepicker.regional["ko"]);
+});
+</script>
+<h2>기본검색</h2>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="popular_rank">
+<div class="tbl_frm01">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">검색어</th>
+		<td>
+			<select name="sfl">
+				<option value="pp_word">검색어</option>
+			</select>
+			<input type="text" name="stx" value="" class="frm_input" size="30">
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">기간검색</th>
+		<td>
+			<label for="fr_date" class="sound_only">시작일</label>
+<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
+ ~ 
+<label for="to_date" class="sound_only">종료일</label>
+<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
+<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<div class="btn_confirm">
+	<input type="submit" value="검색" class="btn_medium">
+	<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+</div>
+</form>
+
+<div class="local_ov mart30">
+	전체 : <b class="fc_red">282</b> 건 조회
+</div>
+<div class="tbl_head01">
+	<table>
+	<colgroup>
+		<col class="w60">
+		<col>
+		<col class="w100">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col">순위</th>
+		<th scope="col">검색어</th>
+		<th scope="col">검색회수</th>
+	</tr>
+	</thead>
+	<tbody class="list">
+	<tr class="list0">
+		<td>1</td>
+		<td class="tal">?????????????F70</td>
+		<td>155</td>
+	</tr>
+		<tr class="list1">
+		<td>2</td>
+		<td class="tal">마스크</td>
+		<td>98</td>
+	</tr>
+		<tr class="list0">
+		<td>3</td>
+		<td class="tal">원피스</td>
+		<td>94</td>
+	</tr>
+		<tr class="list1">
+		<td>4</td>
+		<td class="tal">??</td>
+		<td>94</td>
+	</tr>
+		<tr class="list0">
+		<td>5</td>
+		<td class="tal">admin</td>
+		<td>93</td>
+	</tr>
+		<tr class="list1">
+		<td>6</td>
+		<td class="tal">여성</td>
+		<td>93</td>
+	</tr>
+		<tr class="list0">
+		<td>7</td>
+		<td class="tal">플라워 프린팅 플라운스 원피스 F70</td>
+		<td>77</td>
+	</tr>
+		<tr class="list1">
+		<td>8</td>
+		<td class="tal">????????</td>
+		<td>72</td>
+	</tr>
+		<tr class="list0">
+		<td>9</td>
+		<td class="tal">긴 검색어 테스트 중</td>
+		<td>70</td>
+	</tr>
+		<tr class="list1">
+		<td>10</td>
+		<td class="tal">???</td>
+		<td>69</td>
+	</tr>
+		<tr class="list0">
+		<td>11</td>
+		<td class="tal">??page_rows=</td>
+		<td>15</td>
+	</tr>
+		<tr class="list1">
+		<td>12</td>
+		<td class="tal">0"XOR(if(now()=sysdate(),sleep(15),0))XOR"Z</td>
+		<td>11</td>
+	</tr>
+		<tr class="list0">
+		<td>13</td>
+		<td class="tal">if(now()=sysdate(),sleep(15),0)</td>
+		<td>11</td>
+	</tr>
+		<tr class="list1">
+		<td>14</td>
+		<td class="tal">0'XOR(if(now()=sysdate(),sleep(15),0))XOR'Z</td>
+		<td>11</td>
+	</tr>
+		<tr class="list0">
+		<td>15</td>
+		<td class="tal">1'"</td>
+		<td>7</td>
+	</tr>
+		<tr class="list1">
+		<td>16</td>
+		<td class="tal">????????page_rows=</td>
+		<td>7</td>
+	</tr>
+		<tr class="list0">
+		<td>17</td>
+		<td class="tal">???page_rows=</td>
+		<td>5</td>
+	</tr>
+		<tr class="list1">
+		<td>18</td>
+		<td class="tal">1</td>
+		<td>5</td>
+	</tr>
+		<tr class="list0">
+		<td>19</td>
+		<td class="tal">플라워프린팅플라운스원피스F70</td>
+		<td>5</td>
+	</tr>
+		<tr class="list1">
+		<td>20</td>
+		<td class="tal">?</td>
+		<td>4</td>
+	</tr>
+		<tr class="list0">
+		<td>21</td>
+		<td class="tal">여성'123</td>
+		<td>2</td>
+	</tr>
+		<tr class="list1">
+		<td>22</td>
+		<td class="tal">??'123</td>
+		<td>2</td>
+	</tr>
+		<tr class="list0">
+		<td>23</td>
+		<td class="tal">원피스'123</td>
+		<td>2</td>
+	</tr>
+		<tr class="list1">
+		<td>24</td>
+		<td class="tal">긴검색어테스트중</td>
+		<td>2</td>
+	</tr>
+		<tr class="list0">
+		<td>25</td>
+		<td class="tal">????????'123</td>
+		<td>2</td>
+	</tr>
+		<tr class="list1">
+		<td>26</td>
+		<td class="tal">???'123</td>
+		<td>2</td>
+	</tr>
+		<tr class="list0">
+		<td>27</td>
+		<td class="tal">1'"'</td>
+		<td>2</td>
+	</tr>
+		<tr class="list1">
+		<td>28</td>
+		<td class="tal">admin'123</td>
+		<td>2</td>
+	</tr>
+		<tr class="list0">
+		<td>29</td>
+		<td class="tal">마스크'123</td>
+		<td>2</td>
+	</tr>
+		<tr class="list1">
+		<td>30</td>
+		<td class="tal">-1" OR 2+816-816-1=0+0+0+1 --</td>
+		<td>2</td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+
+<nav class="pg_wrap"><span class="pg"><span class="pg_start">처음</span>
+<span class="pg_prev">이전</span>
+<span class="sound_only">열린</span><strong class="pg_current">1</strong><span class="sound_only">페이지</span>
+<a href="admin/goods.php?code=popular_rank&amp;page=2" class="pg_page">2<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_rank&amp;page=3" class="pg_page">3<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_rank&amp;page=4" class="pg_page">4<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_rank&amp;page=5" class="pg_page">5<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_rank&amp;page=6" class="pg_page">6<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_rank&amp;page=7" class="pg_page">7<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_rank&amp;page=8" class="pg_page">8<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_rank&amp;page=9" class="pg_page">9<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_rank&amp;page=10" class="pg_page">10<span class="sound_only">페이지</span></a>
+<span class="pg_next">다음</span>
+<a href="admin/goods.php?code=popular_rank&amp;page=10" class="pg_page pg_end">맨끝</a>
+</span></nav>
+<script>
+$(function(){
+	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
+	$("#fr_date, #to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99", maxDate: "+0d" });
+});
+</script>
+</div>

@@ -1,0 +1,307 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>가맹점 전체목록</h1>
+<script>
+jQuery(function($){
+    $.datepicker.regional["ko"] = {
+        closeText: "닫기",
+        prevText: "이전달",
+        nextText: "다음달",
+        currentText: "오늘",
+        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
+        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
+        dayNames: ["일","월","화","수","목","금","토"],
+        dayNamesShort: ["일","월","화","수","목","금","토"],
+        dayNamesMin: ["일","월","화","수","목","금","토"],
+        weekHeader: "Wk",
+        dateFormat: "yymmdd",
+        firstDay: 0,
+        isRTL: false,
+        showMonthAfterYear: true,
+        yearSuffix: ""
+    };
+	$.datepicker.setDefaults($.datepicker.regional["ko"]);
+});
+</script>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="plist">
+<div class="information">
+	<h4>검색</h4>
+	<div class="content">
+		<div class="tbl_frm01 mart10">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">검색어</th>
+		<td>
+			<select name="sfl">
+				<option value="id">아이디</option>
+				<option value="name">회원명</option>
+				<option value="homepage">도메인</option>
+			</select>
+			<input type="text" name="stx" value="" class="frm_input" size="30">
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">만료일</th>
+		<td>
+			<label for="fr_date" class="sound_only">시작일</label>
+<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
+ ~ 
+<label for="to_date" class="sound_only">종료일</label>
+<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
+<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>
+	</tr>
+	<tr>
+		<th scope="row">레벨검색</th>
+		<td>
+			<label><input type="radio" name="sst" value="" checked="checked"> 전체</label>
+<label><input type="radio" name="sst" value="6"> 가맹점</label>
+<label><input type="radio" name="sst" value="5"> 지점</label>
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+		<div class="btn_confirm">
+			<input type="submit" value="검색" class="btn_medium">
+			<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+		</div>
+	</div>
+</div>
+</form>
+
+<form name="fplist" id="fplist" method="post" action="admin/partner/pt_plistupdate.php" onsubmit="return fplist_submit(this);">
+<input type="hidden" name="q1" value="code=plist">
+<input type="hidden" name="page" value="1">
+<div class="information mart30">
+	<h4>가맹점 전체목록</h4>
+	<div class="content">
+<div class="local_ov mart30">
+	전체 : <b class="fc_red">2</b> 명 조회
+	<strong class="ov_a">총 수수료잔액 : 113,485원 </strong>
+</div>
+
+<div class="tbl_head02">
+	<table id="partner_list" class="tablef">
+	<colgroup>
+		<col class="w50">
+		<col class="w130">
+		<col class="w130">
+		<col class="w130">
+		<col class="w80">
+		<col class="w80">
+		<col class="w80">
+		<col>
+		<col>
+		<col class="w90">
+		<col class="w90">
+		<col class="w90">
+		<col class="w60">
+		<col class="w60">
+		<col class="w60">
+		<col class="w60">
+		<col class="w80">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col" rowspan="2"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
+		<th scope="col" rowspan="2"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=name&amp;orderby=asc">회원명</a></th>
+		<th scope="col" rowspan="2"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=id&amp;orderby=asc">아이디</a></th>
+		<th scope="col" rowspan="2"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=grade&amp;orderby=asc">레벨</a></th>
+		<th scope="col" rowspan="2"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=term_date&amp;orderby=asc">만료일</a></th>
+		<th scope="col" colspan="2">스킨</th>
+		<th scope="col" rowspan="2">도메인</th>
+		<th scope="col" rowspan="2">서브도메인</th>
+		<th scope="col" colspan="3">수수료집계</th>
+		<th scope="col" colspan="4">접속자집계</th>
+		<th scope="col" rowspan="2">카테고리</th>
+	</tr>
+	<tr class="rows">
+		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=theme&amp;orderby=asc">PC</a></th>
+		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=mobile_theme&amp;orderby=asc">모바일</a></th>
+		<th scope="col" class="th_bg2"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=pay&amp;orderby=asc">현재잔액</a></th>
+		<th scope="col" class="th_bg2">총적립액</th>
+		<th scope="col" class="th_bg2">총차감액</th>
+		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=vi_today&amp;orderby=asc">오늘</a></th>
+		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=vi_yesterday&amp;orderby=asc">어제</a></th>
+		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=vi_max&amp;orderby=asc">최대</a></th>
+		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=vi_sum&amp;orderby=asc">전체</a></th>
+	</tr>
+	</thead>
+	<tbody class="list">
+	<tr class="list0">
+		<td>
+			<input type="hidden" name="mb_id[0]" value="submall">
+			<label for="chk_0" class="sound_only">submall 님</label>
+			<input type="checkbox" name="chk[]" value="0" id="chk_0">
+		</td>
+		<td class="tal"><span class="sv_wrap">
+<a href="javascript:void(0);" class="sv_member">가맹점몰</a>
+<span class="sv">
+<a href="admin/pop_memberform.php?mb_id=submall" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
+<a href="admin/formmail.php?mb_id=submall&amp;name=%EA%B0%80%EB%A7%B9%EC%A0%90%EB%AA%B0&amp;email=2NWdkZ2d0JOpxKbUx66a12PJ1M8=" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
+<a href="admin/sms/sms_user.php?ph=01030263093" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
+<a href="admin/admin_ss_login.php?mb_id=submall" target="_blank">쇼핑몰로그인</a>
+<a href="admin/admin_ss_login.php?mb_id=submall&amp;lg_type=P" target="_blank">가맹점로그인</a>
+</span>
+
+<noscript class="sv_nojs"><span class="sv">
+<a href="admin/pop_memberform.php?mb_id=submall" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
+<a href="admin/formmail.php?mb_id=submall&name=%EA%B0%80%EB%A7%B9%EC%A0%90%EB%AA%B0&email=2NWdkZ2d0JOpxKbUx66a12PJ1M8=" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
+<a href="admin/sms/sms_user.php?ph=01030263093" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
+<a href="admin/admin_ss_login.php?mb_id=submall" target="_blank">쇼핑몰로그인</a>
+<a href="admin/admin_ss_login.php?mb_id=submall&lg_type=P" target="_blank">가맹점로그인</a>
+</span>
+</noscript></span></td>
+		<td class="tal">submall</td>
+		<td>가맹점</td>
+		<td class="txt_expired">무제한</td>
+		<td>basic</td>
+		<td>basic</td>
+		<td class="tal"></td>
+		<td class="tal"><a href="http://submall.demofran.com/" target="_blank">submall.demofran.com</a></td>
+		<td class="tar">15</td>
+		<td class="tar">15</td>
+		<td class="tar">0</td>
+		<td class="tar">1</td>
+		<td class="tar">0</td>
+		<td class="tar">2</td>
+		<td class="tar">15</td>
+		<td><a href="admin/partner/pt_category.php?mb_id=submall" onclick="win_open(this,&#39;pop_category&#39;,&#39;900&#39;,&#39;687&#39;,&#39;yes&#39;);return false;" class="btn_small bx-white">카테고리</a></td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="mb_id[1]" value="test1">
+			<label for="chk_1" class="sound_only">test1 님</label>
+			<input type="checkbox" name="chk[]" value="1" id="chk_1">
+		</td>
+		<td class="tal"><span class="sv_wrap">
+<a href="javascript:void(0);" class="sv_member">한글만</a>
+<span class="sv">
+<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
+<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
+<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
+<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
+<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
+</span>
+
+<noscript class="sv_nojs"><span class="sv">
+<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
+<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
+<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
+<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
+<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
+</span>
+</noscript></span></td>
+		<td class="tal">test1</td>
+		<td>가맹점</td>
+		<td class="txt_expired">무제한</td>
+		<td>basic</td>
+		<td>basic</td>
+		<td class="tal"></td>
+		<td class="tal"><a href="http://test1.demofran.com/" target="_blank">test1.demofran.com</a></td>
+		<td class="tar">113,470</td>
+		<td class="tar">113,470</td>
+		<td class="tar">0</td>
+		<td class="tar">1</td>
+		<td class="tar">0</td>
+		<td class="tar">39</td>
+		<td class="tar">1,158</td>
+		<td><a href="admin/partner/pt_category.php?mb_id=test1" onclick="win_open(this,&#39;pop_category&#39;,&#39;900&#39;,&#39;687&#39;,&#39;yes&#39;);return false;" class="btn_small bx-white">카테고리</a></td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+	</div>
+</div>
+</form>
+
+<div class="information mart30">
+	<h4>개별회원 수수료 증감 설정</h4>
+	<div class="content">
+<form name="fplist2" id="fplist2" method="post" action="admin/partner/pt_ppayupdate.php" autocomplete="off">
+<input type="hidden" name="q1" value="code=plist">
+<input type="hidden" name="page" value="1">
+<input type="hidden" name="token" value="">
+<div class="tbl_frm01">
+	<table>
+	<colgroup>
+		<col class="w120">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row"><label for="mb_id">회원아이디</label></th>
+		<td><input type="text" name="mb_id" value="" id="mb_id" required="" class="required frm_input" style="background-position: right top; background-repeat: no-repeat;"></td>
+	</tr>
+	<tr>
+		<th scope="row"><label for="pp_content">수수료내용</label></th>
+		<td><input type="text" name="pp_content" id="pp_content" required="" class="required frm_input" size="60" style="background-position: right top; background-repeat: no-repeat;"></td>
+	</tr>
+	<tr>
+		<th scope="row"><label for="pp_pay">수수료금액</label></th>
+		<td><input type="text" name="pp_pay" id="pp_pay" required="" class="required frm_input" size="10" style="background-position: right top; background-repeat: no-repeat;"> 원</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+
+<div class="btn_confirm">
+	<input type="submit" value="수수료적용" class="btn_large red">
+</div>
+</form>
+	</div>
+</div>
+
+<div class="information">
+	<h4>도움말</h4>
+	<div class="content">
+		<div class="desc02">
+			<p>ㆍ수수료를 적립할 경우 양수만 입력하시기 바랍니다. 예) 3000</p>
+			<p>ㆍ수수료를 차감할 경우 음수도 포함해 입력하시기 바랍니다. 예) -3000</p>
+			<p class="fc_red">ㆍ수수료 차감액이 현재 잔액보다 클경우 차감되지 않습니다.</p>
+		</div>
+	</div>
+</div>
+
+<script>
+function fplist_submit(f)
+{
+    if(!is_checked("chk[]")) {
+        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
+        return false;
+    }
+
+    if(document.pressed == "기간연장") {
+        if(f.expire_date.value == 0) {
+			alert('연장하실 기간을 선택하세요.');
+			f.expire_date.focus();
+			return false;
+		}
+
+        if(!confirm("선택한 자료를 기간연장 하시겠습니까?")) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+$(function(){
+	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
+	$("#fr_date, #to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99" });
+});
+</script>
+</div>

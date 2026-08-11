@@ -1,0 +1,1516 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>상품 정보수정</h1>
+<script>
+jQuery(function($){
+    $.datepicker.regional["ko"] = {
+        closeText: "닫기",
+        prevText: "이전달",
+        nextText: "다음달",
+        currentText: "오늘",
+        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
+        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
+        dayNames: ["일","월","화","수","목","금","토"],
+        dayNamesShort: ["일","월","화","수","목","금","토"],
+        dayNamesMin: ["일","월","화","수","목","금","토"],
+        weekHeader: "Wk",
+        dateFormat: "yymmdd",
+        firstDay: 0,
+        isRTL: false,
+        showMonthAfterYear: true,
+        yearSuffix: ""
+    };
+	$.datepicker.setDefaults($.datepicker.regional["ko"]);
+});
+</script>
+<script src="./상품정보수정_files/categoryform.js.download"></script>
+
+<form name="fregform" method="post" onsubmit="return fregform_submit(this)" enctype="MULTIPART/FORM-DATA">
+<input type="hidden" name="w" value="u">
+<input type="hidden" name="gs_id" value="13">
+<input type="hidden" name="q1" value="">
+<input type="hidden" name="page" value="1">
+<input type="hidden" name="bak" value="list">
+<input type="hidden" name="ca_id" value="">
+<input type="hidden" name="ca_id2" value="">
+<input type="hidden" name="ca_id3" value="">
+
+<section id="anc_sitfrm_cate">
+	<h2>카테고리</h2>
+	<ul class="anchor">
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cate">카테고리</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_ini">기본정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_option">옵션정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cost">가격 및 재고</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_pay">가맹점수수료</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_sendcost">배송비</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_compact">요약정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_relation">관련상품</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_img">상품이미지</a></li>
+</ul>	<div class="local_desc02 local_desc">
+		<p>선택된 카테고리에 <span class="fc_084">최상위 카테고리는 대표 카테고리로 자동설정</span>되며, 최소 1개의 카테고리는 등록하셔야 합니다.</p>
+	</div>
+	<div class="tbl_frm02">
+		<table>
+		<colgroup>
+			<col class="w180">
+			<col>
+		</colgroup>
+		<tbody>
+		<tr>
+			<th scope="row">카테고리 선택</th>
+			<td>
+				<div class="sub_frm01">
+					<table>
+					<tbody><tr>
+						<td class="w20p bg1">
+							<select id="sel_ca1" name="sel_ca1" size="10" class="multiple-select">
+<option value="">=카테고리선택=</option>
+<option value="002">식품/생필품</option>
+<option value="001">패션의류/잡화/뷰티</option>
+<option value="003">출산/유아동</option>
+<option value="004">생활/건강</option>
+<option value="005">가구/인테리어</option>
+<option value="007">스포츠/레저/자동차/공구</option>
+<option value="006">가전/디지털/컴퓨터</option>
+<option value="008">도서/여행/e쿠폰/취미</option>
+</select>
+						</td>
+						<td class="w20p bg1">
+							<select id="sel_ca2" name="sel_ca2" size="10" class="multiple-select">
+<option value="">=카테고리선택=</option>
+</select>
+						</td>
+						<td class="w20p bg1">
+							<select id="sel_ca3" name="sel_ca3" size="10" class="multiple-select">
+<option value="">=카테고리선택=</option>
+</select>
+						</td>
+						<td class="w20p bg1">
+							<select id="sel_ca4" name="sel_ca4" size="10" class="multiple-select">
+<option value="">=카테고리선택=</option>
+</select>
+						</td>
+						<td class="w20p bg1">
+							<select id="sel_ca5" name="sel_ca5" size="10" class="multiple-select">
+<option value="">=카테고리선택=</option>
+</select>
+						</td>
+					</tr>
+					</tbody></table>
+				</div>
+				<div class="btn_confirm02">
+					<button type="button" class="btn_lsmall green" onclick="category_add();">카테고리 추가</button>
+				</div>
+				<script>
+				$(function() {
+					$("#sel_ca1").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+					$("#sel_ca2").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+					$("#sel_ca3").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+					$("#sel_ca4").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
+					$("#sel_ca5").multi_select_box("#sel_ca",5,"","=카테고리선택=");
+				});
+				</script>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">선택된 카테고리<br><span class="fc_red">(최대 3개까지만 등록)</span></th>
+			<td>
+				<select name="sel_ca_id" id="sel_ca_id" size="5" class="multiple-select">
+				<option value="006010">가전/디지털/컴퓨터 &gt; 노트북/PC</option>
+				</select>
+				<div class="btn_confirm02">
+					<button type="button" class="btn_lsmall bx-white" onclick="category_move(&#39;sel_ca_id&#39;, &#39;prev&#39;);">▲ 위로</button>
+					<button type="button" class="btn_lsmall bx-white" onclick="category_move(&#39;sel_ca_id&#39;, &#39;next&#39;);">▼ 아래로</button>
+					<button type="button" class="btn_lsmall frm_option_del red">카테고리 삭제</button>
+				</div>
+			</td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+</section>
+
+<div class="btn_confirm">
+    <input type="submit" value="저장" class="btn_large" accesskey="s">
+<a href="admin/goods.php?code=list&amp;page=1" class="btn_large bx-white">목록</a><a href="admin/goods.php?code=form" class="btn_large bx-green">추가</a>
+</div>
+<section id="anc_sitfrm_ini">
+	<h2>기본정보</h2>
+	<ul class="anchor">
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cate">카테고리</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_ini">기본정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_option">옵션정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cost">가격 및 재고</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_pay">가맹점수수료</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_sendcost">배송비</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_compact">요약정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_relation">관련상품</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_img">상품이미지</a></li>
+</ul>		<div class="local_desc02 local_desc">
+		<p>상품 등록일시 : <b>2024-12-26 10:14:14</b>, 최근 수정일시 : <b>2024-12-26 10:14:14</b></p>
+	</div>
+		<div class="tbl_frm02">
+		<table>
+		<colgroup>
+			<col class="w180">
+			<col>
+		</colgroup>
+		<tbody>
+		<tr>
+			<th scope="row">업체코드</th>
+			<td>
+				<input type="text" name="mb_id" value="admin" id="mb_id" required="" class="required frm_input" style="background-position: right top; background-repeat: no-repeat;">
+				<a href="admin/pop_supply.php" onclick="win_open(this,&#39;pop_supply&#39;,&#39;650&#39;,&#39;600&#39;,&#39;no&#39;);return false" class="btn_small">업체선택</a>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">상품코드</th>
+			<td>
+				<input type="text" name="gcode" value="1735175576" required="" class="required frm_input" readonly="" style="background-color: rgb(221, 221, 221); background-position: right top; background-repeat: no-repeat;">
+				<a href="shop/view.php?index_no=13" target="_blank" class="btn_small">미리보기</a>			</td>
+		</tr>
+		<tr>
+			<th scope="row">상품명</th>
+			<td><input type="text" name="gname" value="테스트 상품3" required="" class="required frm_input" size="80" style="background-position: right top; background-repeat: no-repeat;"></td>
+		</tr>
+		<tr>
+			<th scope="row">짧은설명</th>
+			<td><input type="text" name="explan" value="테스트입니다." class="frm_input" size="80"></td>
+		</tr>
+		<tr>
+			<th scope="row">검색키워드</th>
+			<td>
+				<input type="text" name="keywords" value="메모지" class="frm_input wfull">
+				<span class="frm_info fc_125">단어와 단어 사이는 콤마 ( , ) 로 구분하여 여러개를 입력할 수 있습니다. 예시) 빨강, 노랑, 파랑</span>			</td>
+		</tr>
+		<tr>
+			<th scope="row">브랜드</th>
+			<td>
+				<select name="brand_uid">
+					<option value="">선택</option>
+					<option value="1">테스트 기업</option>
+<option value="2">테스트 기업</option>
+<option value="3">테스트 기업</option>
+<option value="4">테스트 기업</option>
+<option value="5">테스트 기업</option>
+<option value="6">테스트 기업</option>
+<option value="7">테스트 기업</option>
+<option value="8">테스트 기업</option>
+				</select>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">모델명</th>
+			<td><input type="text" name="model" value="0000" class="frm_input"></td>
+		</tr>
+		<tr>
+			<th scope="row">생산국(원산지)</th>
+			<td><input type="text" name="origin" value="중국산" class="frm_input"></td>
+		</tr>
+		<tr>
+			<th scope="row">제조사</th>
+			<td><input type="text" name="maker" value="" class="frm_input"></td>
+		</tr>
+		<tr>
+			<th scope="row">과세설정</th>
+			<td class="td_label">
+				<label><input type="radio" name="notax" value="1" checked="checked"> 과세</label>
+				<label><input type="radio" name="notax" value="0"> 면세</label>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">판매여부</th>
+			<td class="td_label">
+				<label><input type="radio" name="isopen" value="1" checked="checked"> 진열</label>
+				<label><input type="radio" name="isopen" value="2"> 품절</label>
+				<label><input type="radio" name="isopen" value="3"> 단종</label>
+				<label><input type="radio" name="isopen" value="4"> 중지</label>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">네이버쇼핑 상품ID</th>
+			<td>
+				<input type="text" name="ec_mall_pid" value="" id="ec_mall_pid" class="frm_input">
+				<span class="frm_info fc_125">네이버쇼핑에 입점한 경우 네이버쇼핑 상품ID를 입력하시면 네이버페이와 연동됩니다.<br>일부 쇼핑몰의 경우 네이버쇼핑 상품ID 대신 쇼핑몰 상품ID를 입력해야 하는 경우가 있습니다.<br>네이버페이 연동과정에서 이 부분에 대한 안내가 이뤄지니 안내받은 대로 값을 입력하시면 됩니다.</span>			</td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+</section>
+
+<div class="btn_confirm">
+    <input type="submit" value="저장" class="btn_large" accesskey="s">
+<a href="admin/goods.php?code=list&amp;page=1" class="btn_large bx-white">목록</a><a href="admin/goods.php?code=form" class="btn_large bx-green">추가</a>
+</div>
+<section id="anc_sitfrm_option">
+	<h2>옵션정보</h2>
+	<ul class="anchor">
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cate">카테고리</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_ini">기본정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_option">옵션정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cost">가격 및 재고</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_pay">가맹점수수료</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_sendcost">배송비</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_compact">요약정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_relation">관련상품</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_img">상품이미지</a></li>
+</ul>	<div class="tbl_frm02">
+		<table>
+		<colgroup>
+			<col class="w180">
+			<col>
+		</colgroup>
+		<tbody>
+				<tr>
+			<th scope="row">상품 주문옵션</th>
+			<td>
+				<p class="mart5">옵션항목은 콤마 ( , ) 로 구분하여 여러개를 입력할 수 있습니다. 예시) 빨강, 노랑, 파랑</p>
+				<table class="mart7">
+				<colgroup>
+					<col width="60px">
+					<col width="150px">
+					<col width="85px">
+					<col>
+				</colgroup>
+				<tbody>
+				<tr>
+					<th scope="row">옵션1</th>
+					<td><input type="text" name="opt1_subject" value="" id="opt1_subject" class="frm_input wfull"></td>
+					<th scope="row">옵션1 항목</th>
+					<td><input type="text" name="opt1" id="opt1" value="" class="frm_input wfull"></td>
+				</tr>
+				<tr>
+					<th scope="row">옵션2</th>
+					<td><input type="text" name="opt2_subject" value="" id="opt2_subject" class="frm_input wfull"></td>
+					<th scope="row">옵션2 항목</th>
+					<td><input type="text" name="opt2" id="opt2" value="" class="frm_input wfull"></td>
+				</tr>
+				<tr>
+					<th scope="row">옵션3</th>
+					<td><input type="text" name="opt3_subject" value="" id="opt3_subject" class="frm_input wfull"></td>
+					<th scope="row">옵션3 항목</th>
+					<td><input type="text" name="opt3" id="opt3" value="" class="frm_input wfull"></td>
+				</tr>
+				</tbody>
+				</table>
+				<p class="btn_confirm02"><button type="button" id="option_table_create" class="btn_lsmall red">옵션목록생성</button></p>
+
+				<div id="sit_option_frm">
+					
+<script>
+function opt_unlimited(fld, num){
+	document.getElementById(fld).value = num;
+}
+</script>				</div>
+
+				<script>
+				$(function() {
+					
+					// 옵션목록생성
+					$("#option_table_create").click(function() {
+						var gs_id = $.trim($("input[name=gs_id]").val());
+						var opt1_subject = $.trim($("#opt1_subject").val());
+						var opt2_subject = $.trim($("#opt2_subject").val());
+						var opt3_subject = $.trim($("#opt3_subject").val());
+						var opt1 = $.trim($("#opt1").val());
+						var opt2 = $.trim($("#opt2").val());
+						var opt3 = $.trim($("#opt3").val());
+						var $option_table = $("#sit_option_frm");
+
+						if(!opt1_subject || !opt1) {
+							alert("옵션명과 옵션항목을 입력해 주십시오.");
+							return false;
+						}
+
+						$.post(
+							tb_admin_url+"/goods/goods_option.php",
+							{ gs_id: gs_id, w: "u", opt1_subject: opt1_subject, opt2_subject: opt2_subject, opt3_subject: opt3_subject, opt1: opt1, opt2: opt2, opt3: opt3 },
+							function(data) {
+								$option_table.empty().html(data);
+							}
+						);
+					});
+
+					// 모두선택
+					$(document).on("click", "input[name=opt_chk_all]", function() {
+						if($(this).is(":checked")) {
+							$("input[name='opt_chk[]']").attr("checked", true);
+						} else {
+							$("input[name='opt_chk[]']").attr("checked", false);
+						}
+					});
+
+					// 선택삭제
+					$(document).on("click", "#sel_option_delete", function() {
+						var $el = $("input[name='opt_chk[]']:checked");
+						if($el.size() < 1) {
+							alert("삭제하려는 옵션을 하나 이상 선택해 주십시오.");
+							return false;
+						}
+
+						$el.closest("tr").remove();
+					});
+
+					// 일괄적용
+					$(document).on("click", "#opt_value_apply", function() {
+						if($(".opt_com_chk:checked").size() < 1) {
+							alert("일괄 수정할 항목을 하나이상 체크해 주십시오.");
+							return false;
+						}
+
+						var opt_supply_price = $.trim($("#opt_com_supply_price").val());
+						var opt_price = $.trim($("#opt_com_price").val());
+						var opt_stock = $.trim($("#opt_com_stock").val());
+						var opt_noti = $.trim($("#opt_com_noti").val());
+						var opt_use = $("#opt_com_use").val();
+						var $el = $("input[name='opt_chk[]']:checked");
+
+						// 체크된 옵션이 있으면 체크된 것만 적용
+						if($el.size() > 0) {
+							var $tr;
+							$el.each(function() {
+								$tr = $(this).closest("tr");
+
+								if($("#opt_com_supply_price_chk").is(":checked"))
+									$tr.find("input[name='opt_supply_price[]']").val(opt_supply_price);
+
+								if($("#opt_com_price_chk").is(":checked"))
+									$tr.find("input[name='opt_price[]']").val(opt_price);
+
+								if($("#opt_com_stock_chk").is(":checked"))
+									$tr.find("input[name='opt_stock_qty[]']").val(opt_stock);
+
+								if($("#opt_com_noti_chk").is(":checked"))
+									$tr.find("input[name='opt_noti_qty[]']").val(opt_noti);
+
+								if($("#opt_com_use_chk").is(":checked"))
+									$tr.find("select[name='opt_use[]']").val(opt_use);
+							});
+						} else {
+							if($("#opt_com_supply_price_chk").is(":checked"))
+								$("input[name='opt_supply_price[]']").val(opt_supply_price);
+
+							if($("#opt_com_price_chk").is(":checked"))
+								$("input[name='opt_price[]']").val(opt_price);
+
+							if($("#opt_com_stock_chk").is(":checked"))
+								$("input[name='opt_stock_qty[]']").val(opt_stock);
+
+							if($("#opt_com_noti_chk").is(":checked"))
+								$("input[name='opt_noti_qty[]']").val(opt_noti);
+
+							if($("#opt_com_use_chk").is(":checked"))
+								$("select[name='opt_use[]']").val(opt_use);
+						}
+					});
+				});
+				</script>
+			</td>
+		</tr>
+				<tr>
+			<th scope="row">상품 추가옵션</th>
+			<td>
+				<p>
+					<span class="mart7 fl">옵션항목은 콤마 ( , ) 로 구분하여 여러개를 입력할 수 있습니다. 예시) 빨강, 노랑, 파랑</span>
+					<button type="button" id="add_supply_row" class="btn_small green marb5 fr">옵션추가</button>
+				</p>
+				<div id="sit_supply_frm">
+					<table>
+					<colgroup>
+						<col width="60px">
+						<col width="150px">
+						<col width="85px">
+						<col>
+						<col width="65px">
+					</colgroup>
+										<tbody><tr>
+						<th scope="row">추가1</th>
+						<td><input type="text" name="spl_subject[]" value="" id="spl_subject_1" class="frm_input wfull"></td>
+						<th scope="row">추가1 항목</th>
+						<td><input type="text" name="spl[]" id="spl_item_1" value="" class="frm_input wfull"></td>
+						<td class="tac">
+												</td>
+					</tr>
+										</tbody></table>
+					<p class="btn_confirm02"><button type="button" id="supply_table_create" class="btn_lsmall red">옵션목록생성</button></p>
+				</div>
+				<div id="sit_option_addfrm">
+					
+<script>
+function spl_unlimited(fld, num){
+	document.getElementById(fld).value = num;
+}
+</script>				</div>
+
+				<script>
+				$(function() {
+										// 입력필드추가
+					$("#add_supply_row").click(function() {
+						var $el = $("#sit_supply_frm tr:last");
+						var fld = "<tr>\n";
+						fld += "<th scope=\"row\"><label for=\"\">추가</label></th>\n";
+						fld += "<td><input type=\"text\" name=\"spl_subject[]\" value=\"\" class=\"frm_input wfull\"></td>\n";
+						fld += "<th scope=\"row\" class=\"ssupply_type\"><label for=\"\">추가 항목</label></th>\n";
+						fld += "<td><input type=\"text\" name=\"spl[]\" value=\"\" class=\"frm_input wfull\"></td>\n";
+						fld += "<td class=\"tac\"><button type=\"button\" id=\"del_supply_row\" class=\"btn_ssmall bx-white\">삭제</button></td>\n";
+						fld += "</tr>";
+
+						$el.after(fld);
+
+						supply_sequence();
+					});
+
+					// 입력필드삭제
+					$(document).on("click", "#del_supply_row", function() {
+						$(this).closest("tr").remove();
+
+						supply_sequence();
+					});
+
+					// 옵션목록생성
+					$("#supply_table_create").click(function() {
+						var gs_id = $.trim($("input[name=gs_id]").val());
+						var subject = new Array();
+						var supply = new Array();
+						var subj, spl;
+						var count = 0;
+						var $el_subj = $("input[name='spl_subject[]']");
+						var $el_spl = $("input[name='spl[]']");
+						var $supply_table = $("#sit_option_addfrm");
+
+						$el_subj.each(function(index) {
+							subj = $.trim($(this).val());
+							spl = $.trim($el_spl.eq(index).val());
+
+							if(subj && spl) {
+								subject.push(subj);
+								supply.push(spl);
+								count++;
+							}
+						});
+
+						if(!count) {
+							alert("추가옵션명과 추가옵션항목을 입력해 주십시오.");
+							return false;
+						}
+
+						$.post(
+							tb_admin_url+"/goods/goods_spl.php",
+							{ gs_id: gs_id, w: "u", 'subject[]': subject, 'supply[]': supply },
+							function(data) {
+								$supply_table.empty().html(data);
+							}
+						);
+					});
+
+					// 모두선택
+					$(document).on("click", "input[name=spl_chk_all]", function() {
+						if($(this).is(":checked")) {
+							$("input[name='spl_chk[]']").attr("checked", true);
+						} else {
+							$("input[name='spl_chk[]']").attr("checked", false);
+						}
+					});
+
+					// 선택삭제
+					$(document).on("click", "#sel_supply_delete", function() {
+						var $el = $("input[name='spl_chk[]']:checked");
+						if($el.size() < 1) {
+							alert("삭제하려는 옵션을 하나 이상 선택해 주십시오.");
+							return false;
+						}
+
+						$el.closest("tr").remove();
+					});
+
+					// 일괄적용
+					$(document).on("click", "#spl_value_apply", function() {
+						if($(".spl_com_chk:checked").size() < 1) {
+							alert("일괄 수정할 항목을 하나이상 체크해 주십시오.");
+							return false;
+						}
+
+						var spl_supply_price = $.trim($("#spl_com_supply_price").val());
+						var spl_price = $.trim($("#spl_com_price").val());
+						var spl_stock = $.trim($("#spl_com_stock").val());
+						var spl_noti = $.trim($("#spl_com_noti").val());
+						var spl_use = $("#spl_com_use").val();
+						var $el = $("input[name='spl_chk[]']:checked");
+
+						// 체크된 옵션이 있으면 체크된 것만 적용
+						if($el.size() > 0) {
+							var $tr;
+							$el.each(function() {
+								$tr = $(this).closest("tr");
+
+								if($("#spl_com_supply_price_chk").is(":checked"))
+									$tr.find("input[name='spl_supply_price[]']").val(spl_supply_price);
+
+								if($("#spl_com_price_chk").is(":checked"))
+									$tr.find("input[name='spl_price[]']").val(spl_price);
+
+								if($("#spl_com_stock_chk").is(":checked"))
+									$tr.find("input[name='spl_stock_qty[]']").val(spl_stock);
+
+								if($("#spl_com_noti_chk").is(":checked"))
+									$tr.find("input[name='spl_noti_qty[]']").val(spl_noti);
+
+								if($("#spl_com_use_chk").is(":checked"))
+									$tr.find("select[name='spl_use[]']").val(spl_use);
+							});
+						} else {
+							if($("#spl_com_supply_price_chk").is(":checked"))
+								$("input[name='spl_supply_price[]']").val(spl_supply_price);
+
+							if($("#spl_com_price_chk").is(":checked"))
+								$("input[name='spl_price[]']").val(spl_price);
+
+							if($("#spl_com_stock_chk").is(":checked"))
+								$("input[name='spl_stock_qty[]']").val(spl_stock);
+
+							if($("#spl_com_noti_chk").is(":checked"))
+								$("input[name='spl_noti_qty[]']").val(spl_noti);
+
+							if($("#spl_com_use_chk").is(":checked"))
+								$("select[name='spl_use[]']").val(spl_use);
+						}
+					});
+				});
+
+				function supply_sequence()
+				{
+					var $tr = $("#sit_supply_frm tr");
+					var seq;
+					var th_label, td_label;
+
+					$tr.each(function(index) {
+						seq = index + 1;
+						$(this).find("th label").attr("for", "spl_subject_"+seq).text("추가"+seq);
+						$(this).find("td input").attr("id", "spl_subject_"+seq);
+						$(this).find("th.ssupply_type label").attr("for", "spl_item_"+seq);
+						$(this).find("th.ssupply_type label").text("추가"+seq+" 항목");
+						$(this).find("td input").attr("id", "spl_item_"+seq);
+					});
+				}
+				</script>
+			</td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+</section>
+
+<div class="btn_confirm">
+    <input type="submit" value="저장" class="btn_large" accesskey="s">
+<a href="admin/goods.php?code=list&amp;page=1" class="btn_large bx-white">목록</a><a href="admin/goods.php?code=form" class="btn_large bx-green">추가</a>
+</div>
+<section id="anc_sitfrm_cost">
+	<h2>가격 및 재고</h2>
+	<ul class="anchor">
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cate">카테고리</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_ini">기본정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_option">옵션정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cost">가격 및 재고</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_pay">가맹점수수료</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_sendcost">배송비</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_compact">요약정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_relation">관련상품</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_img">상품이미지</a></li>
+</ul>	<div class="tbl_frm02">
+		<table>
+		<colgroup>
+			<col class="w180">
+			<col>
+		</colgroup>
+		<tbody>
+		<tr>
+			<th scope="row">시중가격</th>
+			<td>
+				<input type="text" name="normal_price" value="0" class="frm_input w80" onkeyup="addComma(this);"> 원
+				<span class="fc_197 marl5">시중에 판매되는 가격 (판매가보다 크지않으면 시중가 표시안함)</span>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">공급가격</th>
+			<td>
+				<input type="text" name="supply_price" value="0" class="frm_input w80" onkeyup="addComma(this);"> 원
+				<span class="fc_197 marl5">사입처에서 공급받은 가격</span>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">판매가격</th>
+			<td>
+				<input type="text" name="goods_price" value="0" class="frm_input w80" onkeyup="addComma(this);"> 원
+				<span class="fc_197 marl5">실제 판매가 입력 (대표가격으로 사용)</span>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">포인트</th>
+			<td>
+				<input type="text" name="gpoint" value="0" class="frm_input w80" onkeyup="addComma(this);"> P
+				<input type="text" name="marper" class="frm_input w50"> %
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">가격 대체문구</th>
+			<td>
+				<input type="text" name="price_msg" value="" class="frm_input">
+				<span class="fc_197 marl5">가격대신 보여질 문구를 노출할 때 입력, 주문불가</span>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">수량</th>
+			<td>
+				<input type="radio" name="stock_mod" value="0" id="ids_stock_mode1" checked="checked" onclick="chk_stock(0);">
+				<label for="ids_stock_mode1" class="marr10">무제한</label>
+				<input type="radio" name="stock_mod" value="1" id="ids_stock_mode2" onclick="chk_stock(1);">
+				<label for="ids_stock_mode2">한정</label>
+				<input type="text" name="stock_qty" value="0" class="frm_input w80" onkeyup="addComma(this);" disabled="disabled"> 개,
+				<b class="marl10">재고 통보수량</b> <input type="text" name="noti_qty" value="0" class="frm_input w80" onkeyup="addComma(this);" disabled="disabled"> 개
+				<p class="fc_197 mart7">상품의 재고가 통보수량보다 작을 때 상품 재고관리에 표시됩니다.<br>옵션이 있는 상품은 개별 옵션의 통보수량이 적용됩니다. 설정이 무제한이면 재고관리에 표시되지 않습니다.</p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">주문한도</th>
+			<td>
+				최소 <input type="text" name="odr_min" value="" class="frm_input w80"> ~
+				최대 <input type="text" name="odr_max" value="" class="frm_input w80">
+				<span class="fc_197 marl5">미입력시 무제한</span>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">판매기간 설정</th>
+			<td>
+				<label for="sb_date" class="sound_only">시작일</label>
+				<input type="text" name="sb_date" value="" id="sb_date" class="frm_input w80 hasDatepicker" maxlength="10"> ~
+				<label for="eb_date" class="sound_only">종료일</label>
+				<input type="text" name="eb_date" value="" id="eb_date" class="frm_input w80 hasDatepicker" maxlength="10">
+				<a href="javascript:void(0);" class="btn_small is_reset">기간초기화</a>
+				<div class="fc_197 mart7">
+					설정된 기간 동안만 판매 가능하며, 설정된 종료일 이후에는 판매되지 않습니다.<br>
+					일시 판매중지 처리하실 경우, 종료일을 현재날짜 이전의 과거 날짜를 넣어주시면 됩니다.
+				</div>
+				<script>
+				$(function(){
+					// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
+					$("#sb_date,#eb_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99"});
+
+					// 기간초기화
+					$(document).on("click", ".is_reset", function() {
+						$("#sb_date, #eb_date").val("");
+					});
+				});
+				</script>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">구매가능 레벨</th>
+			<td>
+				<select id="buy_level" name="buy_level">
+<option value="10">제한없음</option>
+<option value="9">[9] 일반회원</option>
+<option value="8">[8] 우수회원</option>
+<option value="7">[7] 특별회원</option>
+<option value="6">[6] 가맹점</option>
+<option value="5">[5] 지점</option>
+</select>
+				<label class="marl5"><input type="checkbox" name="buy_only" value="1"> 현재 레벨이상 가격공개</label>
+			</td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+</section>
+
+<div class="btn_confirm">
+    <input type="submit" value="저장" class="btn_large" accesskey="s">
+<a href="admin/goods.php?code=list&amp;page=1" class="btn_large bx-white">목록</a><a href="admin/goods.php?code=form" class="btn_large bx-green">추가</a>
+</div>
+<section id="anc_sitfrm_pay">
+	<h2>가맹점수수료</h2>
+	<ul class="anchor">
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cate">카테고리</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_ini">기본정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_option">옵션정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cost">가격 및 재고</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_pay">가맹점수수료</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_sendcost">배송비</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_compact">요약정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_relation">관련상품</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_img">상품이미지</a></li>
+</ul>	<div class="tbl_frm02">
+		<table>
+		<colgroup>
+			<col class="w180">
+			<col>
+		</colgroup>
+		<tbody>
+		<tr>
+			<th scope="row">적용타입</th>
+			<td>
+				<select name="ppay_type" onchange="chk_ppay_type(this.value);">
+					<option value="0" selected="selected">기본설정</option>
+					<option value="1">개별설정</option>
+				</select>
+				<a href="admin/partner.php?code=pbasic" target="_blank" class="btn_small grey">설정</a>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">적립조건</th>
+			<td>
+				<label for="ppay_rate" class="sound_only">적립유형</label>
+				<select name="ppay_rate" id="ppay_rate" disabled="disabled">
+					<option value="0" selected="selected">[대상]이 판매시 수수료를 설정비율(%)로</option>
+					<option value="1">[대상]이 판매시 수수료를 설정금액(원)으로</option>
+				</select>
+				<label for="ppay_dan" class="sound_only">적립단계</label>
+				<input type="text" name="ppay_dan" value="0" id="ppay_dan" class="frm_input" size="5" disabled="disabled"> UP 까지 적립
+			</td>
+
+		</tr>
+		<tr>
+			<th scope="row">인센티브</th>
+			<td>
+				<div class="sub_frm01">
+					<table class="tablef">
+					<colgroup>
+						<col class="w70">
+					</colgroup>
+					<thead>
+					<tr class="tr_alignc">
+						<th scope="col">대상</th>
+												<th scope="col"><span class="fc_eb7">(Lv.6)</span> 가맹점</th>
+												<th scope="col"><span class="fc_eb7">(Lv.5)</span> 지점</th>
+												<th scope="col"><span class="fc_eb7">(Lv.4)</span> </th>
+												<th scope="col"><span class="fc_eb7">(Lv.3)</span> </th>
+												<th scope="col"><span class="fc_eb7">(Lv.2)</span> </th>
+											</tr>
+					</thead>
+					<tbody class="ppay_fee_fld">
+					<tr class="tr_alignc"><td colspan="6" class="empty_table">개별 인센티브 설정값이 없습니다.</td></tr>					</tbody>
+					</table>
+				</div>
+
+				<div class="mart10">
+					<i class="fa fa-exclamation-circle fs11 fc_084"></i>
+					<strong>1UP 이란?</strong> : 고객이 상품구매시 판매수수료를 받는 직가맹점이 {1UP} 이며, 직가맹점의 추천인부터 {2UP} {3UP}....{좌동} 식으로 적립됩니다.
+					<button type="button" id="del_commission_row" class="btn_small red fr">설정초기화</button>
+				</div>
+			</td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+
+	<script>
+	$(function(){
+		// 입력필드초기화
+		$(document).on("click", "#del_commission_row", function() {
+			$(".ppay_fee_fld input[name^=ppay_fee_]").val(0);
+		});
+
+		$(document).on("keyup", "#ppay_dan", function() {
+			var dan = $(this).val().replace(/[^0-9]/g,"");
+			$.post(
+				tb_admin_url+"/goods/ajax.commission.php",
+				{ "gs_id": "13", "dan": dan },
+				function(data) {
+					$(".ppay_fee_fld").empty().html(data);
+				}
+			);
+		});
+	});
+	</script>
+</section>
+
+<div class="btn_confirm">
+    <input type="submit" value="저장" class="btn_large" accesskey="s">
+<a href="admin/goods.php?code=list&amp;page=1" class="btn_large bx-white">목록</a><a href="admin/goods.php?code=form" class="btn_large bx-green">추가</a>
+</div>
+<section id="anc_sitfrm_sendcost">
+	<h2>배송비</h2>
+	<ul class="anchor">
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cate">카테고리</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_ini">기본정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_option">옵션정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cost">가격 및 재고</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_pay">가맹점수수료</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_sendcost">배송비</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_compact">요약정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_relation">관련상품</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_img">상품이미지</a></li>
+</ul>	<div class="local_desc02 local_desc">
+		<p>※ <span>참고사항) : 고객이 동일 판매자의 상품을 복수 구매시 배송비는 단 한번만 부과 됩니다. 단! 배송비는 가장 큰값을 산출하여 적용 됩니다.</span></p>
+		<p>※ <span>조건부무료배송) : 고객이 동일 판매자의 상품을 복수 구매시 가장 큰 값의 (조건 배송비) 금액을 산출하여 최종배송비가 자동 적용 됩니다.</span></p>
+		<p>※ <span>유료배송) : 고객이 동일 판매자의 상품을 복수 구매시 가장 큰 값의 (기본 배송비) 금액을 산출하여 최종배송비가 자동 적용 됩니다.</span></p>
+	</div>
+	<div class="tbl_frm02">
+		<table>
+		<colgroup>
+			<col class="w180">
+			<col>
+		</colgroup>
+		<tbody>
+		<tr>
+			<th scope="row">배송정보</th>
+			<td>
+				<select name="sc_type" onchange="chk_sc_type(this.value);">
+					<option value="0" selected="selected">기본설정</option>
+					<option value="1">무료배송</option>
+					<option value="2">조건부무료배송</option>
+					<option value="3">유료배송</option>
+					<option value="4">수량별부과</option>
+				</select>
+				<a href="admin/config.php?code=baesong" target="_blank" class="btn_small grey">설정</a>
+				<div id="sc_method" class="mart7">
+					배송비결제
+					<select name="sc_method" class="marl10">
+					<option value="0" selected="selected">선불</option>
+					<option value="1">착불</option>
+					<option value="2">사용자선택</option>
+					</select>
+				</div>
+				<div id="sc_amt" class="padt5" style="display: none;">
+					기본배송비 <input type="text" name="sc_amt" value="0" class="frm_input w80 marl10" onkeyup="addComma(this);" disabled="disabled"> 원
+					<label class="marl10"><input type="checkbox" name="sc_each_use" value="1"> 묶음배송불가</label>
+				</div>
+				<div id="sc_minimum" class="padt5" style="display: none;">
+					조건배송비 <input type="text" name="sc_minimum" value="0" class="frm_input w80 marl10" onkeyup="addComma(this);" disabled="disabled"> 원 이상이면 무료배송
+				</div>
+				<div id="sc_qty" class="padt5" style="display: none;">
+					주문수량이 <input type="text" name="sc_qty" value="0" class="frm_input w80 marl10" onkeyup="addComma(this);" disabled="disabled"> 개마다 배송비 부과
+					<span class="frm_info fc_red">상품의 주문 수량에 따라 배송비가 부과됩니다. 예를 들어 기본배송비가 3,000원 수량을 3으로 설정했을 경우 상품의 주문수량이 5개이면 6,000원 배송비가 부과됩니다.</span>				</div>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">배송가능 지역</th>
+			<td>
+				<select name="zone">
+					<option value="전국" selected="selected">전국</option>
+					<option value="강원도">강원도</option>
+					<option value="경기도">경기도</option>
+					<option value="경상도">경상도</option>
+					<option value="서울/경기도">서울/경기도</option>
+					<option value="서울특별시">서울특별시</option>
+					<option value="전라도">전라도</option>
+					<option value="제주도">제주도</option>
+					<option value="충청도">충청도</option>
+				</select>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">추가설명</th>
+			<td><input type="text" name="zone_msg" value="" class="frm_input" size="50" placeholder="예 : 제주 (도서지역 제외)"></td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+</section>
+
+<div class="btn_confirm">
+    <input type="submit" value="저장" class="btn_large" accesskey="s">
+<a href="admin/goods.php?code=list&amp;page=1" class="btn_large bx-white">목록</a><a href="admin/goods.php?code=form" class="btn_large bx-green">추가</a>
+</div>
+<section id="anc_sitfrm_compact">
+	<h2>요약정보</h2>
+	<ul class="anchor">
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cate">카테고리</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_ini">기본정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_option">옵션정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cost">가격 및 재고</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_pay">가맹점수수료</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_sendcost">배송비</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_compact">요약정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_relation">관련상품</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_img">상품이미지</a></li>
+</ul>	<div class="local_desc02 local_desc">
+		<p><strong>전자상거래 등에서의 상품 등의 정보제공에 관한 고시</strong>에 따라 총 35개 상품군에 대해 상품 특성 등을 양식에 따라 입력할 수 있습니다.</p>
+	</div>
+	<div class="tbl_frm02">
+		<table>
+		<colgroup>
+			<col class="w180">
+			<col>
+		</colgroup>
+		<tbody>
+		<tr>
+			<th scope="row">상품군 선택</th>
+			<td>
+				<select name="info_gubun" id="info_gubun">
+					<option value="">상품군 카테고리 선택</option>
+					<option value="wear">의류</option>
+<option value="shoes">구두/신발</option>
+<option value="bag">가방</option>
+<option value="fashion">패션잡화(모자/벨트/액세서리)</option>
+<option value="bedding">침구류/커튼</option>
+<option value="furniture">가구(침대/소파/싱크대/DIY제품)</option>
+<option value="image_appliances">영상가전 (TV류)</option>
+<option value="home_appliances">가정용전기제품(냉장고/세탁기/식기세척기/전자레인지)</option>
+<option value="season_appliances">계절가전(에어컨/온풍기)</option>
+<option value="office_appliances">사무용기기(컴퓨터/노트북/프린터)</option>
+<option value="optics_appliances">광학기기(디지털카메라/캠코더)</option>
+<option value="microelectronics">소형전자(MP3/전자사전등)</option>
+<option value="mobile">휴대폰</option>
+<option value="navigation">네비게이션</option>
+<option value="car">자동차용품(자동차부품/기타자동차용품)</option>
+<option value="medical">의료기기</option>
+<option value="kitchenware">주방용품</option>
+<option value="cosmetics">화장품</option>
+<option value="jewelry">귀금속/보석/시계류</option>
+<option value="food">식품(농수산물)</option>
+<option value="general_food">가공식품</option>
+<option value="diet_food">건강기능식품</option>
+<option value="kids">영유아용품</option>
+<option value="instrument">악기</option>
+<option value="sports">스포츠용품</option>
+<option value="books">서적</option>
+<option value="reserve">호텔/펜션예약</option>
+<option value="travel">여행패키지</option>
+<option value="airline_ticket">항공권</option>
+<option value="rent_car">자동차대여서비스(렌터카)</option>
+<option value="rental_water">물품대여서비스(정수기,비데,공기청정기 등)</option>
+<option value="rental_etc">물품대여서비스(서적,유아용품,행사용품 등)</option>
+<option value="digital_contents">디지털콘텐츠(음원,게임,인터넷강의 등)</option>
+<option value="gift_card">상품권/쿠폰</option>
+<option value="etc" selected="selected">기타</option>
+				</select>
+			</td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+
+	<script>
+	$(function(){
+		// 상품정보제공 상품군선택
+		$(document).on("change", "#info_gubun", function() {
+			var gubun = $(this).val();
+			$.post(
+				tb_admin_url+"/goods/goods_info.php",
+				{ gs_id: "13", gubun: gubun },
+				function(data) {
+					$("#sit_compact_fields").empty().html(data);
+				}
+			);
+		});
+	});
+	</script>
+
+	<div id="sit_compact_fields" class="tbl_frm02 mart7">
+		<table>
+<colgroup>
+	<col class="w180">
+	<col>
+</colgroup>
+<tbody>
+<tr>
+	<th scope="row">품명</th>
+	<td>
+		<input type="hidden" name="ii_article[]" value="product_name">
+		<label for="ii_article_product_name" class="sound_only">품명</label>
+		<input type="text" name="ii_value[]" value="상품페이지 참고" id="ii_article_product_name" required="" class="frm_input required" size="60" style="background-position: right top; background-repeat: no-repeat;">
+			</td>
+</tr>
+<tr>
+	<th scope="row">모델명</th>
+	<td>
+		<input type="hidden" name="ii_article[]" value="model_name">
+		<label for="ii_article_model_name" class="sound_only">모델명</label>
+		<input type="text" name="ii_value[]" value="상품페이지 참고" id="ii_article_model_name" required="" class="frm_input required" size="60" style="background-position: right top; background-repeat: no-repeat;">
+			</td>
+</tr>
+<tr>
+	<th scope="row">법에 의한 인증·허가 등을 받았음을 확인할 수 있는 경우 그에 대한 사항</th>
+	<td>
+		<input type="hidden" name="ii_article[]" value="certified_by_law">
+		<label for="ii_article_certified_by_law" class="sound_only">법에 의한 인증·허가 등을 받았음을 확인할 수 있는 경우 그에 대한 사항</label>
+		<input type="text" name="ii_value[]" value="상품페이지 참고" id="ii_article_certified_by_law" required="" class="frm_input required" size="60" style="background-position: right top; background-repeat: no-repeat;">
+			</td>
+</tr>
+<tr>
+	<th scope="row">제조국 또는 원산지</th>
+	<td>
+		<input type="hidden" name="ii_article[]" value="origin">
+		<label for="ii_article_origin" class="sound_only">제조국 또는 원산지</label>
+		<input type="text" name="ii_value[]" value="상품페이지 참고" id="ii_article_origin" required="" class="frm_input required" size="60" style="background-position: right top; background-repeat: no-repeat;">
+			</td>
+</tr>
+<tr>
+	<th scope="row">제조자</th>
+	<td>
+		<input type="hidden" name="ii_article[]" value="maker">
+		<label for="ii_article_maker" class="sound_only">제조자</label>
+		<input type="text" name="ii_value[]" value="상품페이지 참고" id="ii_article_maker" required="" class="frm_input required" size="60" style="background-position: right top; background-repeat: no-repeat;">
+		<span class="tooltip"><i class="fa fa-question-circle"></i><span class="tooltiptext">수입품의 경우 수입자를 함께 표기 (병행수입의 경우 병행수입 여부로 대체 가능)</span></span>	</td>
+</tr>
+<tr>
+	<th scope="row">A/S 책임자와 전화번호 또는 소비자상담 관련 전화번호</th>
+	<td>
+		<input type="hidden" name="ii_article[]" value="as">
+		<label for="ii_article_as" class="sound_only">A/S 책임자와 전화번호 또는 소비자상담 관련 전화번호</label>
+		<input type="text" name="ii_value[]" value="상품페이지 참고" id="ii_article_as" required="" class="frm_input required" size="60" style="background-position: right top; background-repeat: no-repeat;">
+			</td>
+</tr>
+</tbody>
+</table>	</div>
+</section>
+
+<div class="btn_confirm">
+    <input type="submit" value="저장" class="btn_large" accesskey="s">
+<a href="admin/goods.php?code=list&amp;page=1" class="btn_large bx-white">목록</a><a href="admin/goods.php?code=form" class="btn_large bx-green">추가</a>
+</div>
+<section id="anc_sitfrm_relation">
+	<h2>관련상품</h2>
+	<ul class="anchor">
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cate">카테고리</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_ini">기본정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_option">옵션정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cost">가격 및 재고</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_pay">가맹점수수료</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_sendcost">배송비</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_compact">요약정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_relation">관련상품</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_img">상품이미지</a></li>
+</ul>	<div class="local_desc02 local_desc">
+		<p>
+			등록된 전체상품 목록에서 카테고리를 선택하면 해당 상품 리스트가 연이어 나타납니다.<br>
+			상품리스트에서 관련 상품으로 추가하시면 선택된 관련상품 목록에 <strong>함께</strong> 추가됩니다.<br>
+			예를 들어, A 상품에 B 상품을 관련상품으로 등록하면 B 상품에도 A 상품이 관련상품으로 자동 추가되며, <strong>저장 버튼을 누르셔야 정상 반영됩니다.</strong>
+		</p>
+	</div>
+	<div class="srel">
+		<div class="compare_wrap">
+			<section class="compare_left">
+				<h3>등록된 전체상품 목록</h3>
+				<label for="sch_relation" class="sound_only">카테고리</label>
+				<span class="srel_pad">
+					<select id="sch_relation" name="sch_relation">
+<option value="">선택</option>
+<option value="002">[1]식품/생필품</option>
+<option value="002001">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]신선식품</option>
+<option value="002002">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]가공식품</option>
+<option value="002003">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]커피/음료</option>
+<option value="002004">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]세제/구강</option>
+<option value="002005">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]화장지/물티슈/생리대</option>
+<option value="001">[1]패션의류/잡화/뷰티</option>
+<option value="001002">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]남성의류</option>
+<option value="001001">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]여성의류</option>
+<option value="001003">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]언더웨어</option>
+<option value="001004">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]신발</option>
+<option value="001005">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]가방/잡화</option>
+<option value="001006">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]쥬얼리/시계</option>
+<option value="001007">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]화장품/향수</option>
+<option value="001008">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]바디/헤어</option>
+<option value="003">[1]출산/유아동</option>
+<option value="003001">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]기저귀/분유/유아식</option>
+<option value="003002">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]육아용품</option>
+<option value="003003">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]장난감</option>
+<option value="003004">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]유아동의류</option>
+<option value="003005">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]유아동신발/잡화</option>
+<option value="004">[1]생활/건강</option>
+<option value="004001">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]건강/의료용품</option>
+<option value="004002">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]건강식품</option>
+<option value="004003">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]운동용품</option>
+<option value="005">[1]가구/인테리어</option>
+<option value="005001">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]가구/DIY</option>
+<option value="005002">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]침구/커튼</option>
+<option value="005003">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]조명/인테리어</option>
+<option value="005004">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]생활/욕실/수납용품</option>
+<option value="005005">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]주방용품</option>
+<option value="005006">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]꽃/이벤트용품</option>
+<option value="007">[1]스포츠/레저/자동차/공구</option>
+<option value="007001">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]휘트니스/수영</option>
+<option value="007002">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]스포츠의류/운동화</option>
+<option value="007003">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]골프클럽/의류/용품</option>
+<option value="007004">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]등산/아웃도어</option>
+<option value="007005">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]캠핑/낚시</option>
+<option value="007006">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]구기/라켓</option>
+<option value="007007">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]자전거/보드</option>
+<option value="007008">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]자동차용품/블랙박스</option>
+<option value="007009">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]타이어/오일/부품</option>
+<option value="007010">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]공구/안전/산업용품</option>
+<option value="006">[1]가전/디지털/컴퓨터</option>
+<option value="006001">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]대형가전</option>
+<option value="006002">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]계절가전</option>
+<option value="006003">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]주방가전</option>
+<option value="006004">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]생활/미용가전</option>
+<option value="006005">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]카메라</option>
+<option value="006006">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]음향기기</option>
+<option value="006007">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]게임</option>
+<option value="006008">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]휴대폰</option>
+<option value="006009">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]태블릿</option>
+<option value="006010">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]노트북/PC</option>
+<option value="006011">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]모니터/프린터</option>
+<option value="006012">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]PC주변기기</option>
+<option value="006013">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]저장장치</option>
+<option value="008">[1]도서/여행/e쿠폰/취미</option>
+<option value="008001">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]도서음반/e교육</option>
+<option value="008002">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]여행/항공권</option>
+<option value="008003">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]티켓</option>
+<option value="008004">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]e쿠폰/상품권</option>
+<option value="008005">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2]취미</option>
+</select>
+					<label for="sch_name" class="sound_only">상품명</label>
+					<input type="text" name="sch_name" id="sch_name" class="frm_input" size="15">
+					<button type="button" id="btn_search_item" class="btn_small">검색</button>
+				</span>
+				<div id="relation" class="srel_list">
+					<p>카테고리를 선택하시거나 상품명을 입력하신 후 검색하여 주십시오.</p>
+				</div>
+				<script>
+				$(function() {
+					$("#btn_search_item").click(function() {
+						var sca = $("#sch_relation").val();
+						var gname = $.trim($("#sch_name").val());
+						var mb_id = $.trim($("#mb_id").val());
+						var $relation = $("#relation");
+
+						if(sca == "" && gname == "") {
+							$relation.html("<p>카테고리를 선택하시거나 상품명을 입력하신 후 검색하여 주십시오.</p>");
+							return false;
+						}
+
+						$("#relation").load(
+							tb_admin_url+"/goods/goods_form_relation.php",
+							{ gs_id: "13", mb_id: mb_id, sca: sca, gname: gname }
+						);
+					});
+
+					$(document).on("click", "#relation .add_item", function() {
+						// 이미 등록된 상품인지 체크
+						var $li = $(this).closest("li");
+						var gs_id = $li.find("input:hidden").val();
+						var gs_id2;
+						var dup = false;
+						$("#reg_relation input[name='re_gs_id[]']").each(function() {
+							gs_id2 = $(this).val();
+							if(gs_id == gs_id2) {
+								dup = true;
+								return false;
+							}
+						});
+
+						if(dup) {
+							alert("이미 선택된 상품입니다.");
+							return false;
+						}
+
+						var cont = "<li>"+$li.html().replace("add_item", "del_item").replace("추가", "삭제")+"</li>";
+						var count = $("#reg_relation li").size();
+
+						if(count > 0) {
+							$("#reg_relation li:last").after(cont);
+						} else {
+							$("#reg_relation").html("<ul>"+cont+"</ul>");
+						}
+
+						$li.remove();
+					});
+
+					$(document).on("click", "#reg_relation .del_item", function() {
+						// if(!confirm("상품을 삭제하시겠습니까?"))
+						//    return false;
+
+						$(this).closest("li").remove();
+
+						var count = $("#reg_relation li").size();
+						if(count < 1)
+							$("#reg_relation").html("<p>선택된 상품이 없습니다.</p>");
+					});
+				});
+				</script>
+			</section>
+
+			<section class="compare_right">
+				<h3>선택된 관련상품 목록</h3>
+				<span class="srel_pad"></span>
+				<div id="reg_relation" class="srel_sel">
+					<p>선택된 상품이 없습니다.</p>				</div>
+				<input type="hidden" name="gs_list" value="">
+			</section>
+		</div>
+	</div>
+</section>
+
+<div class="btn_confirm">
+    <input type="submit" value="저장" class="btn_large" accesskey="s">
+<a href="admin/goods.php?code=list&amp;page=1" class="btn_large bx-white">목록</a><a href="admin/goods.php?code=form" class="btn_large bx-green">추가</a>
+</div>
+<section id="anc_sitfrm_img">
+	<h2>상품이미지 및 상세정보</h2>
+	<ul class="anchor">
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cate">카테고리</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_ini">기본정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_option">옵션정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_cost">가격 및 재고</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_pay">가맹점수수료</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_sendcost">배송비</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_compact">요약정보</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_relation">관련상품</a></li>
+	<li><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list#anc_sitfrm_img">상품이미지</a></li>
+</ul>	<div class="tbl_frm02">
+		<table>
+		<colgroup>
+			<col class="w180">
+			<col>
+		</colgroup>
+		<tbody>
+		<tr>
+			<th scope="row">이미지 등록방식</th>
+			<td class="td_label">
+				<input type="radio" name="simg_type" id="simg_type_1" value="0" checked="checked" onclick="chk_simg_type(0);">
+				<label for="simg_type_1">직접 업로드</label>
+				<input type="radio" name="simg_type" id="simg_type_2" value="1" onclick="chk_simg_type(1);">
+				<label for="simg_type_2">URL 입력</label>
+			</td>
+		</tr>
+				<tr class="item_img_fld">
+			<th scope="row">이미지1 <span class="fc_197">(600 * 600)</span> <strong class="fc_red">[필수]</strong></th>
+			<td>
+				<div class="item_file_fld">
+					<input type="file" name="simg1">
+					<a href="data/goods/L1HcL19cWvrb9W1DvdDN46aaTm9BTh.jpg" target="_blank" class="btn_small bx-white marr7">미리보기</a> <label class="marr7"><input type="checkbox" name="simg1_del" value="L1HcL19cWvrb9W1DvdDN46aaTm9BTh.jpg">삭제</label>				</div>
+				<div class="item_url_fld" style="display: none;">
+					<input type="text" name="simg1" value="L1HcL19cWvrb9W1DvdDN46aaTm9BTh.jpg" class="frm_input" size="80" placeholder="http://">
+				</div>
+			</td>
+		</tr>
+				<tr class="item_img_fld">
+			<th scope="row">이미지2 <span class="fc_197">(600 * 600)</span> <strong class="fc_red">[필수]</strong></th>
+			<td>
+				<div class="item_file_fld">
+					<input type="file" name="simg2">
+					<a href="data/goods/uF43rpZNN7AtqRpYTPrvhXZKgbdnrg.jpg" target="_blank" class="btn_small bx-white marr7">미리보기</a> <label class="marr7"><input type="checkbox" name="simg2_del" value="uF43rpZNN7AtqRpYTPrvhXZKgbdnrg.jpg">삭제</label>				</div>
+				<div class="item_url_fld" style="display: none;">
+					<input type="text" name="simg2" value="uF43rpZNN7AtqRpYTPrvhXZKgbdnrg.jpg" class="frm_input" size="80" placeholder="http://">
+				</div>
+			</td>
+		</tr>
+				<tr class="item_img_fld">
+			<th scope="row">이미지3 <span class="fc_197">(600 * 600)</span></th>
+			<td>
+				<div class="item_file_fld">
+					<input type="file" name="simg3">
+									</div>
+				<div class="item_url_fld" style="display: none;">
+					<input type="text" name="simg3" value="" class="frm_input" size="80" placeholder="http://">
+				</div>
+			</td>
+		</tr>
+				<tr class="item_img_fld">
+			<th scope="row">이미지4 <span class="fc_197">(600 * 600)</span></th>
+			<td>
+				<div class="item_file_fld">
+					<input type="file" name="simg4">
+									</div>
+				<div class="item_url_fld" style="display: none;">
+					<input type="text" name="simg4" value="" class="frm_input" size="80" placeholder="http://">
+				</div>
+			</td>
+		</tr>
+				<tr class="item_img_fld">
+			<th scope="row">이미지5 <span class="fc_197">(600 * 600)</span></th>
+			<td>
+				<div class="item_file_fld">
+					<input type="file" name="simg5">
+									</div>
+				<div class="item_url_fld" style="display: none;">
+					<input type="text" name="simg5" value="" class="frm_input" size="80" placeholder="http://">
+				</div>
+			</td>
+		</tr>
+				<tr class="item_img_fld">
+			<th scope="row">이미지6 <span class="fc_197">(600 * 600)</span></th>
+			<td>
+				<div class="item_file_fld">
+					<input type="file" name="simg6">
+									</div>
+				<div class="item_url_fld" style="display: none;">
+					<input type="text" name="simg6" value="" class="frm_input" size="80" placeholder="http://">
+				</div>
+			</td>
+		</tr>
+				<tr>
+			<th scope="row">상세설명</th>
+			<td>
+				<span class="sound_only">웹에디터 시작</span>
+<script src="./상품정보수정_files/HuskyEZCreator.js.download"></script>
+<script>var tw_editor_url = "plugin/editor/smarteditor2", oEditors = [];</script>
+<script src="./상품정보수정_files/config.js.download"></script>
+<textarea id="memo" name="memo" class="smarteditor2" maxlength="65536" style="width: 100%; display: none;">&lt;p&gt;&lt;img src="http://demoparcel.com/data/editor/2408/a506dcea59d8ddcbade3077e5b29f2c6_1723449102_8724.jpg" title="a506dcea59d8ddcbade3077e5b29f2c6_1723449102_8724.jpg" alt="a506dcea59d8ddcbade3077e5b29f2c6_1723449102_8724.jpg" style="border: none; vertical-align: middle; color: rgb(69, 69, 69); font-family: 나눔고딕, &amp;quot;Nanum Gothic&amp;quot;, 맑은고딕, &amp;quot;Malgun Gothic&amp;quot;, gulim, arial, Dotum, AppleGothic, sans-serif; letter-spacing: -0.6px; text-align: center;"&gt;​&lt;/p&gt;</textarea><iframe frameborder="0" scrolling="no" src="./상품정보수정_files/SmartEditor2Skin.html" style="width: 100%; height: 369px;"></iframe>
+<span class="sound_only">웹 에디터 끝</span>			</td>
+		</tr>
+		<tr>
+			<th scope="row">관리자메모</th>
+			<td><textarea name="admin_memo" class="frm_textbox"></textarea></td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+</section>
+
+<div class="btn_confirm">
+    <input type="submit" value="저장" class="btn_large" accesskey="s">
+<a href="admin/goods.php?code=list&amp;page=1" class="btn_large bx-white">목록</a><a href="admin/goods.php?code=form" class="btn_large bx-green">추가</a>
+</div></form>
+
+<script>
+function fregform_submit(f) {
+	var multi_caid = new Array();
+	var new_caid = "";
+
+	$("select#sel_ca_id option").each(function() {
+        new_caid = $(this).val();
+        if(new_caid == "")
+            return true;
+
+        multi_caid.push(new_caid);
+    });
+
+    if(multi_caid.length > 0) {
+		$("input[name=ca_id]").val(multi_caid[0]);
+		$("input[name=ca_id2]").val(multi_caid[1]);
+		$("input[name=ca_id3]").val(multi_caid[2]);
+	}
+
+	if(!f.ca_id.value) {
+        alert("카테고리를 하나이상 선택하세요.");
+        return false;
+    }
+
+	var sel_count = $("select#sel_ca_id option").size();
+	if(sel_count > 3) {
+		alert('카테고리는 최대 3개까지만 등록 가능합니다.');
+		return false;
+	}
+
+	var item = new Array();
+    var re_item = gs_id = "";
+
+    $("#reg_relation input[name='re_gs_id[]']").each(function() {
+        gs_id = $(this).val();
+        if(gs_id == "")
+            return true;
+
+        item.push(gs_id);
+    });
+
+    if(item.length > 0)
+        re_item = item.join();
+
+    $("input[name=gs_list]").val(re_item);
+
+	var memo_editor_data = oEditors.getById['memo'].getIR();
+oEditors.getById['memo'].exec('UPDATE_CONTENTS_FIELD', []);
+if(jQuery.inArray(document.getElementById('memo').value.toLowerCase().replace(/^\s*|\s*$/g, ''), ['&nbsp;','<p>&nbsp;</p>','<p><br></p>','<div><br></div>','<p></p>','<br>','']) != -1){document.getElementById('memo').value='';}
+
+	f.action = "./goods/goods_form_update.php";
+    return true;
+}
+
+// 배송비 설정
+function chk_sc_type(type) {
+	switch(type) {
+		case "0" : // 기본설정
+			$("#sc_amt").hide();
+			$("#sc_minimum").hide();
+			$("#sc_method").show();
+			$("#sc_qty").hide();
+			$("input[name=sc_amt]").attr('disabled', true);
+			$("input[name=sc_minimum]").attr('disabled', true);
+			$("input[name=sc_qty]").attr('disabled', true);
+			$("select[name=sc_method]").attr('disabled', false);
+			break;
+		case "1" : // 무료배송
+			$("#sc_amt").hide();
+			$("#sc_minimum").hide();
+			$("#sc_method").hide();
+			$("#sc_qty").hide();
+			$("input[name=sc_amt]").attr('disabled', true);
+			$("input[name=sc_minimum]").attr('disabled', true);
+			$("input[name=sc_qty]").attr('disabled', true);
+			$("select[name=sc_method]").attr('disabled', true);
+			break;
+		case "2" : // 조건부무료배송
+			$("#sc_amt").show();
+			$("#sc_minimum").show();
+			$("#sc_method").show();
+			$("#sc_qty").hide();
+			$("input[name=sc_amt]").attr('disabled', false);
+			$("input[name=sc_minimum]").attr('disabled', false);
+			$("input[name=sc_qty]").attr('disabled', true);
+			$("select[name=sc_method]").attr('disabled', false);
+			break;
+		case "3" : // 유료배송
+			$("#sc_amt").show();
+			$("#sc_minimum").hide();
+			$("#sc_method").show();
+			$("#sc_qty").hide();
+			$("input[name=sc_amt]").attr('disabled', false);
+			$("input[name=sc_minimum]").attr('disabled', true);
+			$("input[name=sc_qty]").attr('disabled', true);
+			$("select[name=sc_method]").attr('disabled', false);
+			break;
+		case "4" : // 수량별부과
+			$("#sc_amt").show();
+			$("#sc_minimum").hide();
+			$("#sc_method").show();
+			$("#sc_qty").show();
+			$("input[name=sc_amt]").attr('disabled', false);
+			$("input[name=sc_minimum]").attr('disabled', true);
+			$("input[name=sc_qty]").attr('disabled', false);
+			$("select[name=sc_method]").attr('disabled', false);
+			break;
+	}
+}
+
+// 이미지 등록방식
+function chk_simg_type(type) {
+	if(type == 0) { // 직접업로드
+		$(".item_file_fld").show();
+		$(".item_url_fld").hide();
+	} else { // URL 입력
+		$(".item_img_fld").show();
+		$(".item_file_fld").hide();
+		$(".item_url_fld").show();
+	}
+}
+
+// 재고수량 체크
+function chk_stock(type) {
+	if(type == 0) {
+		$("input[name=stock_qty]").attr('disabled', true);
+		$("input[name=noti_qty]").attr('disabled', true);
+	} else {
+		$("input[name=stock_qty]").attr('disabled', false);
+		$("input[name=noti_qty]").attr('disabled', false);
+	}
+}
+
+// 수수료 적용
+function chk_ppay_type(type) {
+	if(type == 0) {
+		$("input[name=ppay_dan]").attr('disabled', true);
+		$("select[name=ppay_rate]").attr('disabled', true);
+	} else {
+		$("input[name=ppay_dan]").attr('disabled', false);
+		$("select[name=ppay_rate]").attr('disabled', false);
+	}
+}
+</script>
+
+<script>
+chk_sc_type("0");
+chk_simg_type("0");
+chk_stock("0");
+chk_ppay_type("0");
+</script>
+</div>

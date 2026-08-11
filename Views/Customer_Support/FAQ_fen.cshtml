@@ -1,0 +1,167 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>FAQ 분류</h1>
+	
+<div class="information">
+	<h4>분류 등록</h4>
+	<div class="content">
+<form name="faqlist2" id="faqlist2" action="admin/help/help_faq_group_update.php" method="post">
+<input type="hidden" name="q1" value="code=faq_group">
+<input type="hidden" name="page" value="1">
+<input type="hidden" name="act_button" value="추가">
+<div class="tbl_frm01 mart10">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">분류명</th>
+		<td><input type="text" name="catename" required="" class="required frm_input" size="30" style="background-position: right top; background-repeat: no-repeat;"></td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<div class="btn_confirm">
+	<input type="submit" value="추가" class="btn_medium green">
+</div>
+</form>
+	</div>
+</div>
+
+<form name="faqlist" id="faqlist" method="post" action="admin/help/help_faq_group_update.php" onsubmit="return faqlist_submit(this);">
+<input type="hidden" name="q1" value="code=faq_group">
+<input type="hidden" name="page" value="1">
+<div class="information mart30">
+	<h4>분류 목록</h4>
+	<div class="content">
+<div class="local_ov mart30">
+	전체 : <b class="fc_red">7</b> 건 조회
+</div>
+<div class="local_frm01">
+	<input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
+<div class="tbl_head01">
+	<table>
+	<colgroup>
+		<col class="w50">
+		<col class="w50">
+		<col>
+		<col class="w60">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
+		<th scope="col">번호</th>
+		<th scope="col">분류명</th>
+		<th scope="col">FAQ수</th>
+	</tr>
+	</thead>
+	<tbody class="list">
+	<tr class="list0">
+		<td>
+			<input type="hidden" name="index_no[0]" value="7">
+			<label for="chk_0" class="sound_only">기타</label>
+			<input type="checkbox" name="chk[]" value="0" id="chk_0">
+		</td>
+		<td>7</td>
+		<td class="tal"><input type="text" name="catename[0]" value="기타" class="frm_input"></td>
+		<td>0</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="index_no[1]" value="6">
+			<label for="chk_1" class="sound_only">회원관련</label>
+			<input type="checkbox" name="chk[]" value="1" id="chk_1">
+		</td>
+		<td>6</td>
+		<td class="tal"><input type="text" name="catename[1]" value="회원관련" class="frm_input"></td>
+		<td>0</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="index_no[2]" value="5">
+			<label for="chk_2" class="sound_only">쿠폰/포인트</label>
+			<input type="checkbox" name="chk[]" value="2" id="chk_2">
+		</td>
+		<td>5</td>
+		<td class="tal"><input type="text" name="catename[2]" value="쿠폰/포인트" class="frm_input"></td>
+		<td>0</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="index_no[3]" value="4">
+			<label for="chk_3" class="sound_only">주문/결제</label>
+			<input type="checkbox" name="chk[]" value="3" id="chk_3">
+		</td>
+		<td>4</td>
+		<td class="tal"><input type="text" name="catename[3]" value="주문/결제" class="frm_input"></td>
+		<td>0</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="index_no[4]" value="3">
+			<label for="chk_4" class="sound_only">환불관련</label>
+			<input type="checkbox" name="chk[]" value="4" id="chk_4">
+		</td>
+		<td>3</td>
+		<td class="tal"><input type="text" name="catename[4]" value="환불관련" class="frm_input"></td>
+		<td>0</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="index_no[5]" value="2">
+			<label for="chk_5" class="sound_only">취소/교환/반품</label>
+			<input type="checkbox" name="chk[]" value="5" id="chk_5">
+		</td>
+		<td>2</td>
+		<td class="tal"><input type="text" name="catename[5]" value="취소/교환/반품" class="frm_input"></td>
+		<td>0</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="index_no[6]" value="1">
+			<label for="chk_6" class="sound_only">배송문의</label>
+			<input type="checkbox" name="chk[]" value="6" id="chk_6">
+		</td>
+		<td>1</td>
+		<td class="tal"><input type="text" name="catename[6]" value="배송문의" class="frm_input"></td>
+		<td>0</td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+<div class="local_frm02">
+	<input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
+	</div>
+</div>
+</form>
+
+
+<script>
+function faqlist_submit(f)
+{
+    if(!is_checked("chk[]")) {
+        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
+        return false;
+    }
+
+    if(document.pressed == "선택삭제") {
+        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
+            return false;
+        }
+    }
+
+    return true;
+}
+</script>
+</div>

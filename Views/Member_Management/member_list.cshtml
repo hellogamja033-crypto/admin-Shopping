@@ -1,0 +1,583 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>회원 목록</h1>
+@if (TempData["MemberExcelMessage"] != null)
+{
+    <script>alert('@TempData["MemberExcelMessage"]');</script>
+}
+@if (TempData["MemberRegisterMessage"] != null)
+{
+    <script>alert('@TempData["MemberRegisterMessage"]');</script>
+}
+@if (TempData["MemberListMessage"] != null)
+{
+    <script>alert('@TempData["MemberListMessage"]');</script>
+}
+<script>
+jQuery(function($){
+    $.datepicker.regional["ko"] = {
+        closeText: "닫기",
+        prevText: "이전달",
+        nextText: "다음달",
+        currentText: "오늘",
+        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
+        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
+        dayNames: ["일","월","화","수","목","금","토"],
+        dayNamesShort: ["일","월","화","수","목","금","토"],
+        dayNamesMin: ["일","월","화","수","목","금","토"],
+        weekHeader: "Wk",
+        dateFormat: "yymmdd",
+        firstDay: 0,
+        isRTL: false,
+        showMonthAfterYear: true,
+        yearSuffix: ""
+    };
+	$.datepicker.setDefaults($.datepicker.regional["ko"]);
+});
+</script>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="list">
+<div class="information">
+	<h4>검색</h4>
+	<div class="content">
+		<div class="tbl_frm01 mart10">
+			<table>
+			<colgroup>
+				<col class="w100">
+				<col>
+			</colgroup>
+			<tbody>
+			<tr>
+				<th scope="row">검색어</th>
+				<td>
+					<select name="sfl">
+						<option value="id">아이디</option>
+						<option value="name">회원명</option>
+						<option value="pt_id">추천인</option>
+						<option value="cellphone">핸드폰</option>
+						<option value="telephone">전화번호</option>
+					</select>
+					<input type="text" name="stx" value="" class="frm_input" size="30">
+				</td>
+			</tr>
+			<tr>
+				<th scope="row">기간검색</th>
+				<td>
+					<select name="spt">
+						<option value="reg_time">가입날짜</option>
+						<option value="today_login">최근접속</option>
+					</select>
+					<label for="fr_date" class="sound_only">시작일</label>
+		<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
+		~ 
+		<label for="to_date" class="sound_only">종료일</label>
+		<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
+		<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>
+			</tr>
+			<tr>
+				<th scope="row">레벨검색</th>
+				<td>
+					<label><input type="radio" name="sst" value="" checked="checked"> 전체</label>
+		<label><input type="radio" name="sst" value="9"> 일반회원</label>
+		<label><input type="radio" name="sst" value="8"> 우수회원</label>
+		<label><input type="radio" name="sst" value="7"> 특별회원</label>
+		<label><input type="radio" name="sst" value="6"> 가맹점</label>
+		<label><input type="radio" name="sst" value="5"> 지점</label>
+				</td>
+			</tr>
+			</tbody>
+			</table>
+		</div>
+		<div class="btn_confirm member_list_form_btn_row">
+			<div class="member_list_form_btn_row_inner">
+				<input type="submit" value="검색" class="btn_medium green">
+				<input type="button" value="초기화" id="frmRest" class="btn_medium red">
+			</div>
+		</div>
+	</div>
+</div>
+</form>
+
+<div class="information mart30">
+	<h4>회원 목록</h4>
+	<div class="content">
+		<div class="local_ov mart10">
+			총 회원수 : <b class="fc_red" id="member_count_value">0</b>명
+		</div>
+		<div class="local_frm01">
+			<a href="@Url.Action("Page", "AdminShop", new { folder = "회원관리", page = "member_emailsend" })" class="btn_lsmall bx-white">전체메일발송</a>
+			<a href="admin/sms/sms_member.php" onclick="win_open(this,&#39;pop_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;);return false" class="btn_lsmall bx-white">전체문자발송</a>
+			<a href="@Url.Action("Page", "AdminShop", new { folder = "회원관리", page = "member_excel" })" class="btn_lsmall bx-white"><i class="fa fa-file-excel-o"></i> 엑셀저장</a>
+			<a href="@Url.Action("Page", "AdminShop", new { folder = "회원관리", page = "member_register" })" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 회원추가</a>
+		</div>
+		<div class="tbl_head01">
+			<table>
+			<colgroup>
+				<col class="w50">
+				<col class="w130">
+				<col class="w150">
+				<col>
+				<col class="w130">
+				<col class="w100">
+				<col class="w130">
+				<col class="w60">
+				<col class="w60">
+				<col class="w60">
+				<col class="w90">
+				<col class="w80">
+			</colgroup>
+			<thead>
+			<tr>
+				<th scope="col">번호</th>
+				<th scope="col"><a href="admin/member.php?code=list&amp;page=&amp;filed=name&amp;orderby=asc">회원명</a></th>
+				<th scope="col"><a href="admin/member.php?code=list&amp;page=&amp;filed=id&amp;orderby=asc">아이디</a></th>
+				<th scope="col"><a href="admin/member.php?code=list&amp;page=&amp;filed=grade&amp;orderby=asc">레벨</a></th>
+				<th scope="col"><a href="admin/member.php?code=list&amp;page=&amp;filed=pt_id&amp;orderby=asc">추천인</a></th>
+				<th scope="col">핸드폰</th>
+				<th scope="col"><a href="admin/member.php?code=list&amp;page=&amp;filed=reg_time&amp;orderby=asc">가입일시</a></th>
+				<th scope="col">구매수</th>
+				<th scope="col"><a href="admin/member.php?code=list&amp;page=&amp;filed=login_sum&amp;orderby=asc">로그인</a></th>
+				<th scope="col"><a href="admin/member.php?code=list&amp;page=&amp;filed=intercept_date&amp;orderby=asc">접근차단</a></th>
+				<th scope="col"><a href="admin/member.php?code=list&amp;page=&amp;filed=point&amp;orderby=asc">포인트</a></th>
+				<th scope="col">수정</th>
+			</tr>
+			</thead>
+		<tbody class="list" id="member_list_body">
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+<style>
+#member_edit_overlay.mem-edit-backdrop {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	background: rgba(15, 23, 42, 0.55);
+	-webkit-backdrop-filter: blur(4px);
+	backdrop-filter: blur(4px);
+	align-items: flex-start;
+	justify-content: center;
+	padding: 32px 16px 48px;
+	box-sizing: border-box;
+}
+#member_edit_panel {
+	max-width: 500px;
+	width: 100%;
+	margin: 0 auto;
+	background: #fff;
+	border-radius: 14px;
+	box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.04);
+	overflow: hidden;
+	animation: memEditIn 0.22s ease-out;
+}
+@@keyframes memEditIn {
+	from { opacity: 0; transform: translateY(12px) scale(0.98); }
+	to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.mem-edit-header {
+	background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #3b82f6 100%);
+	color: #fff;
+	padding: 20px 22px 18px;
+	position: relative;
+}
+.mem-edit-header h2 {
+	margin: 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+}
+.mem-edit-header .mem-edit-sub {
+	margin: 8px 0 0;
+	font-size: 0.8125rem;
+	opacity: 0.88;
+	font-weight: normal;
+}
+.mem-edit-header .mem-edit-ico {
+	display: inline-block;
+	margin-right: 10px;
+	vertical-align: -2px;
+	opacity: 0.95;
+}
+.mem-edit-body {
+	padding: 18px 20px 4px;
+	background: #fafbfc;
+}
+#member_edit_panel .mem-edit-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+}
+#member_edit_panel .mem-edit-table tbody tr th {
+	background: #f1f5f9;
+	color: #334155;
+	font-weight: 600;
+	font-size: 12px;
+	padding: 10px 12px;
+	border: 1px solid #e2e8f0;
+	border-right: none;
+	vertical-align: middle;
+	width: 128px;
+}
+#member_edit_panel .mem-edit-table tbody tr td {
+	background: #fff;
+	padding: 8px 12px;
+	border: 1px solid #e2e8f0;
+	border-left: none;
+}
+#member_edit_panel .mem-edit-table tbody tr:first-child th { border-top-left-radius: 8px; }
+#member_edit_panel .mem-edit-table tbody tr:first-child td { border-top-right-radius: 8px; }
+#member_edit_panel .mem-edit-table tbody tr:last-child th { border-bottom-left-radius: 8px; }
+#member_edit_panel .mem-edit-table tbody tr:last-child td { border-bottom-right-radius: 8px; }
+#member_edit_panel .mem-edit-table .frm_input {
+	border-radius: 6px;
+	border-color: #cbd5e1;
+}
+#member_edit_panel .mem-edit-table .frm_input:focus {
+	border-color: #3b82f6;
+}
+#member_edit_panel .mem-edit-table tr td input[readonly] {
+	background: #f8fafc;
+	color: #64748b;
+}
+.mem-edit-footer {
+	padding: 16px 20px 20px;
+	background: #fff;
+	border-top: 1px solid #e2e8f0;
+}
+.mem-edit-btn-row {
+	display: flex;
+	justify-content: center;
+}
+.mem-edit-btn-row-inner {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+	max-width: 360px;
+	box-sizing: border-box;
+	gap: 20px;
+	padding: 0 4px;
+}
+#fsearch .member_list_form_btn_row {
+	padding: 10px 0 6px;
+	display: flex;
+	justify-content: flex-start;
+}
+#fsearch .member_list_form_btn_row_inner {
+	display: flex;
+	justify-content: flex-start;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	box-sizing: border-box;
+}
+#fsearch .member_list_form_btn_row_inner .btn_medium,
+.information .local_frm02 .btn_lsmall {
+	transition: all 0.18s ease;
+}
+#fsearch .member_list_form_btn_row_inner .btn_medium.green {
+	background-color: rgba(22, 163, 74, 0.14) !important;
+	border-color: rgba(22, 163, 74, 0.32) !important;
+	color: #166534 !important;
+}
+#fsearch .member_list_form_btn_row_inner .btn_medium.red {
+	background-color: rgba(220, 38, 38, 0.12) !important;
+	border-color: rgba(220, 38, 38, 0.3) !important;
+	color: #991b1b !important;
+}
+#fsearch .member_list_form_btn_row_inner .btn_medium:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+#fsearch .member_list_form_btn_row_inner .btn_medium.green:hover {
+	background-color: #16a34a !important;
+	border-color: #16a34a !important;
+	color: #fff !important;
+}
+#fsearch .member_list_form_btn_row_inner .btn_medium.red:hover {
+	background-color: #dc2626 !important;
+	border-color: #dc2626 !important;
+	color: #fff !important;
+}
+.information .local_frm02 .btn_lsmall.bx-white {
+	background-color: rgba(37, 99, 235, 0.08) !important;
+	border-color: rgba(37, 99, 235, 0.22) !important;
+	color: #1d4ed8 !important;
+}
+.information .local_frm02 .btn_lsmall.green {
+	background-color: rgba(22, 163, 74, 0.14) !important;
+	border-color: rgba(22, 163, 74, 0.32) !important;
+	color: #166534 !important;
+}
+.information .local_frm02 .btn_lsmall:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+.information .local_frm02 .btn_lsmall.bx-white:hover {
+	background-color: #2563eb !important;
+	border-color: #2563eb !important;
+	color: #fff !important;
+}
+.information .local_frm02 .btn_lsmall.green:hover {
+	background-color: #16a34a !important;
+	border-color: #16a34a !important;
+	color: #fff !important;
+}
+#fsearch .information .tbl_frm01 table,
+#fsearch .information .tbl_frm01 tbody,
+#fsearch .information .tbl_frm01 tr,
+#fsearch .information .tbl_frm01 th,
+#fsearch .information .tbl_frm01 td {
+	background: transparent !important;
+}
+#fsearch .information .tbl_frm01 th {
+	background: transparent !important;
+	vertical-align: middle !important;
+	text-align: center !important;
+}
+</style>
+
+<div id="member_edit_overlay" class="mem-edit-backdrop">
+    <div id="member_edit_panel">
+        <div class="mem-edit-header">
+            <h2><span class="mem-edit-ico" aria-hidden="true"><i class="fa fa-user"></i></span>회원 정보 수정</h2>
+            <p class="mem-edit-sub">필드 수정 후 <strong>저장</strong>을 눌러 반영하세요. 비밀번호는 변경할 때만 입력합니다.</p>
+        </div>
+        <div class="mem-edit-body">
+            <input type="hidden" id="mem_edit_id" value="" />
+            <table class="tbl_frm01 mem-edit-table">
+                <tbody>
+                    <tr><th>아이디</th><td><input type="text" id="mem_edit_login" class="frm_input" readonly="readonly" style="width:100%;" /></td></tr>
+                    <tr><th>이름</th><td><input type="text" id="mem_edit_name" class="frm_input" style="width:100%;" /></td></tr>
+                    <tr><th>닉네임</th><td><input type="text" id="mem_edit_nickname" class="frm_input" style="width:100%;" /></td></tr>
+                    <tr><th>휴대폰</th><td><input type="text" id="mem_edit_phone" class="frm_input" style="width:100%;" /></td></tr>
+                    <tr><th>이메일</th><td><input type="text" id="mem_edit_email" class="frm_input" style="width:100%;" /></td></tr>
+                    <tr><th>레벨</th><td><select id="mem_edit_level" class="frm_input" style="width:100%;"></select></td></tr>
+                    <tr>
+                        <th>상태</th>
+                        <td>
+                            <select id="mem_edit_status" class="frm_input" style="width:100%;">
+                                <option value="ACTIVE">ACTIVE</option>
+                                <option value="BLOCKED">BLOCKED</option>
+                                <option value="WITHDRAWN">WITHDRAWN</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr><th>추천인(아이디)</th><td><input type="text" id="mem_edit_recommender" class="frm_input" placeholder="비우면 없음" style="width:100%;" /></td></tr>
+                    <tr><th>새 비밀번호</th><td><input type="password" id="mem_edit_pw" class="frm_input" autocomplete="new-password" style="width:100%;" placeholder="변경 시만 입력" /></td></tr>
+                    <tr><th>새 비밀번호 확인</th><td><input type="password" id="mem_edit_pw2" class="frm_input" autocomplete="new-password" style="width:100%;" /></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="mem-edit-footer">
+            <div class="mem-edit-btn-row">
+                <div class="mem-edit-btn-row-inner">
+                    <button type="button" id="mem_edit_save" class="btn_medium green">저장</button>
+                    <button type="button" id="mem_edit_close" class="btn_medium red">닫기</button>
+                </div>
+            </div>
+        </div>
+        <div class="local_frm02">
+            <a href="@Url.Action("Page", "AdminShop", new { folder = "회원관리", page = "member_emailsend" })" class="btn_lsmall bx-white">전체메일발송</a>
+            <a href="admin/sms/sms_member.php" onclick="win_open(this,&#39;pop_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;);return false" class="btn_lsmall bx-white">전체문자발송</a>
+            <a href="@Url.Action("Page", "AdminShop", new { folder = "회원관리", page = "member_excel" })" class="btn_lsmall bx-white"><i class="fa fa-file-excel-o"></i> 엑셀저장</a>
+            <a href="@Url.Action("Page", "AdminShop", new { folder = "회원관리", page = "member_register" })" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 회원추가</a>
+        </div>
+    </div>
+
+</div>
+
+
+
+
+<script>
+function chk_use_app(mb_id) {
+	var error = "";
+	var token = get_ajax_token();
+	if(!token) {
+		alert("토큰 정보가 올바르지 않습니다.");
+		return false;
+	}
+
+	$.ajax({
+		url: tb_admin_url+"/member/member_use_app.php",
+		type: "POST",
+		data: {"mb_id": mb_id, "token": token },
+		dataType: "json",
+		async: false,
+		cache: false,
+		success: function(data, textStatus) {
+			error = data.error;
+		}
+	});
+
+	if(error) {
+		alert(error);
+		return false;
+	}
+}
+
+$(function(){
+	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
+	$("#fr_date, #to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99", maxDate: "+0d" });
+});
+</script>
+<script>
+    (function () {
+        var urlGet = @Html.Raw(Json.Encode(Url.Action("MemberGetJson", "AdminShop")));
+        var urlSave = @Html.Raw(Json.Encode(Url.Action("MemberUpdateAjax", "AdminShop")));
+        var rows = @Html.Raw(Json.Encode(ViewBag.MemberRows ?? new object[0]));
+        var count = @((ViewBag.MemberCount ?? 0));
+        var $count = document.getElementById('member_count_value');
+        if ($count) $count.textContent = count;
+
+        var tbody = document.getElementById('member_list_body');
+        if (!tbody) return;
+
+        function esc(s) {
+            if (s == null || s === undefined) return '';
+            return $('<div/>').text(String(s)).html();
+        }
+
+        function parseAspNetDate(value) {
+            if (!value) return null;
+            if (typeof value === 'string') {
+                var m = /\/Date\((\d+)\)\//.exec(value);
+                if (m) return new Date(parseInt(m[1], 10));
+            }
+            var d = new Date(value);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        function buildRowsHtml(list) {
+            if (!list || list.length === 0) {
+                return '<tr><td colspan="12" class="empty_table">자료가 없습니다.</td></tr>';
+            }
+            return list.map(function (r, idx) {
+                var joinDate = parseAspNetDate(r.join_at);
+                var joinAt = joinDate ? joinDate.toLocaleString('ko-KR') : '';
+                var pointTotal = Number(r.point_total || 0).toLocaleString('ko-KR');
+                return '' +
+                    '<tr class="' + (idx % 2 === 0 ? 'list0' : 'list1') + '">' +
+                    '<td>' + esc(r.id) + '</td>' +
+                    '<td class="tal">' + esc(r.name) + '</td>' +
+                    '<td class="tal">' + esc(r.login_id) + '</td>' +
+                    '<td>' + esc(r.level_name || '-') + '</td>' +
+                    '<td class="tal">' + esc(r.recommender_login_id || '-') + '</td>' +
+                    '<td>' + esc(r.phone) + '</td>' +
+                    '<td>' + esc(joinAt) + '</td>' +
+                    '<td>' + esc(r.purchase_count != null ? r.purchase_count : 0) + '</td>' +
+                    '<td>' + esc(r.login_count != null ? r.login_count : 0) + '</td>' +
+                    '<td>' + esc(r.blocked_text) + '</td>' +
+                    '<td class="tar">' + esc(pointTotal) + '</td>' +
+                    '<td><button type="button" class="btn_small mem_edit_open" data-id="' + esc(r.id) + '">수정</button></td>' +
+                    '</tr>';
+            }).join('');
+        }
+
+        function setRowsAndCount(list, memberCount) {
+            rows = list || [];
+            if (typeof memberCount === 'number' && $count) {
+                $count.textContent = memberCount;
+            }
+            tbody.innerHTML = buildRowsHtml(rows);
+        }
+
+        setRowsAndCount(rows, count);
+
+        var $ov = $('#member_edit_overlay');
+        function closeModal() {
+            $ov.hide();
+            $('#mem_edit_pw').val('');
+            $('#mem_edit_pw2').val('');
+        }
+        function fillLevelSelect(levels, selectedId) {
+            var $s = $('#mem_edit_level');
+            $s.empty();
+            (levels || []).forEach(function (lv) {
+                $s.append($('<option></option>').val(lv.id).text(lv.name));
+            });
+            if (selectedId != null) {
+                $s.val(String(selectedId));
+            }
+        }
+        function openForEdit(id) {
+            if (!id) return;
+            $.getJSON(urlGet, { id: id })
+                .done(function (res) {
+                    if (!res || !res.ok) {
+                        alert((res && res.message) || '불러오지 못했습니다.');
+                        return;
+                    }
+                    var m = res.member;
+                    $('#mem_edit_id').val(m.id);
+                    $('#mem_edit_login').val(m.login_id || '');
+                    $('#mem_edit_name').val(m.name || '');
+                    $('#mem_edit_nickname').val(m.nickname || '');
+                    $('#mem_edit_phone').val(m.phone || '');
+                    $('#mem_edit_email').val(m.email || '');
+                    fillLevelSelect(res.levels, m.level_id);
+                    $('#mem_edit_status').val((m.status || 'ACTIVE').toUpperCase());
+                    $('#mem_edit_recommender').val(m.recommender_login || '');
+                    $('#mem_edit_pw').val('');
+                    $('#mem_edit_pw2').val('');
+                    $ov.css('display', 'flex');
+                })
+                .fail(function () { alert('회원 정보를 불러오지 못했습니다.'); });
+        }
+        $(document).on('click', '.mem_edit_open', function () {
+            var id = $(this).data('id');
+            openForEdit(id);
+        });
+        $('#mem_edit_close').on('click', function () { closeModal(); });
+        $('#member_edit_overlay').on('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+        $('#member_edit_panel').on('click', function (e) { e.stopPropagation(); });
+        $('#mem_edit_save').on('click', function () {
+            var id = parseInt($('#mem_edit_id').val(), 10);
+            if (!id) { alert('회원 ID가 없습니다.'); return; }
+            var payload = {
+                id: id,
+                name: $('#mem_edit_name').val(),
+                nickname: $('#mem_edit_nickname').val(),
+                phone: $('#mem_edit_phone').val(),
+                email: $('#mem_edit_email').val(),
+                levelId: $('#mem_edit_level').val(),
+                status: $('#mem_edit_status').val(),
+                recommenderLogin: $('#mem_edit_recommender').val(),
+                newPassword: $('#mem_edit_pw').val(),
+                newPasswordConfirm: $('#mem_edit_pw2').val()
+            };
+            $.post(urlSave, payload, null, 'json')
+                .done(function (res) {
+                    if (!res || !res.ok) {
+                        alert((res && res.message) || '저장에 실패했습니다.');
+                        return;
+                    }
+                    if (res.message) alert(res.message);
+                    closeModal();
+                    if (res.members) setRowsAndCount(res.members, res.memberCount);
+                })
+                .fail(function (xhr) {
+                    var msg = '저장에 실패했습니다.';
+                    if (xhr && xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
+                    alert(msg);
+                });
+        });
+    })();
+</script>
+</div>

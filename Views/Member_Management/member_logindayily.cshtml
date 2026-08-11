@@ -1,0 +1,254 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>일별 가입통계분석</h1>
+	
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="day">
+<div class="information">
+	<h4>통계검색</h4>
+	<div class="content">
+		<div class="hd">ㆍ연/월을 선택하여 일별 가입 통계를 조회합니다.</div>
+		<div class="tbl_frm01 mart10">
+			<table>
+			<colgroup>
+				<col class="w120">
+				<col>
+			</colgroup>
+			<tbody>
+			<tr>
+				<th scope="row">기간검색</th>
+				<td>
+					<select name="year">
+						<option value="2020">2020년</option>
+		<option value="2021">2021년</option>
+		<option value="2022">2022년</option>
+		<option value="2023">2023년</option>
+		<option value="2024">2024년</option>
+		<option value="2025">2025년</option>
+		<option value="2026" selected="selected">2026년</option>
+					</select>
+					<select name="month">
+						<option value="01" selected="selected">01월</option>
+		<option value="02">02월</option>
+		<option value="03">03월</option>
+		<option value="04">04월</option>
+		<option value="05">05월</option>
+		<option value="06">06월</option>
+		<option value="07">07월</option>
+		<option value="08">08월</option>
+		<option value="09">09월</option>
+		<option value="10">10월</option>
+		<option value="11">11월</option>
+		<option value="12">12월</option>
+					</select>
+					<input type="submit" value="검색" class="btn_small">
+				</td>
+			</tr>
+			</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+</form>
+
+<div class="information mart20">
+	<h4>일별 가입 통계</h4>
+	<div class="content">
+		<div class="local_ov mart10">
+			총 회원수 : <b id="daily_total_members">0</b>명
+			<span class="ov_a">
+				일반회원 : <b id="daily_normal_members">0</b>명,
+				가맹점회원 : <b id="daily_franchise_members">0</b>명
+			</span>
+		</div>
+		<div class="tbl_head01">
+			<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+		<col class="w60">
+		<col class="w80">
+		<col class="w80">
+		<col class="w80">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col">날짜</th>
+		<th scope="col">그래프</th>
+		<th scope="col">비율%</th>
+		<th scope="col">전체</th>
+		<th scope="col">일반</th>
+		<th scope="col">가맹점</th>
+	</tr>
+	</thead>
+	<tbody class="list" id="daily_stat_body">
+		<tr class="list1">
+		<td>2026-01-01</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list0">
+		<td>2026-01-02</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list1">
+		<td>2026-01-03</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list0">
+		<td>2026-01-04</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list1">
+		<td>2026-01-05</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list0">
+		<td>2026-01-06</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list1">
+		<td>2026-01-07</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list0">
+		<td>2026-01-08</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list1">
+		<td>2026-01-09</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list0">
+		<td>2026-01-10</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list1">
+		<td>2026-01-11</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list0">
+		<td>2026-01-12</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		<tr class="list1">
+		<td>2026-01-13</td>
+		<td><div class="graph"><span class="bar" style="width:0.0%"></span></div></td>
+		<td>0.0</td>
+		<td>0</td>
+		<td>0</td>
+		<td>0</td>
+	</tr>
+		</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+<script>
+    (function () {
+        var rows = @Html.Raw(Json.Encode(ViewBag.DailyRows ?? new object[0]));
+        var totalMembers = @((ViewBag.TotalMembers ?? 0));
+        var normalMembers = @((ViewBag.TotalNormalMembers ?? 0));
+        var franchiseMembers = @((ViewBag.TotalFranchiseMembers ?? 0));
+        var selectedYear = @((ViewBag.StatYear ?? DateTime.Now.Year));
+        var selectedMonth = @((ViewBag.StatMonth ?? DateTime.Now.Month));
+
+        var totalEl = document.getElementById('daily_total_members');
+        var normalEl = document.getElementById('daily_normal_members');
+        var franchiseEl = document.getElementById('daily_franchise_members');
+        if (totalEl) totalEl.textContent = totalMembers;
+        if (normalEl) normalEl.textContent = normalMembers;
+        if (franchiseEl) franchiseEl.textContent = franchiseMembers;
+
+        var yearSelect = document.querySelector("select[name='year']");
+        if (yearSelect) yearSelect.value = String(selectedYear);
+        var monthSelect = document.querySelector("select[name='month']");
+        if (monthSelect) monthSelect.value = String(selectedMonth).padStart(2, '0');
+
+        var tbody = document.getElementById('daily_stat_body');
+        if (!tbody) return;
+
+        function parseAspNetDate(value) {
+            if (!value) return null;
+            var m = /\/Date\((\d+)\)\//.exec(value);
+            if (m) return new Date(parseInt(m[1], 10));
+            var d = new Date(value);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        var maxTotal = 0;
+        rows.forEach(function (r) { if ((r.total_count || 0) > maxTotal) maxTotal = r.total_count || 0; });
+
+        tbody.innerHTML = rows.map(function (r, idx) {
+            var total = r.total_count || 0;
+            var rate = totalMembers > 0 ? ((total * 100.0) / totalMembers) : 0;
+            var bar = maxTotal > 0 ? ((total * 100.0) / maxTotal) : 0;
+            var day = parseAspNetDate(r.day);
+            var dayText = day ? day.toISOString().slice(0, 10) : '-';
+            return '' +
+                '<tr class="' + (idx % 2 === 0 ? 'list1' : 'list0') + '">' +
+                '<td>' + dayText + '</td>' +
+                '<td><div class="graph"><span class="bar" style="width:' + bar.toFixed(1) + '%"></span></div></td>' +
+                '<td>' + rate.toFixed(1) + '</td>' +
+                '<td>' + total + '</td>' +
+                '<td>' + (r.normal_count || 0) + '</td>' +
+                '<td>' + (r.franchise_count || 0) + '</td>' +
+                '</tr>';
+        }).join('');
+    })();
+</script>
+</div>

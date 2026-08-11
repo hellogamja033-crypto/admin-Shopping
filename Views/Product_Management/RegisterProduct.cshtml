@@ -1,0 +1,467 @@
+@using AdminPanel.Common
+@{
+    ViewBag.Title = "상품 등록";
+    ViewBag.pTitle = "상품 등록";
+    ViewBag.pageTitle = "상품 등록";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var ready = ViewBag.CatalogReady as bool? ?? false;
+    var cats = ViewBag.Categories as System.Collections.Generic.List<ShopCatalogHelper.CategoryRow>
+        ?? new System.Collections.Generic.List<ShopCatalogHelper.CategoryRow>();
+}
+<div class="s_wrap">
+    <h1>상품 등록 (DB)</h1>
+
+    @if (TempData["ProductRegisterMessage"] != null)
+    {
+        <script>alert(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(TempData["ProductRegisterMessage"])));</script>
+    }
+
+    @if (!ready)
+    {
+        <div class="tbl_frm01"><p class="fc_red">카탈로그 테이블이 없습니다. DB 스키마를 적용해 주세요.</p></div>
+    }
+    else if (cats.Count == 0)
+    {
+        <div class="tbl_frm01"><p class="fc_red">카테고리가 없습니다. 먼저 <a href="@Url.Action("Page", "AdminShop", new { folder = "카테고리관리", page = "카테고리관리" })">카테고리 관리</a>에서 카테고리를 추가해 주세요.</p></div>
+    }
+    else
+    {
+        <form method="post" action="@Url.Action("CreateShopProduct", "AdminShop")" enctype="multipart/form-data" class="tbl_frm01" id="productEditorForm">
+            <input type="hidden" name="productId" id="productId" value="" />
+            <h2>상품 상세형 편집</h2>
+            <p class="local_desc02">상단 상품 선택 후 각 영역을 클릭해 수정할 수 있습니다. (이미지/상품명/가격/찜/리뷰/설명)</p>
+            <table>
+                <colgroup><col class="w180"><col></colgroup>
+                <tbody>
+                    <tr>
+                        <th scope="row">수정할 상품 선택</th>
+                        <td>
+                            <select id="editorProductSelect" class="frm_input" style="max-width:460px;">
+                                <option value="">새 상품 등록</option>
+                            </select>
+                            <button type="button" class="btn_small bx-white" id="btnNewProduct">새로 작성</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="mart20" style="display:grid;grid-template-columns:minmax(340px,500px) 1fr;gap:20px;align-items:start;">
+                <div id="productPreviewCard" style="border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;">
+                    <div class="pointer" data-edit-target="imageFile" title="클릭하여 대표이미지 변경">
+                        <img id="previewImage" src="https://dummyimage.com/640x640/f3f3f3/999999&text=Product+Image" alt="미리보기" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;border:1px solid #eee;" />
+                    </div>
+                    <div class="mart10">
+                        <strong id="previewName" class="pointer" data-edit-target="productName" style="font-size:1.2rem;display:block;">상품명을 입력하세요</strong>
+                        <div class="mart5">
+                            <span id="previewPrice" class="pointer" data-edit-target="salePrice" style="font-size:1.1rem;color:#111;">0원</span>
+                        </div>
+                        <div class="mart10" style="display:flex;gap:12px;color:#555;font-size:0.95rem;">
+                            <span class="pointer" data-edit-target="wishlistCount">찜 <b id="previewWish">0</b></span>
+                            <span class="pointer" data-edit-target="reviewCount">리뷰 <b id="previewReview">0</b></span>
+                            <span class="pointer" data-edit-target="ratingAvg">평점 <b id="previewRating">0.0</b></span>
+                        </div>
+                    </div>
+                    <div class="mart12 pointer" data-edit-target="contentHtml" title="클릭하여 설명 수정" style="min-height:120px;border-top:1px dashed #ddd;padding-top:10px;color:#444;white-space:pre-wrap;" id="previewDesc">상품 설명을 입력하세요</div>
+                </div>
+
+                <div>
+                    <table>
+                        <colgroup><col class="w180"><col></colgroup>
+                        <tbody>
+                            <tr>
+                                <th scope="row">카테고리</th>
+                                <td>
+                                    <select name="categoryId" id="categoryId" class="frm_input required" required>
+                                        @foreach (var c in cats)
+                                        {
+                                            var indent = new string('·', Math.Max(0, c.depth - 1));
+                                            <option value="@c.id">@indent @c.name</option>
+                                        }
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">상품명</th>
+                                <td>
+                                    <input type="text" name="productName" id="productName" class="frm_input required" maxlength="200" required />
+                                    <button type="button" class="btn_small bx-white" id="btn_ai_name">AI 상품명 생성</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">정가 (list)</th>
+                                <td><input type="number" name="listPrice" id="listPrice" class="frm_input" min="0" step="0.01" value="0" /></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">판매가</th>
+                                <td><input type="number" name="salePrice" id="salePrice" class="frm_input" min="0" step="0.01" value="0" required /></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">재고</th>
+                                <td><input type="number" name="stock" id="stock" class="frm_input" min="0" step="1" value="0" /></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">노출 플래그</th>
+                                <td>
+                                    <input type="hidden" name="isActive" value="false" />
+                                    <input type="hidden" name="isNew" value="false" />
+                                    <input type="hidden" name="isBest" value="false" />
+                                    <input type="hidden" name="isSale" value="false" />
+                                    <input type="hidden" name="isRecommend" value="false" />
+                                    <input type="hidden" name="isPopular" value="false" />
+                                    <label><input type="checkbox" name="isActive" value="true" checked="checked" /> 판매중</label>
+                                    <label class="marl10"><input type="checkbox" name="isNew" value="true" checked="checked" /> NEW</label>
+                                    <label class="marl10"><input type="checkbox" name="isBest" value="true" /> BEST</label>
+                                    <label class="marl10"><input type="checkbox" name="isSale" value="true" /> SALE</label>
+                                    <label class="marl10"><input type="checkbox" name="isRecommend" value="true" /> 추천</label>
+                                    <label class="marl10"><input type="checkbox" name="isPopular" value="true" /> 인기</label>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">대표 이미지</th>
+                                <td>
+                                    <input type="file" name="imageFile" id="imageFile" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">추가 이미지</th>
+                                <td>
+                                    <input type="file" name="extraImageFiles" id="extraImageFiles" accept=".jpg,.jpeg,.png,.gif,.webp" multiple />
+                                    <div class="local_desc02">여러 장 선택 가능 (상세 이미지용)</div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">찜 수</th>
+                                <td><input type="number" name="wishlistCount" id="wishlistCount" class="frm_input" min="0" value="0" /></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">리뷰 수</th>
+                                <td><input type="number" name="reviewCount" id="reviewCount" class="frm_input" min="0" value="0" /></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">평점</th>
+                                <td><input type="number" name="ratingAvg" id="ratingAvg" class="frm_input" min="0" max="5" step="0.1" value="0" /></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">상품 설명</th>
+                                <td>
+                                    <textarea name="contentHtml" id="contentHtml" class="frm_input" rows="10" style="width:100%;max-width:720px;"></textarea>
+                                    <div class="mart10">
+                                        <button type="button" class="btn_small bx-white" id="btn_ai_desc">AI 상품 설명 생성</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="mart20">
+                <h2>추가 이미지 미리보기</h2>
+                <div id="extraImageGallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;"></div>
+            </div>
+
+            <h2 class="mart30">외부 채널 연동</h2>
+            <p class="local_desc02">저장 시 선택한 채널로 동기화합니다. API 키가 없으면 모의(MOCK) ID로 상태가 기록됩니다.
+                <a href="@Url.Action("Index", "Settings", new { page = "ChannelSettings" })">채널 연동 설정</a> ·
+                <a href="@Url.Action("Index", "Product_Management", new { page = "ChannelProductMng" })">채널 상품 관리</a>
+            </p>
+            @{
+                var naverDef = ViewBag.NaverAutoSyncDefault as bool? ?? false;
+                var kakaoDef = ViewBag.KakaoAutoSyncDefault as bool? ?? false;
+            }
+            <p>
+                <label class="padl0"><input type="checkbox" name="syncNaver" value="true" @(naverDef ? "checked=\"checked\"" : "") /> 네이버에 등록</label>
+                <label class="padl20"><input type="checkbox" name="syncKakao" value="true" @(kakaoDef ? "checked=\"checked\"" : "") /> 카카오에 등록</label>
+            </p>
+
+            <div class="btn_confirm mart30">
+                <button type="submit" class="btn_large" id="btnSubmitEditor">저장</button>
+            </div>
+        </form>
+    }
+</div>
+
+<script>
+(function () {
+    var currentMainImageUrl = '';
+
+    function postJson(url, data, cb) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', url, true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            try { cb(JSON.parse(xhr.responseText)); } catch (e) { alert('응답 처리 오류'); }
+        };
+        var body = Object.keys(data).map(function (k) {
+            return encodeURIComponent(k) + '=' + encodeURIComponent(data[k] == null ? '' : data[k]);
+        }).join('&');
+        xhr.send(body);
+    }
+
+    function fmtWon(n) {
+        var num = Number(n || 0);
+        if (!isFinite(num)) num = 0;
+        return num.toLocaleString('ko-KR') + '원';
+    }
+
+    function updatePreview() {
+        var name = (document.getElementById('productName').value || '').trim();
+        var price = document.getElementById('salePrice').value || 0;
+        var wish = document.getElementById('wishlistCount').value || 0;
+        var review = document.getElementById('reviewCount').value || 0;
+        var rating = document.getElementById('ratingAvg').value || 0;
+        var desc = (document.getElementById('contentHtml').value || '').trim();
+        document.getElementById('previewName').textContent = name || '상품명을 입력하세요';
+        document.getElementById('previewPrice').textContent = fmtWon(price);
+        document.getElementById('previewWish').textContent = wish;
+        document.getElementById('previewReview').textContent = review;
+        document.getElementById('previewRating').textContent = Number(rating || 0).toFixed(1);
+        document.getElementById('previewDesc').textContent = desc || '상품 설명을 입력하세요';
+    }
+
+    function bindPreviewSync(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', updatePreview);
+        el.addEventListener('change', updatePreview);
+    }
+
+    ['productName', 'salePrice', 'wishlistCount', 'reviewCount', 'ratingAvg', 'contentHtml'].forEach(bindPreviewSync);
+
+    var imageInput = document.getElementById('imageFile');
+    if (imageInput) {
+        imageInput.addEventListener('change', function () {
+            var f = imageInput.files && imageInput.files[0];
+            if (!f) return;
+            var fr = new FileReader();
+            fr.onload = function (e) {
+                document.getElementById('previewImage').src = e.target.result;
+            };
+            fr.readAsDataURL(f);
+        });
+    }
+
+    var extraImageInput = document.getElementById('extraImageFiles');
+    function getCurrentProductId() {
+        var pid = document.getElementById('productId').value || '';
+        return pid ? Number(pid) : 0;
+    }
+
+    function renderExtraPreview(images) {
+        var wrap = document.getElementById('extraImageGallery');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        if (!images || !images.length) {
+            wrap.innerHTML = '<div style="color:#888;">추가 이미지가 없습니다.</div>';
+            return;
+        }
+        images.forEach(function (item) {
+            var src = (typeof item === 'string') ? item : (item.image_url || '');
+            var id = (typeof item === 'string') ? 0 : Number(item.id || 0);
+            var div = document.createElement('div');
+            var isMain = !!currentMainImageUrl && src === currentMainImageUrl;
+            div.style.border = isMain ? '2px solid #2563eb' : '1px solid #ddd';
+            div.style.borderRadius = '8px';
+            div.style.padding = '4px';
+            var ctrl = '';
+            var badge = isMain ? '<div style="margin-top:4px;"><span class="badge bg-primary">대표</span></div>' : '';
+            if (id > 0) {
+                ctrl =
+                    '<div style="display:flex;gap:4px;margin-top:6px;">' +
+                    '<button type="button" class="btn_small blue btn_img_main" data-id="' + id + '">대표지정</button>' +
+                    '<button type="button" class="btn_small bx-white btn_img_up" data-id="' + id + '">↑</button>' +
+                    '<button type="button" class="btn_small bx-white btn_img_down" data-id="' + id + '">↓</button>' +
+                    '<button type="button" class="btn_small red btn_img_del" data-id="' + id + '">삭제</button>' +
+                    '</div>';
+            }
+            div.innerHTML = '<img src="' + src + '" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px;" />' + badge + ctrl;
+            wrap.appendChild(div);
+        });
+    }
+    if (extraImageInput) {
+        extraImageInput.addEventListener('change', function () {
+            var files = Array.prototype.slice.call(extraImageInput.files || []);
+            if (!files.length) {
+                renderExtraPreview([]);
+                return;
+            }
+            var pending = files.length;
+            var urls = [];
+            files.forEach(function (f) {
+                var fr = new FileReader();
+                fr.onload = function (e) {
+                    urls.push(e.target.result);
+                    pending -= 1;
+                    if (pending === 0) renderExtraPreview(urls);
+                };
+                fr.onerror = function () {
+                    pending -= 1;
+                    if (pending === 0) renderExtraPreview(urls);
+                };
+                fr.readAsDataURL(f);
+            });
+        });
+    }
+
+    document.querySelectorAll('[data-edit-target]').forEach(function (el) {
+        el.addEventListener('click', function () {
+            var targetId = el.getAttribute('data-edit-target');
+            var target = document.getElementById(targetId);
+            if (target) target.focus();
+            if (target && target.type === 'file') target.click();
+        });
+    });
+
+    function fillFormByProduct(p, images) {
+        document.getElementById('productId').value = p && p.id ? p.id : '';
+        document.getElementById('productName').value = p && p.name ? p.name : '';
+        document.getElementById('salePrice').value = p && p.sale_price != null ? p.sale_price : 0;
+        if (document.getElementById('listPrice'))
+            document.getElementById('listPrice').value = p && p.list_price != null ? p.list_price : (p && p.sale_price != null ? p.sale_price : 0);
+        if (document.getElementById('stock'))
+            document.getElementById('stock').value = p && p.stock != null ? p.stock : 0;
+        function setChk(id, val) {
+            var el = document.querySelector('input[type=checkbox][name="' + id + '"]');
+            if (el) el.checked = !!val;
+        }
+        if (p) {
+            setChk('isActive', p.is_active !== false);
+            setChk('isNew', !!p.is_new);
+            setChk('isBest', !!p.is_best);
+            setChk('isSale', !!p.is_sale);
+            setChk('isRecommend', !!p.is_recommend);
+            setChk('isPopular', !!p.is_popular);
+        } else {
+            setChk('isActive', true);
+            setChk('isNew', true);
+            setChk('isBest', false);
+            setChk('isSale', false);
+            setChk('isRecommend', false);
+            setChk('isPopular', false);
+        }
+        document.getElementById('wishlistCount').value = p && p.wishlist_count != null ? p.wishlist_count : 0;
+        document.getElementById('reviewCount').value = p && p.review_count != null ? p.review_count : 0;
+        document.getElementById('ratingAvg').value = p && p.rating_avg != null ? p.rating_avg : 0;
+        document.getElementById('contentHtml').value = p && p.content_html ? p.content_html : '';
+        if (p && p.category_id) document.getElementById('categoryId').value = p.category_id;
+        if (p && p.image_url) {
+            document.getElementById('previewImage').src = p.image_url;
+            currentMainImageUrl = p.image_url;
+        } else {
+            document.getElementById('previewImage').src = 'https://dummyimage.com/640x640/f3f3f3/999999&text=Product+Image';
+            currentMainImageUrl = '';
+        }
+        if (document.getElementById('extraImageFiles')) document.getElementById('extraImageFiles').value = '';
+        renderExtraPreview(images || []);
+        updatePreview();
+        document.getElementById('btnSubmitEditor').textContent = (p && p.id) ? '수정 저장' : '저장';
+    }
+
+    function loadEditorData(pid) {
+        var xhr = new XMLHttpRequest();
+        var url = '@Url.Action("GetShopProductEditorData", "AdminShop")';
+        if (pid) url += '?productId=' + encodeURIComponent(pid);
+        xhr.open('GET', url, true);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            try {
+                var r = JSON.parse(xhr.responseText || '{}');
+                if (!r.ok) return;
+                var sel = document.getElementById('editorProductSelect');
+                var keep = sel.value;
+                sel.innerHTML = '<option value="">새 상품 등록</option>';
+                (r.products || []).forEach(function (p) {
+                    var o = document.createElement('option');
+                    o.value = p.id;
+                    o.textContent = '#' + p.id + ' - ' + (p.name || '');
+                    sel.appendChild(o);
+                });
+                if (pid) sel.value = String(pid);
+                else if (keep) sel.value = keep;
+                if (r.selected) {
+                    fillFormByProduct(r.selected, (r.images || []));
+                } else {
+                    fillFormByProduct(null, []);
+                }
+            } catch (e) { }
+        };
+        xhr.send();
+    }
+
+    var selectBox = document.getElementById('editorProductSelect');
+    if (selectBox) {
+        selectBox.addEventListener('change', function () {
+            var pid = selectBox.value;
+            if (!pid) {
+                fillFormByProduct(null, []);
+                return;
+            }
+            loadEditorData(pid);
+        });
+    }
+
+    var btnNew = document.getElementById('btnNewProduct');
+    if (btnNew) btnNew.onclick = function () {
+        document.getElementById('editorProductSelect').value = '';
+        fillFormByProduct(null, []);
+    };
+
+    loadEditorData();
+    updatePreview();
+
+    $(document).on('click', '.btn_img_del', function () {
+        var id = Number($(this).data('id') || 0);
+        var pid = getCurrentProductId();
+        if (!id || !pid) return;
+        if (!confirm('이미지를 삭제하시겠습니까?')) return;
+        postJson('@Url.Action("DeleteShopProductImage", "AdminShop")', { imageId: id, productId: pid }, function (r) {
+            if (!r || !r.ok) { alert((r && r.message) || '삭제 실패'); return; }
+            renderExtraPreview(r.images || []);
+        });
+    });
+
+    $(document).on('click', '.btn_img_up, .btn_img_down', function () {
+        var id = Number($(this).data('id') || 0);
+        var pid = getCurrentProductId();
+        if (!id || !pid) return;
+        var direction = $(this).hasClass('btn_img_up') ? 'up' : 'down';
+        postJson('@Url.Action("MoveShopProductImage", "AdminShop")', { imageId: id, productId: pid, direction: direction }, function (r) {
+            if (!r || !r.ok) { alert((r && r.message) || '순서 변경 실패'); return; }
+            renderExtraPreview(r.images || []);
+        });
+    });
+
+    $(document).on('click', '.btn_img_main', function () {
+        var id = Number($(this).data('id') || 0);
+        var pid = getCurrentProductId();
+        if (!id || !pid) return;
+        postJson('@Url.Action("SetShopProductMainImage", "AdminShop")', { imageId: id, productId: pid }, function (r) {
+            if (!r || !r.ok) { alert((r && r.message) || '대표 이미지 변경 실패'); return; }
+            if (r.mainImageUrl) {
+                document.getElementById('previewImage').src = r.mainImageUrl;
+                currentMainImageUrl = r.mainImageUrl;
+            }
+            renderExtraPreview(r.images || []);
+        });
+    });
+
+    var nameBtn = document.getElementById('btn_ai_name');
+    if (nameBtn) nameBtn.onclick = function () {
+        var kw = prompt('상품 키워드(예: 유기농 현미 4kg)', '') || '';
+        postJson('@Url.Action("AiSuggestProductName", "AdminShop")', { keywords: kw }, function (r) {
+            if (r.ok) document.getElementById('productName').value = r.text;
+            else alert(r.message || '실패');
+        });
+    };
+
+    var descBtn = document.getElementById('btn_ai_desc');
+    if (descBtn) descBtn.onclick = function () {
+        var nm = document.getElementById('productName').value || '';
+        var kw = prompt('추가 키워드', '') || '';
+        postJson('@Url.Action("AiSuggestProductDescription", "AdminShop")', { name: nm, keywords: kw }, function (r) {
+            if (r.ok) document.getElementById('contentHtml').value = r.text;
+            else alert(r.message || '실패');
+        });
+    };
+})();
+</script>

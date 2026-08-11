@@ -1,0 +1,444 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>상품 검색어관리</h1>
+<script>
+jQuery(function($){
+    $.datepicker.regional["ko"] = {
+        closeText: "닫기",
+        prevText: "이전달",
+        nextText: "다음달",
+        currentText: "오늘",
+        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
+        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
+        dayNames: ["일","월","화","수","목","금","토"],
+        dayNamesShort: ["일","월","화","수","목","금","토"],
+        dayNamesMin: ["일","월","화","수","목","금","토"],
+        weekHeader: "Wk",
+        dateFormat: "yymmdd",
+        firstDay: 0,
+        isRTL: false,
+        showMonthAfterYear: true,
+        yearSuffix: ""
+    };
+	$.datepicker.setDefaults($.datepicker.regional["ko"]);
+});
+</script>
+<h2>기본검색</h2>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="popular_list">
+<div class="tbl_frm01">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">검색어</th>
+		<td>
+			<select name="sfl">
+				<option value="pp_word">검색어</option>
+				<option value="pp_ip">IP</option>
+			</select>
+			<input type="text" name="stx" value="" class="frm_input" size="30">
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">기간검색</th>
+		<td>
+			<label for="fr_date" class="sound_only">시작일</label>
+<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
+ ~ 
+<label for="to_date" class="sound_only">종료일</label>
+<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
+<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<div class="btn_confirm">
+	<input type="submit" value="검색" class="btn_medium">
+	<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+</div>
+</form>
+
+<form name="fpopularlist" id="fpopularlist" method="post" action="admin/goods/goods_popular_list_delete.php" onsubmit="return fpopularlist_submit(this);">
+<input type="hidden" name="q1" value="code=popular_list">
+<input type="hidden" name="page" value="1">
+
+<div class="local_ov mart30">
+	전체 : <b class="fc_red">1,269</b> 건 조회
+</div>
+<div class="local_frm01">
+	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
+<div class="tbl_head01">
+	<table>
+	<colgroup>
+		<col class="w50">
+		<col class="w60">
+		<col>
+		<col class="w100">
+		<col class="w120">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
+		<th scope="col">번호</th>
+		<th scope="col"><a href="admin/goods.php?code=popular_list&amp;page=&amp;filed=pp_word&amp;orderby=asc">검색어</a></th>
+		<th scope="col"><a href="admin/goods.php?code=popular_list&amp;page=&amp;filed=pp_date&amp;orderby=asc">등록일</a></th>
+		<th scope="col">등록IP</th>
+	</tr>
+	</thead>
+	<tbody class="list">
+	<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[0]" value="2289">
+			<input type="checkbox" name="chk[]" value="0">
+		</td>
+		<td>1269</td>
+		<td class="tal">??</td>
+		<td>2026-01-15</td>
+		<td class="tal">188.143.244.149</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[1]" value="2288">
+			<input type="checkbox" name="chk[]" value="1">
+		</td>
+		<td>1268</td>
+		<td class="tal">여성</td>
+		<td>2026-01-15</td>
+		<td class="tal">188.143.244.149</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[2]" value="2287">
+			<input type="checkbox" name="chk[]" value="2">
+		</td>
+		<td>1267</td>
+		<td class="tal">원피스</td>
+		<td>2026-01-15</td>
+		<td class="tal">188.143.244.149</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[3]" value="2286">
+			<input type="checkbox" name="chk[]" value="3">
+		</td>
+		<td>1266</td>
+		<td class="tal">마스크</td>
+		<td>2026-01-15</td>
+		<td class="tal">188.143.244.149</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[4]" value="2285">
+			<input type="checkbox" name="chk[]" value="4">
+		</td>
+		<td>1265</td>
+		<td class="tal">admin</td>
+		<td>2026-01-15</td>
+		<td class="tal">188.143.244.149</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[5]" value="2284">
+			<input type="checkbox" name="chk[]" value="5">
+		</td>
+		<td>1264</td>
+		<td class="tal">?????????????F70</td>
+		<td>2026-01-15</td>
+		<td class="tal">188.143.244.149</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[6]" value="2283">
+			<input type="checkbox" name="chk[]" value="6">
+		</td>
+		<td>1263</td>
+		<td class="tal">????????</td>
+		<td>2026-01-15</td>
+		<td class="tal">188.143.244.149</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[7]" value="2282">
+			<input type="checkbox" name="chk[]" value="7">
+		</td>
+		<td>1262</td>
+		<td class="tal">???</td>
+		<td>2026-01-15</td>
+		<td class="tal">188.143.244.149</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[8]" value="2281">
+			<input type="checkbox" name="chk[]" value="8">
+		</td>
+		<td>1261</td>
+		<td class="tal">zak"zak</td>
+		<td>2026-01-15</td>
+		<td class="tal">196.118.44.12</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[9]" value="2280">
+			<input type="checkbox" name="chk[]" value="9">
+		</td>
+		<td>1260</td>
+		<td class="tal">admin</td>
+		<td>2026-01-15</td>
+		<td class="tal">114.111.32.207</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[10]" value="2279">
+			<input type="checkbox" name="chk[]" value="10">
+		</td>
+		<td>1259</td>
+		<td class="tal">????????</td>
+		<td>2026-01-14</td>
+		<td class="tal">116.179.32.200</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[11]" value="2278">
+			<input type="checkbox" name="chk[]" value="11">
+		</td>
+		<td>1258</td>
+		<td class="tal">?????????????F70</td>
+		<td>2026-01-13</td>
+		<td class="tal">192.36.226.103</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[12]" value="2277">
+			<input type="checkbox" name="chk[]" value="12">
+		</td>
+		<td>1257</td>
+		<td class="tal">???</td>
+		<td>2026-01-13</td>
+		<td class="tal">13.212.18.138</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[13]" value="2276">
+			<input type="checkbox" name="chk[]" value="13">
+		</td>
+		<td>1256</td>
+		<td class="tal">긴 검색어 테스트 중</td>
+		<td>2026-01-13</td>
+		<td class="tal">13.212.18.138</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[14]" value="2275">
+			<input type="checkbox" name="chk[]" value="14">
+		</td>
+		<td>1255</td>
+		<td class="tal">????????</td>
+		<td>2026-01-13</td>
+		<td class="tal">13.212.18.138</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[15]" value="2274">
+			<input type="checkbox" name="chk[]" value="15">
+		</td>
+		<td>1254</td>
+		<td class="tal">플라워 프린팅 플라운스 원피스 F70</td>
+		<td>2026-01-13</td>
+		<td class="tal">13.212.18.138</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[16]" value="2273">
+			<input type="checkbox" name="chk[]" value="16">
+		</td>
+		<td>1253</td>
+		<td class="tal">여성</td>
+		<td>2026-01-13</td>
+		<td class="tal">13.212.18.138</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[17]" value="2272">
+			<input type="checkbox" name="chk[]" value="17">
+		</td>
+		<td>1252</td>
+		<td class="tal">admin</td>
+		<td>2026-01-13</td>
+		<td class="tal">13.212.18.138</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[18]" value="2271">
+			<input type="checkbox" name="chk[]" value="18">
+		</td>
+		<td>1251</td>
+		<td class="tal">원피스</td>
+		<td>2026-01-13</td>
+		<td class="tal">13.212.18.138</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[19]" value="2270">
+			<input type="checkbox" name="chk[]" value="19">
+		</td>
+		<td>1250</td>
+		<td class="tal">??</td>
+		<td>2026-01-13</td>
+		<td class="tal">13.212.18.138</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[20]" value="2269">
+			<input type="checkbox" name="chk[]" value="20">
+		</td>
+		<td>1249</td>
+		<td class="tal">마스크</td>
+		<td>2026-01-13</td>
+		<td class="tal">13.212.18.138</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[21]" value="2268">
+			<input type="checkbox" name="chk[]" value="21">
+		</td>
+		<td>1248</td>
+		<td class="tal">?????????????F70</td>
+		<td>2026-01-13</td>
+		<td class="tal">13.212.18.138</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[22]" value="2267">
+			<input type="checkbox" name="chk[]" value="22">
+		</td>
+		<td>1247</td>
+		<td class="tal">??</td>
+		<td>2026-01-12</td>
+		<td class="tal">91.98.176.89</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[23]" value="2266">
+			<input type="checkbox" name="chk[]" value="23">
+		</td>
+		<td>1246</td>
+		<td class="tal">?????????????F70</td>
+		<td>2026-01-12</td>
+		<td class="tal">91.98.176.11</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[24]" value="2265">
+			<input type="checkbox" name="chk[]" value="24">
+		</td>
+		<td>1245</td>
+		<td class="tal">admin</td>
+		<td>2026-01-12</td>
+		<td class="tal">157.90.70.224</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[25]" value="2264">
+			<input type="checkbox" name="chk[]" value="25">
+		</td>
+		<td>1244</td>
+		<td class="tal">??</td>
+		<td>2026-01-12</td>
+		<td class="tal">46.62.245.140</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[26]" value="2263">
+			<input type="checkbox" name="chk[]" value="26">
+		</td>
+		<td>1243</td>
+		<td class="tal">????????</td>
+		<td>2026-01-11</td>
+		<td class="tal">91.98.178.154</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[27]" value="2262">
+			<input type="checkbox" name="chk[]" value="27">
+		</td>
+		<td>1242</td>
+		<td class="tal">???</td>
+		<td>2026-01-11</td>
+		<td class="tal">142.132.252.61</td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="pp_id[28]" value="2261">
+			<input type="checkbox" name="chk[]" value="28">
+		</td>
+		<td>1241</td>
+		<td class="tal">?????????????F70</td>
+		<td>2026-01-11</td>
+		<td class="tal">192.71.2.99</td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="pp_id[29]" value="2260">
+			<input type="checkbox" name="chk[]" value="29">
+		</td>
+		<td>1240</td>
+		<td class="tal">?????????????F70</td>
+		<td>2026-01-11</td>
+		<td class="tal">192.71.2.171</td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+<div class="local_frm02">
+	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
+</form>
+
+<nav class="pg_wrap"><span class="pg"><span class="pg_start">처음</span>
+<span class="pg_prev">이전</span>
+<span class="sound_only">열린</span><strong class="pg_current">1</strong><span class="sound_only">페이지</span>
+<a href="admin/goods.php?code=popular_list&amp;page=2" class="pg_page">2<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_list&amp;page=3" class="pg_page">3<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_list&amp;page=4" class="pg_page">4<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_list&amp;page=5" class="pg_page">5<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_list&amp;page=6" class="pg_page">6<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_list&amp;page=7" class="pg_page">7<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_list&amp;page=8" class="pg_page">8<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_list&amp;page=9" class="pg_page">9<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_list&amp;page=10" class="pg_page">10<span class="sound_only">페이지</span></a>
+<a href="admin/goods.php?code=popular_list&amp;page=11" class="pg_page pg_next">다음</a>
+<a href="admin/goods.php?code=popular_list&amp;page=43" class="pg_page pg_end">맨끝</a>
+</span></nav>
+<script>
+function fpopularlist_submit(f)
+{
+    if(!is_checked("chk[]")) {
+        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
+        return false;
+    }
+
+    if(document.pressed == "선택삭제") {
+        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+$(function(){
+	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
+	$("#fr_date, #to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99", maxDate: "+0d" });
+});
+</script>
+</div>

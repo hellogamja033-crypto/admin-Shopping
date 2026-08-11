@@ -1,0 +1,159 @@
+@{
+    ViewBag.Title = "채널 연동 설정";
+    ViewBag.pTitle = "채널 연동 설정";
+    ViewBag.pageTitle = "채널 연동 설정";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var s = ViewBag.ChannelSettings as AdminPanel.Common.ChannelSyncSettingsHelper.ChannelSettingsVm
+        ?? new AdminPanel.Common.ChannelSyncSettingsHelper.ChannelSettingsVm();
+}
+<div class="s_wrap">
+    <h1>네이버·카카오 채널 연동 설정</h1>
+    <p class="local_desc02">스마트스토어 / 톡스토어 Commerce API 자격증명을 저장합니다. 키가 없으면 상품 저장 시 <strong>모의 동기화</strong>로 상태가 기록됩니다.</p>
+
+    <div class="information">
+        <h4>공통</h4>
+        <div class="content">
+            <div class="tbl_frm01 mart10">
+                <table>
+                    <colgroup><col class="w200" /><col /></colgroup>
+                    <tbody>
+                        <tr>
+                            <th scope="row"><label for="publicBaseUrl">쇼핑몰 공개 URL</label></th>
+                            <td>
+                                <input type="text" id="publicBaseUrl" class="frm_input" style="width:420px;" value="@(s.PublicBaseUrl ?? "")" placeholder="https://shop.example.com" />
+                                <span class="frm_info fc_125">상품 이미지 절대경로에 사용 (예: http://localhost:18050)</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="information mart20">
+        <h4>네이버 스마트스토어</h4>
+        <div class="content">
+            <div class="tbl_frm01 mart10">
+                <table>
+                    <colgroup><col class="w200" /><col /></colgroup>
+                    <tbody>
+                        <tr>
+                            <th scope="row">자동 동기화</th>
+                            <td><label><input type="checkbox" id="naverAutoSync" @(s.NaverAutoSync ? "checked=\"checked\"" : "") /> 상품 저장 시 네이버에 자동 등록/수정</label></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="naverClientId">Client ID</label></th>
+                            <td><input type="text" id="naverClientId" class="frm_input" style="width:420px;" value="@(s.NaverClientId ?? "")" autocomplete="off" /></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="naverClientSecret">Client Secret</label></th>
+                            <td>
+                                <input type="password" id="naverClientSecret" class="frm_input" style="width:420px;" placeholder="@(s.HasNaverClientSecret ? "저장됨 — 변경 시에만 입력" : "")" autocomplete="off" />
+                                <label class="padl10"><input type="checkbox" id="clearNaverSecret" /> 삭제</label>
+                                <span class="frm_info fc_125">@(!string.IsNullOrEmpty(s.NaverClientSecretMasked) ? ("현재: " + s.NaverClientSecretMasked) : "미설정")</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="naverAccessToken">Access Token</label></th>
+                            <td>
+                                <input type="password" id="naverAccessToken" class="frm_input" style="width:420px;" placeholder="@(s.HasNaverAccessToken ? "저장됨 — 변경 시에만 입력" : "")" autocomplete="off" />
+                                <label class="padl10"><input type="checkbox" id="clearNaverToken" /> 삭제</label>
+                                <span class="frm_info fc_125">@(!string.IsNullOrEmpty(s.NaverAccessTokenMasked) ? ("현재: " + s.NaverAccessTokenMasked) : "미설정")</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="naverSellerId">판매자/스토어 ID</label></th>
+                            <td><input type="text" id="naverSellerId" class="frm_input" style="width:260px;" value="@(s.NaverSellerId ?? "")" /></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="information mart20">
+        <h4>카카오 톡스토어</h4>
+        <div class="content">
+            <div class="tbl_frm01 mart10">
+                <table>
+                    <colgroup><col class="w200" /><col /></colgroup>
+                    <tbody>
+                        <tr>
+                            <th scope="row">자동 동기화</th>
+                            <td><label><input type="checkbox" id="kakaoAutoSync" @(s.KakaoAutoSync ? "checked=\"checked\"" : "") /> 상품 저장 시 카카오에 자동 등록/수정</label></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="kakaoRestKey">REST API Key</label></th>
+                            <td>
+                                <input type="password" id="kakaoRestKey" class="frm_input" style="width:420px;" placeholder="@(s.HasKakaoRestKey ? "저장됨 — 변경 시에만 입력" : "")" autocomplete="off" />
+                                <label class="padl10"><input type="checkbox" id="clearKakaoRest" /> 삭제</label>
+                                <span class="frm_info fc_125">@(!string.IsNullOrEmpty(s.KakaoRestKeyMasked) ? ("현재: " + s.KakaoRestKeyMasked) : "미설정")</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="kakaoAdminKey">Admin Key</label></th>
+                            <td>
+                                <input type="password" id="kakaoAdminKey" class="frm_input" style="width:420px;" placeholder="@(s.HasKakaoAdminKey ? "저장됨 — 변경 시에만 입력" : "")" autocomplete="off" />
+                                <label class="padl10"><input type="checkbox" id="clearKakaoAdmin" /> 삭제</label>
+                                <span class="frm_info fc_125">@(!string.IsNullOrEmpty(s.KakaoAdminKeyMasked) ? ("현재: " + s.KakaoAdminKeyMasked) : "미설정")</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="kakaoAccessToken">Access Token</label></th>
+                            <td>
+                                <input type="password" id="kakaoAccessToken" class="frm_input" style="width:420px;" placeholder="@(s.HasKakaoAccessToken ? "저장됨 — 변경 시에만 입력" : "")" autocomplete="off" />
+                                <label class="padl10"><input type="checkbox" id="clearKakaoToken" /> 삭제</label>
+                                <span class="frm_info fc_125">@(!string.IsNullOrEmpty(s.KakaoAccessTokenMasked) ? ("현재: " + s.KakaoAccessTokenMasked) : "미설정")</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn_confirm mart20">
+        <button type="button" class="btn_large" id="btnSaveChannelSettings">저장</button>
+        <a class="btn_large bx-white" style="margin-left:8px;" href="@Url.Action("Index", "Product_Management", new { page = "ChannelProductMng" })">채널 상품 관리</a>
+    </div>
+</div>
+
+<script>
+(function () {
+    function post(url, data, cb) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', url, true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            try { cb(JSON.parse(xhr.responseText || '{}')); } catch (e) { alert('응답 오류'); }
+        };
+        var body = Object.keys(data).map(function (k) {
+            return encodeURIComponent(k) + '=' + encodeURIComponent(data[k] == null ? '' : data[k]);
+        }).join('&');
+        xhr.send(body);
+    }
+    document.getElementById('btnSaveChannelSettings').onclick = function () {
+        post('@Url.Action("SaveChannelSettings", "AdminShop")', {
+            naverClientId: document.getElementById('naverClientId').value,
+            naverClientSecret: document.getElementById('naverClientSecret').value,
+            naverAccessToken: document.getElementById('naverAccessToken').value,
+            naverSellerId: document.getElementById('naverSellerId').value,
+            naverAutoSync: document.getElementById('naverAutoSync').checked ? 'true' : 'false',
+            clearNaverSecret: document.getElementById('clearNaverSecret').checked ? 'true' : 'false',
+            clearNaverToken: document.getElementById('clearNaverToken').checked ? 'true' : 'false',
+            kakaoRestKey: document.getElementById('kakaoRestKey').value,
+            kakaoAdminKey: document.getElementById('kakaoAdminKey').value,
+            kakaoAccessToken: document.getElementById('kakaoAccessToken').value,
+            kakaoAutoSync: document.getElementById('kakaoAutoSync').checked ? 'true' : 'false',
+            clearKakaoRest: document.getElementById('clearKakaoRest').checked ? 'true' : 'false',
+            clearKakaoAdmin: document.getElementById('clearKakaoAdmin').checked ? 'true' : 'false',
+            clearKakaoToken: document.getElementById('clearKakaoToken').checked ? 'true' : 'false',
+            publicBaseUrl: document.getElementById('publicBaseUrl').value
+        }, function (r) {
+            alert(r.message || (r.ok ? '저장됨' : '실패'));
+            if (r.ok) location.reload();
+        });
+    };
+})();
+</script>

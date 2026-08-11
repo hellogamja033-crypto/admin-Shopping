@@ -1,0 +1,245 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=1">
+    <meta name="csrf-token" content="HovMnjzSh3AAaz9CklhB4FMbOq9bjB3u1SmeV57x">
+    <title>감자 쇼핑몰 관리자 로그인</title>
+    <link rel="shortcut icon" href="@Url.Content("~/assets/img/gamja-logo.png")" type="image/png">
+    <link rel="icon" href="@Url.Content("~/assets/img/gamja-logo.png")" type="image/png">
+
+    <link href="@Url.Content("~/assets/css/reset.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/plugins/bootstrap/css/bootstrap.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/all.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/app.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/admin.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/auth-login.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/gamja-admin-theme.css")" rel="stylesheet" />
+
+    <script type="text/javascript" src="@Url.Content("~/assets/js/app.js")"></script>
+    <script src="@Url.Content("~/assets/js/admin.js")"></script>
+    <script src="@Url.Content("~/assets/js/loadingoverlay.js")"></script>
+</head>
+<body class="auth-login-body">
+    <div class="auth-shell">
+        <aside class="auth-shell__hero d-none d-lg-flex">
+            <div class="auth-shell__hero-inner">
+                <span class="auth-shell__badge">감자 쇼핑몰 · SHOP ADMIN</span>
+                <h2 class="auth-shell__title">감자 쇼핑몰 관리자</h2>
+                <p class="auth-shell__lead">상품·주문·회원을 한 화면에서 관리하는 운영자 전용 콘솔입니다.</p>
+                <ul class="auth-shell__features">
+                    <li><i class="fas fa-shopping-bag" aria-hidden="true"></i> 주문·배송·클레임 통합 관리</li>
+                    <li><i class="fas fa-chart-line" aria-hidden="true"></i> 매출·재고·운영 지표 확인</li>
+                    <li><i class="fas fa-shield-alt" aria-hidden="true"></i> 보안 문자로 로그인 보호</li>
+                </ul>
+            </div>
+        </aside>
+
+        <section class="auth-shell__panel">
+            <div class="auth-card">
+                <div class="auth-card__head">
+                    <div class="auth-card__icon auth-card__icon--logo" aria-hidden="true">
+                        <img src="@Url.Content("~/assets/img/gamja-logo.png")" alt="" />
+                    </div>
+                    <h1>감자 쇼핑몰</h1>
+                    <p>관리자 계정으로 로그인하여 운영 업무를 시작하세요.</p>
+                </div>
+
+                <form autocomplete="off">
+                    <div class="auth-field mb-3">
+                        <label class="form-label" for="username">아이디</label>
+                        <input class="form-control form-control-lg" type="text" name="user_id" id="username" placeholder="아이디를 입력하세요" value="" required autofocus autocomplete="off" tabindex="1">
+                    </div>
+                    <div class="auth-field mb-3">
+                        <label class="form-label" for="password">비밀번호</label>
+                        <input class="form-control form-control-lg" type="password" name="password" id="password" placeholder="비밀번호를 입력하세요" value="" required tabindex="2" autocomplete="off">
+                    </div>
+
+                    <div class="auth-captcha mb-4">
+                        <div class="auth-captcha__label">보안 확인</div>
+                        <div class="auth-captcha__row auth-captcha__row--code">
+                            <div class="auth-captcha__code-cell" aria-live="polite">
+                                <span class="auth-captcha__server-code" id="captcha_hint">— — — — — —</span>
+                            </div>
+                            <div class="auth-captcha__refresh-cell">
+                                <button type="button" class="btn-refresh" onclick="getCaptcha()" title="새 숫자 발급" aria-label="보안 숫자 새로고침">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                            <div class="auth-captcha__input-cell">
+                                <input class="form-control auth-captcha__input auth-captcha__input--compact" type="text" name="captcha" id="captcha" required maxlength="6" tabindex="3" placeholder="6자리" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="auth-hp-field" aria-hidden="true">
+                            <label for="login_hp_fax">Fax</label>
+                            <input type="text" name="fax" id="login_hp_fax" value="" tabindex="-1" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-lg auth-btn-login btn_loading btn_prevent" onclick="Login();">로그인</button>
+                    <p class="auth-footer-note">본 시스템은 승인된 운영자만 접근할 수 있습니다.</p>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        window.onload = function () {
+            getCaptcha();
+        }
+        function getCaptcha() {
+            $('#captcha_hint').text('발급 중…');
+            $.post('@Url.Action("IssueLoginCaptcha", "Auth")', function (data) {
+                if (data && data.code) {
+                    $('#captcha_hint').text(data.code);
+                    $('#captcha').val('').focus();
+                } else {
+                    $('#captcha_hint').text('발급 실패');
+                }
+            }).fail(function () {
+                $('#captcha_hint').text('발급 실패');
+            });
+        }
+        function getMerchantName(MERCHANT_CLASS, merchant_class) {
+            let color;
+            switch (merchant_class) {
+                case 0:
+                    color = 'text-danger';
+                    break;
+                case 1:
+                    color = 'text-primary';
+                    break;
+                case 2:
+                    color = 'text-info';
+                    break;
+                case 3:
+                    color = 'text-success';
+                    break;
+                default:
+                    color = 'text-dark';
+                    break;
+            }
+            return `<span class="${color}">[${MERCHANT_CLASS[merchant_class]}]</span>`
+        }
+    </script>
+    <script>
+        var loginReq = false;
+        $(document).ready(function () {
+            localStorage.setItem("choosedNavID", 0);
+            localStorage.setItem("choosedNavStrID", '#nav_0');
+        });
+        $("input").keydown(function (e) {
+            var key = e.which;
+            if (key == 13) {
+                e.preventDefault();
+                if ($.trim($("#username").val()).length <= 0 && $.trim($("#password").val()).length <= 0) {
+                    $("#username").focus();
+                    return;
+                }
+                if ($.trim($("#username").val()).length > 0 && $.trim($("#password").val()).length <= 0) {
+                    $("#password").focus();
+                    return;
+                }
+                if ($.trim($("#username").val()).length <= 0 && $.trim($("#password").val()).length > 0) {
+                    $("#username").focus();
+                    return;
+                }
+                Login();
+            }
+        });
+
+        function Login() {
+            if (loginReq)
+                return;
+
+            var userid = $('#username').val();
+            var userpwd = $('#password').val();
+            var inNum = $('#captcha').val();
+            if (userid == "" || userpwd == "") {
+                Swal.fire("로그인 실패", '<h5 class="my_fontBlack" style="font-size: 18px;">ID와 비밀번호를 입력해 주세요</h5>', "error");
+                return;
+            }
+            var data = {
+                userid: userid,
+                userpwd: userpwd,
+                inNum: inNum,
+                fax: ($('#login_hp_fax').length ? $('#login_hp_fax').val() : '') || ''
+            }
+            $.LoadingOverlay("show");
+
+            loginReq = true;
+            $.ajax({
+                type: "POST",
+                url: "/Auth/LoginFunc",
+                content: "application/json; charset=utf-8",
+                data: data,
+                success: function (response) {
+                    loginReq = false;
+                    if (response == "success") {
+                        window.location.href = "/Shop/DashboardInfo";
+                        return;
+                    }
+                    else if (response == "ErrorCapture") {
+                        $.LoadingOverlay("hide");
+                        Swal.fire("로그인 실패", '<h5 class="my_fontBlack" style="font-size: 18px;">캡쳐 틀림.</h5>', "error");
+                        getCaptcha();
+                    }
+                    else if (response == "NoAgent") {
+                        $.LoadingOverlay("hide");
+                        Swal.fire("로그인 실패", '<h5 class="my_fontBlack" style="font-size: 18px;">아이디/비밀번호가 올바르지 않습니다.</h5>', "error");
+                    }
+                    else if (typeof response === "string" && response.indexOf("error :") === 0) {
+                        $.LoadingOverlay("hide");
+                        Swal.fire("로그인 실패", '<h5 class="my_fontBlack" style="font-size: 15px;">' + response + '</h5>', "error");
+                    }
+                    else if (response == "Blocked") {
+                        $.LoadingOverlay("hide");
+                        Swal.fire("로그인 실패", '<h5 class="my_fontBlack" style="font-size: 18px;">ID가 차단되였습니다.\n운영자에게 문의해주세요</h5>', "error");
+                    }
+                    else if (response == "Deleted") {
+                        $.LoadingOverlay("hide");
+                        Swal.fire("로그인 실패", '<h5 class="my_fontBlack" style="font-size: 18px;">ID가 삭제되였습니다.\n운영자에게 문의해주세요</h5>', "error");
+                    }
+                    else if (response == "Lowlevel") {
+                        $.LoadingOverlay("hide");
+                        Swal.fire("로그인 실패", '<h5 class="my_fontBlack" style="font-size: 18px;">접근 권한이 없습니다.\n운영자에게 문의해주세요</h5>', "error");
+                    }
+                    else {
+                        $.LoadingOverlay("hide");
+                        Swal.fire("로그인 실패", '<h5 class="my_fontBlack" style="font-size: 18px;">아이디/비번이 틀렷습니다. 다시 입력해주세요</h5>', "error");
+                    }
+
+                },
+                error: function (xhr) {
+                    loginReq = false;
+                    $.LoadingOverlay("hide");
+                    if (xhr.status === 401) {
+                        Swal.fire("로그인 실패", '<h5 class="my_fontBlack" style="font-size: 18px;">아이디나 비밀번호가 바르지 않습니다</h5>', "error");
+                        return;
+                    }
+                },
+            });
+        }
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const headings = document.querySelectorAll('h2');
+            headings.forEach(function (heading) {
+                const h1 = document.createElement('h1');
+
+                for (let i = 0; i < heading.attributes.length; i++) {
+                    const attr = heading.attributes[i];
+                    h1.setAttribute(attr.name, attr.value);
+                }
+
+                h1.innerHTML = heading.innerHTML;
+                heading.parentNode.replaceChild(h1, heading);
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,211 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>OS별 통계분석</h1>
+<script>
+jQuery(function($){
+    $.datepicker.regional["ko"] = {
+        closeText: "닫기",
+        prevText: "이전달",
+        nextText: "다음달",
+        currentText: "오늘",
+        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
+        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
+        dayNames: ["일","월","화","수","목","금","토"],
+        dayNamesShort: ["일","월","화","수","목","금","토"],
+        dayNamesMin: ["일","월","화","수","목","금","토"],
+        weekHeader: "Wk",
+        dateFormat: "yymmdd",
+        firstDay: 0,
+        isRTL: false,
+        showMonthAfterYear: true,
+        yearSuffix: ""
+    };
+	$.datepicker.setDefaults($.datepicker.regional["ko"]);
+});
+</script>
+<h2>통계검색</h2>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="os">
+<div class="tbl_frm01">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">기간검색</th>
+		<td>
+			<label for="fr_date" class="sound_only">시작일</label>
+<input type="text" name="fr_date" value="2026-01-16" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
+ ~ 
+<label for="to_date" class="sound_only">종료일</label>
+<input type="text" name="to_date" value="2026-01-16" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
+<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"></span>		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<div class="btn_confirm">
+	<input type="submit" value="검색" class="btn_medium">
+</div>
+</form>
+
+<script>
+$(function(){
+	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
+	$("#fr_date,#to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99", maxDate: "+0d" });
+});
+</script>
+
+<div class="local_ov mart30">
+	총 접속자수 : <b class="fc_red">134</b>건 접속
+</div>
+
+<div class="tbl_head01">
+	<table>
+	<colgroup>
+		<col class="w60">
+		<col class="w200">
+		<col>
+		<col class="w80">
+		<col class="w80">	
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col">순위</th>
+		<th scope="col">OS</th>
+		<th scope="col">그래프</th>
+		<th scope="col">접속자수</th>
+		<th scope="col">비율(%)</th>
+	</tr>
+	</thead>
+	<tfoot>
+	<tr>
+		<td colspan="3"><strong>합계</strong></td>
+		<td><strong>134</strong></td>
+		<td><strong>100</strong></td>
+	</tr>
+	</tfoot>
+	<tbody class="list">
+		<tr class="list1">
+		<td>1</td>
+		<td class="tal">Robot</td>
+		<td class="tal">
+			<div class="graph">
+				<span class="bar" style="width:67.2%"></span>
+			</div>
+		</td>
+		<td>90</td>
+		<td>67.2</td>
+	</tr>
+		<tr class="list0">
+		<td>2</td>
+		<td class="tal">Mozilla</td>
+		<td class="tal">
+			<div class="graph">
+				<span class="bar" style="width:12.7%"></span>
+			</div>
+		</td>
+		<td>17</td>
+		<td>12.7</td>
+	</tr>
+		<tr class="list1">
+		<td>3</td>
+		<td class="tal">Linux</td>
+		<td class="tal">
+			<div class="graph">
+				<span class="bar" style="width:11.2%"></span>
+			</div>
+		</td>
+		<td>15</td>
+		<td>11.2</td>
+	</tr>
+		<tr class="list0">
+		<td>4</td>
+		<td class="tal">MAC</td>
+		<td class="tal">
+			<div class="graph">
+				<span class="bar" style="width:3.7%"></span>
+			</div>
+		</td>
+		<td>5</td>
+		<td>3.7</td>
+	</tr>
+		<tr class="list1">
+		<td>5</td>
+		<td class="tal">Vista</td>
+		<td class="tal">
+			<div class="graph">
+				<span class="bar" style="width:1.5%"></span>
+			</div>
+		</td>
+		<td>2</td>
+		<td>1.5</td>
+	</tr>
+		<tr class="list0">
+		<td>6</td>
+		<td class="tal">Phone</td>
+		<td class="tal">
+			<div class="graph">
+				<span class="bar" style="width:0.7%"></span>
+			</div>
+		</td>
+		<td>1</td>
+		<td>0.7</td>
+	</tr>
+		<tr class="list0">
+		<td></td>
+		<td class="tal">Windows7</td>
+		<td class="tal">
+			<div class="graph">
+				<span class="bar" style="width:0.7%"></span>
+			</div>
+		</td>
+		<td>1</td>
+		<td>0.7</td>
+	</tr>
+		<tr class="list0">
+		<td></td>
+		<td class="tal">XP</td>
+		<td class="tal">
+			<div class="graph">
+				<span class="bar" style="width:0.7%"></span>
+			</div>
+		</td>
+		<td>1</td>
+		<td>0.7</td>
+	</tr>
+		<tr class="list0">
+		<td></td>
+		<td class="tal">2003</td>
+		<td class="tal">
+			<div class="graph">
+				<span class="bar" style="width:0.7%"></span>
+			</div>
+		</td>
+		<td>1</td>
+		<td>0.7</td>
+	</tr>
+		<tr class="list0">
+		<td></td>
+		<td class="tal">기타</td>
+		<td class="tal">
+			<div class="graph">
+				<span class="bar" style="width:0.7%"></span>
+			</div>
+		</td>
+		<td>1</td>
+		<td>0.7</td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+</div>

@@ -1,0 +1,247 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>브랜드 관리</h1>
+	
+<h2>브랜드 등록</h2>
+<form name="fbrandlist2" id="fbrandlist2" action="admin/goods/goods_brand_form_update.php" method="post" enctype="MULTIPART/FORM-DATA">
+<input type="hidden" name="q1" value="code=brand_list">
+<input type="hidden" name="page" value="1">
+<div class="tbl_frm01">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">브랜드명 (KOR)</th>
+		<td>
+			<input type="text" name="br_name" required="" class="required frm_input w200" style="background-position: right top; background-repeat: no-repeat;">
+			<span class="fc_197">예시) 아르마니 익스체인지</span>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">브랜드명 (ENG)</th>
+		<td>
+			<input type="text" name="br_name_eng" class="frm_input w200">
+			<span class="fc_197">예시) Armani Exchange</span>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">브랜드로고</th>
+		<td>
+			<input type="file" name="br_logo" id="br_logo">
+			<span class="fc_197">사이즈(128픽셀 * 40픽셀)</span>
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<div class="btn_confirm">
+	<input type="submit" value="추가" class="btn_medium green">
+</div>
+</form>
+
+<h2>기본검색</h2>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="brand_list">
+<div class="tbl_frm01">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">검색어</th>
+		<td>
+			<select name="sfl">
+				<option value="br_name">브랜드명 (KOR)</option>
+				<option value="br_name_eng">브랜드명 (ENG)</option>
+				<option value="mb_id">회원ID</option>
+			</select>
+			<input type="text" name="stx" value="" class="frm_input" size="30">
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<div class="btn_confirm">
+	<input type="submit" value="검색" class="btn_medium">
+	<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+</div>
+</form>
+
+<form name="fbrandlist" id="fbrandlist" method="post" action="admin/goods/goods_brand_list_update.php" onsubmit="return fbrandlist_submit(this);">
+<input type="hidden" name="q1" value="code=brand_list">
+<input type="hidden" name="page" value="1">
+
+<div class="local_ov mart30">
+	전체 : <b class="fc_red">8</b> 건 조회
+</div>
+<div class="local_frm01">
+	<input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
+<div class="tbl_head01">
+	<table>
+	<colgroup>
+		<col class="w50">
+		<col class="w50">
+		<col>
+		<col>
+		<col class="w130">
+		<col class="w80">
+		<col class="w110">
+		<col class="w60">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
+		<th scope="col">번호</th>
+		<th scope="col"><a href="admin/goods.php?code=brand_list&amp;page=&amp;filed=br_name&amp;orderby=asc">브랜드명 (KOR)</a></th>
+		<th scope="col"><a href="admin/goods.php?code=brand_list&amp;page=&amp;filed=br_name_eng&amp;orderby=asc">브랜드명 (ENG)</a></th>
+		<th scope="col"><a href="admin/goods.php?code=brand_list&amp;page=&amp;filed=mb_id&amp;orderby=asc">회원ID</a></th>
+		<th scope="col">상품수</th>
+		<th scope="col">바로가기</th>
+		<th scope="col">관리</th>
+	</tr>
+	</thead>
+	<tbody class="list">
+	<tr class="list0">
+		<td>
+			<input type="hidden" name="br_id[0]" value="8">
+			<input type="checkbox" name="chk[]" value="0">
+		</td>
+		<td>8</td>
+		<td><input type="text" name="br_name[0]" value="테스트 기업" class="frm_input"></td>
+		<td><input type="text" name="br_name_eng[0]" value="TEST" class="frm_input"></td>
+		<td>admin</td>
+		<td>0</td>
+		<td><a href="shop/brandlist.php?br_id=8" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
+		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=8&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="br_id[1]" value="7">
+			<input type="checkbox" name="chk[]" value="1">
+		</td>
+		<td>7</td>
+		<td><input type="text" name="br_name[1]" value="테스트 기업" class="frm_input"></td>
+		<td><input type="text" name="br_name_eng[1]" value="TEST" class="frm_input"></td>
+		<td>admin</td>
+		<td>0</td>
+		<td><a href="shop/brandlist.php?br_id=7" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
+		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=7&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="br_id[2]" value="6">
+			<input type="checkbox" name="chk[]" value="2">
+		</td>
+		<td>6</td>
+		<td><input type="text" name="br_name[2]" value="테스트 기업" class="frm_input"></td>
+		<td><input type="text" name="br_name_eng[2]" value="TEST" class="frm_input"></td>
+		<td>admin</td>
+		<td>0</td>
+		<td><a href="shop/brandlist.php?br_id=6" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
+		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=6&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="br_id[3]" value="5">
+			<input type="checkbox" name="chk[]" value="3">
+		</td>
+		<td>5</td>
+		<td><input type="text" name="br_name[3]" value="테스트 기업" class="frm_input"></td>
+		<td><input type="text" name="br_name_eng[3]" value="TEST" class="frm_input"></td>
+		<td>admin</td>
+		<td>0</td>
+		<td><a href="shop/brandlist.php?br_id=5" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
+		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=5&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="br_id[4]" value="4">
+			<input type="checkbox" name="chk[]" value="4">
+		</td>
+		<td>4</td>
+		<td><input type="text" name="br_name[4]" value="테스트 기업" class="frm_input"></td>
+		<td><input type="text" name="br_name_eng[4]" value="TEST" class="frm_input"></td>
+		<td>admin</td>
+		<td>0</td>
+		<td><a href="shop/brandlist.php?br_id=4" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
+		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=4&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="br_id[5]" value="3">
+			<input type="checkbox" name="chk[]" value="5">
+		</td>
+		<td>3</td>
+		<td><input type="text" name="br_name[5]" value="테스트 기업" class="frm_input"></td>
+		<td><input type="text" name="br_name_eng[5]" value="TEST" class="frm_input"></td>
+		<td>admin</td>
+		<td>0</td>
+		<td><a href="shop/brandlist.php?br_id=3" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
+		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=3&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="br_id[6]" value="2">
+			<input type="checkbox" name="chk[]" value="6">
+		</td>
+		<td>2</td>
+		<td><input type="text" name="br_name[6]" value="테스트 기업" class="frm_input"></td>
+		<td><input type="text" name="br_name_eng[6]" value="TEST" class="frm_input"></td>
+		<td>admin</td>
+		<td>0</td>
+		<td><a href="shop/brandlist.php?br_id=2" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
+		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=2&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="br_id[7]" value="1">
+			<input type="checkbox" name="chk[]" value="7">
+		</td>
+		<td>1</td>
+		<td><input type="text" name="br_name[7]" value="테스트 기업" class="frm_input"></td>
+		<td><input type="text" name="br_name_eng[7]" value="TEST" class="frm_input"></td>
+		<td>admin</td>
+		<td>0</td>
+		<td><a href="shop/brandlist.php?br_id=1" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
+		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=1&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+<div class="local_frm02">
+	<input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
+</form>
+
+
+<script>
+function fbrandlist_submit(f)
+{
+    if(!is_checked("chk[]")) {
+        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
+        return false;
+    }
+
+    if(document.pressed == "선택삭제") {
+        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
+            return false;
+        }
+    }
+
+    return true;
+}
+</script>
+</div>

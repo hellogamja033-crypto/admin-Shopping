@@ -1,0 +1,364 @@
+@using AdminPanel.Common
+@using Newtonsoft.Json
+@using System.Collections.Generic
+@{
+    ViewBag.Title = "카테고리 순위";
+    ViewBag.pTitle = "카테고리 순위";
+    ViewBag.pageTitle = "카테고리 순위";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var ready = ViewBag.CatalogReady as bool? ?? false;
+    var cats = ViewBag.Categories as List<ShopCatalogHelper.CategoryRow>
+        ?? new List<ShopCatalogHelper.CategoryRow>();
+    var mngUrl = Url.Action("Index", "Category_Management", new { page = "Category_Management" });
+}
+<div class="s_wrap catr">
+    <div class="catr-head">
+        <div>
+            <h1>카테고리 순위</h1>
+            <p class="catr-desc">각 열에서 ▲▼로 순서를 바꾸고, <strong>추가</strong>로 그 단계에 분류를 바로 등록합니다. (상위·차수는 고정)</p>
+        </div>
+        <a class="catr-link" href="@mngUrl">← 카테고리 관리</a>
+    </div>
+
+    @if (TempData["CatalogMessage"] != null)
+    {
+        <script>alert(@Html.Raw(JsonConvert.SerializeObject(TempData["CatalogMessage"])));</script>
+    }
+
+    @if (!ready)
+    {
+        <div class="catr-empty catr-empty--err">shop_category 테이블이 없습니다.</div>
+    }
+    else
+    {
+        <div class="catr-tips">
+            <span>최대 5차</span>
+            <span>추가 = 해당 열 단계로 등록</span>
+            <span>상위·차수 변경 불가</span>
+        </div>
+
+        <div class="catr-layout">
+            <div class="catr-grid catr-grid--5" id="catr_grid">
+                @for (var lv = 1; lv <= 5; lv++)
+                {
+                    <section class="catr-col" data-level="@lv">
+                        <header class="catr-col-h">
+                            <strong>@lv 차 분류</strong>
+                            <small class="catr_parent_label" id="catr_label_@lv">@(lv == 1 ? "최상위" : "상위 선택 필요")</small>
+                        </header>
+                        <ul class="catr-list" id="catr_list_@lv"></ul>
+                        <div class="catr-col-actions">
+                            <button type="button" class="btn_small catr-move-btn catr-up" data-level="@lv">▲</button>
+                            <button type="button" class="btn_small catr-move-btn catr-down" data-level="@lv">▼</button>
+                            <button type="button" class="btn_small catr-add-btn" data-level="@lv">+ 추가</button>
+                        </div>
+                    </section>
+                }
+            </div>
+
+            <aside class="catr-side" id="catr_side">
+                <div class="catr-panel" id="catr_add_panel">
+                    <h3>새 카테고리</h3>
+                    <div class="catr-fixed">
+                        <div class="catr-fixed-row">
+                            <span class="catr-fixed-k">등록 차수</span>
+                            <strong id="catr_add_depth_label">—</strong>
+                        </div>
+                        <div class="catr-fixed-row">
+                            <span class="catr-fixed-k">상위 분류</span>
+                            <strong id="catr_add_parent_label">—</strong>
+                        </div>
+                        <p class="catr-hint">분류·차수는 선택한 열 기준으로 고정됩니다. 변경할 수 없습니다.</p>
+                    </div>
+                    <input type="hidden" id="catr_add_parent_id" value="" />
+                    <input type="hidden" id="catr_add_level" value="" />
+
+                    <label class="catr-label" for="catr_add_name">이름</label>
+                    <input type="text" id="catr_add_name" class="frm_input" maxlength="100" placeholder="예: 신선식품" />
+                    <label class="catr-label" for="catr_add_slug">URL slug <small>(선택)</small></label>
+                    <input type="text" id="catr_add_slug" class="frm_input" maxlength="80" placeholder="비우면 자동" />
+                    <label class="catr-label" for="catr_add_icon">아이콘 <small>(선택)</small></label>
+                    <input type="file" id="catr_add_icon" class="frm_input" accept=".png,.jpg,.jpeg,.gif,.webp,image/*" />
+                    <div class="catr-panel-btns">
+                        <button type="button" class="btn_medium green" id="catr_btn_add_save">등록</button>
+                    </div>
+                </div>
+
+                <div class="catr-panel catr-panel--idle" id="catr_idle_hint">
+                    <p>왼쪽 열에서 <strong>+ 추가</strong>를 누르면<br />이 자리에 등록 폼이 열립니다.</p>
+                    <p class="catr-hint">2~5차는 바로 왼쪽 열에서 상위를 먼저 선택하세요.</p>
+                </div>
+            </aside>
+        </div>
+    }
+</div>
+
+@if (ready)
+{
+<style>
+.catr-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px;}
+.catr-head h1{margin:0 0 4px;font-size:1.35rem;}
+.catr-desc{margin:0;color:#64748b;font-size:.9rem;max-width:620px;line-height:1.45;}
+.catr-link{color:#0f766e;font-weight:600;text-decoration:none;font-size:.9rem;}
+.catr-tips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.catr-tips span{background:#f1f5f9;color:#475569;border-radius:999px;padding:4px 10px;font-size:.78rem;}
+.catr-layout{display:grid;grid-template-columns:1fr;gap:16px;}
+@@media(min-width:1100px){.catr-layout{grid-template-columns:minmax(0,1fr) 280px;align-items:start;}}
+.catr-grid{display:grid;gap:10px;}
+.catr-grid--5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+@@media(min-width:1200px){.catr-grid--5{grid-template-columns:repeat(5,minmax(0,1fr));}}
+.catr-col{background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-height:320px;}
+.catr-col.is-add-target{box-shadow:0 0 0 2px #99f6e4;}
+.catr-col-h{padding:12px 12px;border-bottom:1px solid #f1f5f9;background:#f8fafc;}
+.catr-col-h strong{display:block;font-size:.92rem;color:#0f172a;}
+.catr-col-h small{color:#94a3b8;font-size:.72rem;display:block;margin-top:2px;line-height:1.3;}
+.catr-list{list-style:none;margin:0;padding:8px;flex:1;overflow:auto;max-height:360px;}
+.catr-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;}
+.catr-item:hover{background:#f8fafc;}
+.catr-item.is-selected{background:#ecfdf5;border-color:#99f6e4;}
+.catr-item.is-hidden{opacity:.5;}
+.catr-ord{width:24px;height:24px;border-radius:6px;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;}
+.catr-item.is-selected .catr-ord{background:#0d9488;color:#fff;}
+.catr-item-body{min-width:0;flex:1;}
+.catr-item-body strong{display:block;font-size:.82rem;color:#0f172a;word-break:keep-all;}
+.catr-item-body span{font-size:.68rem;color:#94a3b8;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.catr-col-actions{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-top:1px solid #f1f5f9;background:#fafafa;}
+.s_wrap .catr-col-actions .btn_small,
+#wrapper .catr-col-actions .btn_small{
+  min-width:32px !important;padding:0.35rem 0.55rem !important;
+  margin-left:0 !important;box-shadow:none !important;
+  border:1px solid transparent !important;filter:none !important;background-image:none !important;
+}
+.s_wrap .catr-col-actions .catr-move-btn,
+#wrapper .catr-col-actions .catr-move-btn{
+  background:#eef2ff !important;color:#4338ca !important;border-color:#c7d2fe !important;
+}
+.s_wrap .catr-col-actions .catr-move-btn:hover,
+#wrapper .catr-col-actions .catr-move-btn:hover{
+  background:#e0e7ff !important;color:#3730a3 !important;filter:none !important;
+}
+.s_wrap .catr-col-actions .catr-add-btn,
+#wrapper .catr-col-actions .catr-add-btn{
+  background:#ecfdf5 !important;color:#047857 !important;border-color:#a7f3d0 !important;
+  margin-left:auto !important;
+}
+.s_wrap .catr-col-actions .catr-add-btn:hover,
+#wrapper .catr-col-actions .catr-add-btn:hover{
+  background:#d1fae5 !important;color:#065f46 !important;filter:none !important;
+}
+.catr-empty{padding:24px 8px;text-align:center;color:#94a3b8;font-size:.82rem;}
+.catr-empty--err{background:#fef2f2;color:#b91c1c;border-radius:8px;border:1px solid #fecaca;}
+.catr-side .catr-panel{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px;position:sticky;top:12px;}
+.catr-panel h3{margin:0 0 12px;font-size:1rem;}
+.catr-fixed{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:12px;}
+.catr-fixed-row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:6px;}
+.catr-fixed-row:last-of-type{margin-bottom:0;}
+.catr-fixed-k{font-size:.75rem;color:#64748b;flex-shrink:0;}
+.catr-fixed-row strong{font-size:.85rem;color:#0f172a;text-align:right;word-break:keep-all;}
+.catr-label{display:block;margin:10px 0 4px;font-size:.8rem;font-weight:600;color:#475569;}
+.catr-hint{margin:8px 0 0;font-size:.75rem;color:#94a3b8;line-height:1.4;}
+.catr-panel .frm_input{width:100%;box-sizing:border-box;}
+.catr-panel-btns{display:flex;gap:8px;margin-top:14px;}
+.catr-panel--idle{text-align:center;color:#64748b;font-size:.9rem;line-height:1.55;}
+.catr-panel--idle p{margin:0 0 8px;}
+.catr-toast{position:fixed;right:20px;bottom:24px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:8px;font-size:.88rem;z-index:9999;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;}
+.catr-toast.show{opacity:1;transform:none;}
+</style>
+<script>
+(function () {
+    var urlMove = '@Url.Action("CatalogMoveCategoryAjax", "AdminShop")';
+    var urlAdd = '@Url.Action("CatalogAddCategoryAjax", "AdminShop")';
+    var categories = @Html.Raw(JsonConvert.SerializeObject(cats)) || [];
+    var selected = { 1: null, 2: null, 3: null, 4: null, 5: null };
+    var addLevel = null;
+    var $toast = $('<div class="catr-toast"></div>').appendTo('body');
+    var toastTimer = null;
+
+    function esc(s) { return $('<div/>').text(s == null ? '' : String(s)).html(); }
+    function toast(msg) {
+        if (!msg) return;
+        $toast.text(msg).addClass('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $toast.removeClass('show'); }, 2000);
+    }
+    function findById(id) {
+        for (var i = 0; i < categories.length; i++) if (categories[i].id === id) return categories[i];
+        return null;
+    }
+    function childrenOf(pid) {
+        return categories.filter(function (c) {
+            if (pid == null || pid === undefined)
+                return c.parent_id == null || c.parent_id === undefined;
+            return c.parent_id != null && Number(c.parent_id) === Number(pid);
+        }).sort(function (a, b) {
+            if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+            return a.id - b.id;
+        });
+    }
+
+    function renderList(level, rows, selectedId) {
+        var $ul = $('#catr_list_' + level);
+        $ul.empty();
+        if (!rows.length) {
+            $ul.append('<li class="catr-empty">' + (level === 1 ? '등록된 1차가 없습니다.' : '하위 분류가 없습니다.') + '</li>');
+            return;
+        }
+        for (var i = 0; i < rows.length; i++) {
+            var c = rows[i];
+            var cls = 'catr-item' + (selectedId === c.id ? ' is-selected' : '') + (!c.is_visible ? ' is-hidden' : '');
+            $ul.append(
+                '<li class="' + cls + '" data-id="' + esc(c.id) + '" data-level="' + level + '">' +
+                '<span class="catr-ord">' + (i + 1) + '</span>' +
+                '<div class="catr-item-body"><strong>' + esc(c.name) + '</strong>' +
+                '<span>/category/' + esc(c.slug || '') + '</span></div></li>'
+            );
+        }
+    }
+
+    function renderAll() {
+        for (var lv = 1; lv <= 5; lv++) {
+            var parentId = lv === 1 ? null : selected[lv - 1];
+            var rows = (lv === 1) ? childrenOf(null) : (parentId != null ? childrenOf(parentId) : []);
+            if (selected[lv] != null && !rows.some(function (x) { return x.id === selected[lv]; }))
+                selected[lv] = null;
+            if (lv === 1 && selected[1] == null && rows.length)
+                selected[1] = rows[0].id;
+
+            if (lv === 1) $('#catr_label_1').text('최상위');
+            else {
+                var p = parentId != null ? findById(parentId) : null;
+                $('#catr_label_' + lv).text(p ? ('「' + p.name + '」하위') : '상위 선택 필요');
+            }
+        }
+        for (var lv2 = 1; lv2 <= 5; lv2++) {
+            var pid2 = lv2 === 1 ? null : selected[lv2 - 1];
+            var rows2 = (lv2 === 1) ? childrenOf(null) : (pid2 != null ? childrenOf(pid2) : []);
+            if (lv2 === 1 && selected[1] != null && !rows2.some(function (x) { return x.id === selected[1]; }))
+                selected[1] = rows2.length ? rows2[0].id : null;
+            if (lv2 > 1 && selected[lv2] != null && !rows2.some(function (x) { return x.id === selected[lv2]; }))
+                selected[lv2] = null;
+            if (lv2 > 1) {
+                var p2 = pid2 != null ? findById(pid2) : null;
+                $('#catr_label_' + lv2).text(p2 ? ('「' + p2.name + '」하위') : '상위 선택 필요');
+            }
+            renderList(lv2, rows2, selected[lv2]);
+        }
+        $('.catr-col').removeClass('is-add-target');
+        if (addLevel) $('.catr-col[data-level="' + addLevel + '"]').addClass('is-add-target');
+    }
+
+    function showIdle() {
+        addLevel = null;
+        $('#catr_add_panel').hide();
+        $('#catr_idle_hint').show();
+        $('.catr-col').removeClass('is-add-target');
+    }
+
+    function openAddForm(level) {
+        // level N 추가 = parent는 level N-1 선택값 (1차면 parent 없음)
+        if (level < 1 || level > 5) return;
+        if (level >= 2) {
+            var parentSel = selected[level - 1];
+            if (parentSel == null) {
+                alert((level - 1) + '차 분류를 먼저 선택해 주세요.\n선택한 항목의 하위로 ' + level + '차가 추가됩니다.');
+                return;
+            }
+        }
+        addLevel = level;
+        var parentId = level === 1 ? '' : String(selected[level - 1]);
+        var parentName = '없음 (최상위 1차)';
+        if (level >= 2) {
+            var p = findById(selected[level - 1]);
+            parentName = p ? (p.name + ' (id ' + p.id + ')') : ('id ' + selected[level - 1]);
+        }
+        $('#catr_add_level').val(String(level));
+        $('#catr_add_parent_id').val(parentId);
+        $('#catr_add_depth_label').text(level + '차 (고정)');
+        $('#catr_add_parent_label').text(parentName);
+        $('#catr_add_name').val('');
+        $('#catr_add_slug').val('');
+        $('#catr_add_icon').val('');
+        $('#catr_idle_hint').hide();
+        $('#catr_add_panel').show();
+        renderAll();
+        $('#catr_add_name').focus();
+        if (window.matchMedia('(max-width:1099px)').matches) {
+            var el = document.getElementById('catr_add_panel');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function moveSelected(level, direction) {
+        var id = selected[level];
+        if (id == null) {
+            alert(level + '차 항목을 선택해 주세요.');
+            return;
+        }
+        $.ajax({
+            url: urlMove, type: 'POST', data: { id: id, direction: direction }, dataType: 'json',
+            success: function (data) {
+                if (!data || !data.ok) { alert((data && data.message) ? data.message : '순위 변경 실패'); return; }
+                categories = data.categories || categories;
+                renderAll();
+                toast('순서가 저장되었습니다');
+            },
+            error: function () { alert('통신 오류'); }
+        });
+    }
+
+    $(document).on('click', '.catr-item', function () {
+        var id = parseInt($(this).data('id'), 10);
+        var level = parseInt($(this).data('level'), 10);
+        selected[level] = id;
+        for (var d = level + 1; d <= 5; d++) selected[d] = null;
+        // 추가 폼이 열려 있고 상위가 바뀌면 폼의 고정 상위도 갱신
+        if (addLevel != null && addLevel === level + 1) openAddForm(addLevel);
+        else if (addLevel != null && addLevel > level + 1) showIdle();
+        else renderAll();
+    });
+    $(document).on('click', '.catr-up', function () { moveSelected(parseInt($(this).data('level'), 10), 'up'); });
+    $(document).on('click', '.catr-down', function () { moveSelected(parseInt($(this).data('level'), 10), 'down'); });
+    $(document).on('click', '.catr-add-btn', function () { openAddForm(parseInt($(this).data('level'), 10)); });
+
+    $('#catr_btn_add_save').on('click', function () {
+        var level = parseInt($('#catr_add_level').val(), 10);
+        var name = ($('#catr_add_name').val() || '').trim();
+        if (!level || level < 1) { alert('추가할 열을 다시 선택해 주세요.'); return; }
+        if (!name) { alert('이름을 입력하세요.'); return; }
+        if (level >= 2 && !$('#catr_add_parent_id').val()) {
+            alert('상위 분류가 없습니다. ' + (level - 1) + '차를 선택 후 다시 추가해 주세요.');
+            return;
+        }
+        var fd = new FormData();
+        fd.append('parentId', $('#catr_add_parent_id').val() || '');
+        fd.append('name', name);
+        fd.append('slug', ($('#catr_add_slug').val() || '').trim());
+        var f = $('#catr_add_icon')[0].files;
+        if (f && f.length) fd.append('iconFile', f[0]);
+        $.ajax({
+            url: urlAdd, type: 'POST', data: fd,
+            processData: false, contentType: false, dataType: 'json',
+            success: function (data) {
+                if (!data || !data.ok) { alert((data && data.message) ? data.message : '등록 실패'); return; }
+                categories = data.categories || categories;
+                toast(data.message || '등록되었습니다');
+                $('#catr_add_name').val('');
+                $('#catr_add_slug').val('');
+                $('#catr_add_icon').val('');
+                renderAll();
+                // 새로 추가된 항목을 해당 열에서 선택
+                var rows = level === 1 ? childrenOf(null) : childrenOf(selected[level - 1]);
+                if (rows.length) selected[level] = rows[rows.length - 1].id;
+                renderAll();
+            },
+            error: function () { alert('통신 오류'); }
+        });
+    });
+
+    $('#catr_add_panel').hide();
+    $('#catr_idle_hint').show();
+    renderAll();
+})();
+</script>
+}

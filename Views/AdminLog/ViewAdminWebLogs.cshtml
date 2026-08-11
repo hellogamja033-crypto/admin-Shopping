@@ -1,0 +1,133 @@
+﻿@{
+    ViewBag.Title = "관리자 로그";
+    ViewBag.pTitle = "관리자 페이지 로그";
+    ViewBag.pageTitle = "관리자 로그";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!-- Responsive Table css -->
+<link href="~/Content/laypage.css" rel="stylesheet" type="text/css" />
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-centered table-nowrap table-hover">
+                        <thead class="thead-light">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">처리내용</th>
+                                <th scope="col">계정</th>
+                                <th scope="col">유저이름</th>
+                                <th scope="col">아이피</th>
+                                <th scope="col">비고</th>
+                                <th scope="col">날짜</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyAdminWebLog"></tbody>
+                    </table>
+                </div>
+
+                <div id="pager_Log" class="pull-left"></div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT -->
+<script src="~/assets/libs/jquery/jquery.min.js"></script>
+<script src="~/assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="~/assets/libs/metismenu/metisMenu.min.js"></script>
+<script src="~/assets/libs/simplebar/simplebar.min.js"></script>
+<script src="~/assets/libs/node-waves/waves.min.js"></script>
+<script src="~/assets/js/lang/jquery.multiLanguage.js"></script>
+
+<script src="~/scripts/loadingoverlay.min.js"></script>
+<!-- App js -->
+<script src="~/assets/js/app.js"></script>
+
+<script src="~/Content/laypage.js"></script>
+<script>
+    var pageIndex = 0,
+    pageSize = 20;
+
+    Search(0);
+
+    function pageselectCallback(a) {
+        Search(a)
+    }
+    function numPages(a, b) {
+        return Math.ceil(a / b)
+    }
+
+    function Search(pageIndex) {
+        $.LoadingOverlay("show", { background: "rgba(42, 48, 66, 0.5)", imageColor: "#556ee6", imageResizeFactor: 0.5 });
+
+        var data = {
+            pageIndex: pageIndex + 1,
+            pageCount: pageSize
+        }
+        $.ajax({
+            type: "POST",
+            url: "/AdminLog/GetAdminWebLogs",
+            content: "application/json; charset=utf-8",
+            data: data,
+            success: function (d) {
+                $('#tbodyAdminWebLog').text("");
+                var jsondata = $.parseJSON(d);
+                if (jsondata == null) {
+                    Swal.fire({ title: '자료가 없습니다!', confirmButtonColor: '#556ee6', });
+                    
+                    return;
+                }
+
+                if (jsondata["error"] != "") {
+                    Swal.fire({ title: jsondata["error"], confirmButtonColor: '#556ee6', });
+                    
+                    return;
+                }
+                if (jsondata["webLogs"] == null || jsondata["webLogs"].length == 0) {
+                    Swal.fire({ title: '자료가 없습니다!', confirmButtonColor: '#556ee6', });
+                    
+                    return;
+                }
+
+                for (var i = 0; i < jsondata["webLogs"].length; i++) {
+                    var row = jsondata["webLogs"][i];
+
+                    var tblData = '<tr><td>' +  (i+1) + "</td><td>" + row.action + '</td><td>' + row.account + '</td><td>' +
+                        row.username + '</td><td>' + row.ip + '</td><td>' + row.description + '</td><td>' + convertServerUTCToClient9(row.timestamp) + "</td></tr>";
+                    $('#tbodyAdminWebLog').append(tblData.replace(/null/gi, "N/A"));
+                }
+                var c = jsondata["nCount"];
+                laypage({
+                    cont: "pager_Log",
+                    pages: numPages(c, pageSize),
+                    skip: !0,
+                    skin: "#556ee6",
+                    first: 1,
+                    last: numPages(c, pageSize),
+                    prev: "<",
+                    next: ">",
+                    curr: pageIndex + 1,
+                    groups: 5,
+                    jump: function (a, b) {
+                        b || pageselectCallback(a.curr - 1)
+                    }
+                })
+                
+            },
+            error: function (xhr) {
+                
+                if (xhr.status === 401) {
+                    window.location.href = "/Account/Login";
+                    return;
+                }
+            },
+        });
+    }
+</script>
+
+
+

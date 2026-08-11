@@ -1,0 +1,435 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+    <div id="content">
+<div class="s_wrap">
+            <h1>통합 배너관리(모바일)</h1>
+
+            <div class="information">
+                <h4>코드검색</h4>
+                <div class="content">
+            <form name="fsearch" id="fsearch" method="get">
+                <input type="hidden" name="code" value="mbanner_list">
+                <div class="tbl_frm01 mart10">
+                    <table>
+                        <colgroup>
+                            <col class="w100">
+                            <col>
+                        </colgroup>
+                        <tbody>
+                            <tr>
+                                <th scope="row">노출위치</th>
+                                <td>
+                                    <select name="sca">
+                                        <option value="" selected="selected">전체</option>
+                                        <option value="0">[롤링] 메인 슬라이드</option>
+                                        <option value="1">[고정] 최상단 배너</option>
+                                        <option value="3">[고정] 메인 &gt; 카테고리 베스트 하단 &gt; 좌측</option>
+                                        <option value="4">[고정] 메인 &gt; 카테고리 베스트 하단 &gt; 가운데</option>
+                                        <option value="5">[고정] 메인 &gt; 카테고리 베스트 하단 &gt; 우측</option>
+                                        <option value="6">[고정] 메인 &gt; 첫번째 상품 리스트 하단배너</option>
+                                        <option value="7">[고정] 메인 &gt; 두번째 상품 리스트 하단배너</option>
+                                        <option value="90">[연속] 우측하단 고정 아이콘 퀵메뉴 &gt; 상단으로 연속배너 (자동 동그라미 아이콘)</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="btn_confirm">
+                    <input type="submit" value="검색" class="btn_medium">
+                    <input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+                </div>
+            </form>
+                </div>
+            </div>
+
+            <div class="information mart30">
+                <h4>모바일스킨 (skin3) 배너목록</h4>
+                <div class="content">
+            <form name="fmbannerlist" id="fmbannerlist" method="post" action="admin/design/mbanner_list_update.php" onsubmit="return fmbannerlist_submit(this);">
+                <input type="hidden" name="q1" value="code=mbanner_list">
+                <input type="hidden" name="page" value="1">
+
+                <div class="local_ov">
+                    전체 : <b class="fc_red">10</b> 건 조회
+                    <span class="ov_a fc_red">순서는 숫자가 작을수록 우선 순위로 노출되며 롤링 및 연속배너에만 적용됩니다. 고정배너는 의미없음</span>
+                </div>
+                <div class="local_frm01">
+                    <input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+                    <input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+                    <a href="admin/design.php?code=mbanner_form" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 추가하기</a>
+                </div>
+                <div class="tbl_head01">
+                    <table class="tablef">
+                        <colgroup>
+                            <col class="w50">
+                            <col class="w50">
+                            <col class="w50">
+                            <col class="w60">
+                            <col>
+                            <col>
+                            <col class="w80">
+                            <col class="w80">
+                            <col class="w80">
+                            <col class="w60">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th scope="col" rowspan="2"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
+                                <th scope="col" rowspan="2"><a href="admin/design.php?code=mbanner_list&amp;page=&amp;filed=bn_code&amp;orderby=asc">코드</a></th>
+                                <th scope="col" rowspan="2"><a href="admin/design.php?code=mbanner_list&amp;page=&amp;filed=bn_use&amp;orderby=asc">노출</a></th>
+                                <th scope="col" rowspan="2"><a href="admin/design.php?code=mbanner_list&amp;page=&amp;filed=bn_order&amp;orderby=asc">순서</a></th>
+                                <th scope="col">노출위치</th>
+                                <th scope="col">링크주소</th>
+                                <th scope="col">TARGET</th>
+                                <th scope="col">가로사이즈</th>
+                                <th scope="col">세로사이즈</th>
+                                <th scope="col">관리</th>
+                            </tr>
+                            <tr class="rows">
+                                <th scope="col" colspan="6">이미지</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="list0">
+                                <td rowspan="2">
+                                    <input type="hidden" name="bn_id[0]" value="346">
+                                    <input type="checkbox" name="chk[]" value="0">
+                                </td>
+                                <td rowspan="2">90</td>
+                                <td rowspan="2"><input type="checkbox" name="bn_use[0]" value="1" checked="checked"></td>
+                                <td rowspan="2"><input type="text" name="bn_order[0]" value="1" class="frm_input"></td>
+                                <td class="tal">[연속] 우측하단 고정 아이콘 퀵메뉴 &gt; 상단으로 연속배너 (자동 동그라미 아이콘)</td>
+                                <td><input type="text" name="bn_link[0]" value="" placeholder="URL" class="frm_input"></td>
+                                <td>
+                                    <select name="bn_target[0]">
+                                        <option value="_self" selected="selected">현재창</option>
+                                        <option value="_blank">새창</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="bn_width[0]" value="100" class="frm_input"></td>
+                                <td><input type="text" name="bn_height[0]" value="100" class="frm_input"></td>
+                                <td><a href="admin/design.php?code=mbanner_form&amp;w=u&amp;bn_id=346&amp;page=1" class="btn_small">수정</a></td>
+                            </tr>
+                            <tr class="list0 rows">
+                                <td class="td_img_view sbn_img" colspan="6">
+                                    <div class="sbn_image"><img src="./통합배너관리(모바일)_files/WKj4sV5AtrUAQ3sdrNwY9qq2g9AxcD.jpg" width="100"></div>
+                                    <button type="button" class="btn_lsmall bx-blue sbn_img_view">이미지보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_view">모두보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_close">모두닫기</button>
+                                </td>
+                            </tr>
+                            <tr class="list1">
+                                <td rowspan="2">
+                                    <input type="hidden" name="bn_id[1]" value="347">
+                                    <input type="checkbox" name="chk[]" value="1">
+                                </td>
+                                <td rowspan="2">90</td>
+                                <td rowspan="2"><input type="checkbox" name="bn_use[1]" value="1" checked="checked"></td>
+                                <td rowspan="2"><input type="text" name="bn_order[1]" value="2" class="frm_input"></td>
+                                <td class="tal">[연속] 우측하단 고정 아이콘 퀵메뉴 &gt; 상단으로 연속배너 (자동 동그라미 아이콘)</td>
+                                <td><input type="text" name="bn_link[1]" value="" placeholder="URL" class="frm_input"></td>
+                                <td>
+                                    <select name="bn_target[1]">
+                                        <option value="_self" selected="selected">현재창</option>
+                                        <option value="_blank">새창</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="bn_width[1]" value="100" class="frm_input"></td>
+                                <td><input type="text" name="bn_height[1]" value="100" class="frm_input"></td>
+                                <td><a href="admin/design.php?code=mbanner_form&amp;w=u&amp;bn_id=347&amp;page=1" class="btn_small">수정</a></td>
+                            </tr>
+                            <tr class="list1 rows">
+                                <td class="td_img_view sbn_img" colspan="6">
+                                    <div class="sbn_image"><img src="./통합배너관리(모바일)_files/TupU78N3mk41BBa7Sz3quwUqY64PWH.jpg" width="100"></div>
+                                    <button type="button" class="btn_lsmall bx-blue sbn_img_view">이미지보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_view">모두보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_close">모두닫기</button>
+                                </td>
+                            </tr>
+                            <tr class="list0">
+                                <td rowspan="2">
+                                    <input type="hidden" name="bn_id[2]" value="345">
+                                    <input type="checkbox" name="chk[]" value="2">
+                                </td>
+                                <td rowspan="2">7</td>
+                                <td rowspan="2"><input type="checkbox" name="bn_use[2]" value="1" checked="checked"></td>
+                                <td rowspan="2"><input type="text" name="bn_order[2]" value="0" class="frm_input"></td>
+                                <td class="tal">[고정] 메인 &gt; 두번째 상품 리스트 하단배너</td>
+                                <td><input type="text" name="bn_link[2]" value="" placeholder="URL" class="frm_input"></td>
+                                <td>
+                                    <select name="bn_target[2]">
+                                        <option value="_self" selected="selected">현재창</option>
+                                        <option value="_blank">새창</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="bn_width[2]" value="1080" class="frm_input"></td>
+                                <td><input type="text" name="bn_height[2]" value="300" class="frm_input"></td>
+                                <td><a href="admin/design.php?code=mbanner_form&amp;w=u&amp;bn_id=345&amp;page=1" class="btn_small">수정</a></td>
+                            </tr>
+                            <tr class="list0 rows">
+                                <td class="td_img_view sbn_img" colspan="6">
+                                    <div class="sbn_image"><img src="./통합배너관리(모바일)_files/lDR44cbDAWftbRpAbTkjL6JB5EGZZf.jpg" width="700"></div>
+                                    <button type="button" class="btn_lsmall bx-blue sbn_img_view">이미지보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_view">모두보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_close">모두닫기</button>
+                                </td>
+                            </tr>
+                            <tr class="list1">
+                                <td rowspan="2">
+                                    <input type="hidden" name="bn_id[3]" value="344">
+                                    <input type="checkbox" name="chk[]" value="3">
+                                </td>
+                                <td rowspan="2">6</td>
+                                <td rowspan="2"><input type="checkbox" name="bn_use[3]" value="1" checked="checked"></td>
+                                <td rowspan="2"><input type="text" name="bn_order[3]" value="0" class="frm_input"></td>
+                                <td class="tal">[고정] 메인 &gt; 첫번째 상품 리스트 하단배너</td>
+                                <td><input type="text" name="bn_link[3]" value="" placeholder="URL" class="frm_input"></td>
+                                <td>
+                                    <select name="bn_target[3]">
+                                        <option value="_self" selected="selected">현재창</option>
+                                        <option value="_blank">새창</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="bn_width[3]" value="1080" class="frm_input"></td>
+                                <td><input type="text" name="bn_height[3]" value="300" class="frm_input"></td>
+                                <td><a href="admin/design.php?code=mbanner_form&amp;w=u&amp;bn_id=344&amp;page=1" class="btn_small">수정</a></td>
+                            </tr>
+                            <tr class="list1 rows">
+                                <td class="td_img_view sbn_img" colspan="6">
+                                    <div class="sbn_image"><img src="./통합배너관리(모바일)_files/Mn9qbLjjzzs5775ctrZA9xP1e6H18y.jpg" width="700"></div>
+                                    <button type="button" class="btn_lsmall bx-blue sbn_img_view">이미지보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_view">모두보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_close">모두닫기</button>
+                                </td>
+                            </tr>
+                            <tr class="list0">
+                                <td rowspan="2">
+                                    <input type="hidden" name="bn_id[4]" value="343">
+                                    <input type="checkbox" name="chk[]" value="4">
+                                </td>
+                                <td rowspan="2">5</td>
+                                <td rowspan="2"><input type="checkbox" name="bn_use[4]" value="1" checked="checked"></td>
+                                <td rowspan="2"><input type="text" name="bn_order[4]" value="0" class="frm_input"></td>
+                                <td class="tal">[고정] 메인 &gt; 카테고리 베스트 하단 &gt; 우측</td>
+                                <td><input type="text" name="bn_link[4]" value="" placeholder="URL" class="frm_input"></td>
+                                <td>
+                                    <select name="bn_target[4]">
+                                        <option value="_self" selected="selected">현재창</option>
+                                        <option value="_blank">새창</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="bn_width[4]" value="300" class="frm_input"></td>
+                                <td><input type="text" name="bn_height[4]" value="500" class="frm_input"></td>
+                                <td><a href="admin/design.php?code=mbanner_form&amp;w=u&amp;bn_id=343&amp;page=1" class="btn_small">수정</a></td>
+                            </tr>
+                            <tr class="list0 rows">
+                                <td class="td_img_view sbn_img" colspan="6">
+                                    <div class="sbn_image"><img src="./통합배너관리(모바일)_files/62gUh6zxnxN4cLuXBzL8DB3wZWQkzg.jpg" width="300"></div>
+                                    <button type="button" class="btn_lsmall bx-blue sbn_img_view">이미지보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_view">모두보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_close">모두닫기</button>
+                                </td>
+                            </tr>
+                            <tr class="list1">
+                                <td rowspan="2">
+                                    <input type="hidden" name="bn_id[5]" value="342">
+                                    <input type="checkbox" name="chk[]" value="5">
+                                </td>
+                                <td rowspan="2">4</td>
+                                <td rowspan="2"><input type="checkbox" name="bn_use[5]" value="1" checked="checked"></td>
+                                <td rowspan="2"><input type="text" name="bn_order[5]" value="0" class="frm_input"></td>
+                                <td class="tal">[고정] 메인 &gt; 카테고리 베스트 하단 &gt; 가운데</td>
+                                <td><input type="text" name="bn_link[5]" value="" placeholder="URL" class="frm_input"></td>
+                                <td>
+                                    <select name="bn_target[5]">
+                                        <option value="_self" selected="selected">현재창</option>
+                                        <option value="_blank">새창</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="bn_width[5]" value="600" class="frm_input"></td>
+                                <td><input type="text" name="bn_height[5]" value="500" class="frm_input"></td>
+                                <td><a href="admin/design.php?code=mbanner_form&amp;w=u&amp;bn_id=342&amp;page=1" class="btn_small">수정</a></td>
+                            </tr>
+                            <tr class="list1 rows">
+                                <td class="td_img_view sbn_img" colspan="6">
+                                    <div class="sbn_image"><img src="./통합배너관리(모바일)_files/6CgnWWs3P99qu8FGFxgt5mLuju7qqr.jpg" width="600"></div>
+                                    <button type="button" class="btn_lsmall bx-blue sbn_img_view">이미지보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_view">모두보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_close">모두닫기</button>
+                                </td>
+                            </tr>
+                            <tr class="list0">
+                                <td rowspan="2">
+                                    <input type="hidden" name="bn_id[6]" value="341">
+                                    <input type="checkbox" name="chk[]" value="6">
+                                </td>
+                                <td rowspan="2">3</td>
+                                <td rowspan="2"><input type="checkbox" name="bn_use[6]" value="1" checked="checked"></td>
+                                <td rowspan="2"><input type="text" name="bn_order[6]" value="0" class="frm_input"></td>
+                                <td class="tal">[고정] 메인 &gt; 카테고리 베스트 하단 &gt; 좌측</td>
+                                <td><input type="text" name="bn_link[6]" value="" placeholder="URL" class="frm_input"></td>
+                                <td>
+                                    <select name="bn_target[6]">
+                                        <option value="_self" selected="selected">현재창</option>
+                                        <option value="_blank">새창</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="bn_width[6]" value="300" class="frm_input"></td>
+                                <td><input type="text" name="bn_height[6]" value="500" class="frm_input"></td>
+                                <td><a href="admin/design.php?code=mbanner_form&amp;w=u&amp;bn_id=341&amp;page=1" class="btn_small">수정</a></td>
+                            </tr>
+                            <tr class="list0 rows">
+                                <td class="td_img_view sbn_img" colspan="6">
+                                    <div class="sbn_image"><img src="./통합배너관리(모바일)_files/B3Tg6L2A9SDeluA5exjkqE3TTJJtMZ.jpg" width="300"></div>
+                                    <button type="button" class="btn_lsmall bx-blue sbn_img_view">이미지보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_view">모두보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_close">모두닫기</button>
+                                </td>
+                            </tr>
+                            <tr class="list1">
+                                <td rowspan="2">
+                                    <input type="hidden" name="bn_id[7]" value="348">
+                                    <input type="checkbox" name="chk[]" value="7">
+                                </td>
+                                <td rowspan="2">1</td>
+                                <td rowspan="2"><input type="checkbox" name="bn_use[7]" value="1" checked="checked"></td>
+                                <td rowspan="2"><input type="text" name="bn_order[7]" value="0" class="frm_input"></td>
+                                <td class="tal">[고정] 최상단 배너</td>
+                                <td><input type="text" name="bn_link[7]" value="" placeholder="URL" class="frm_input"></td>
+                                <td>
+                                    <select name="bn_target[7]">
+                                        <option value="_self" selected="selected">현재창</option>
+                                        <option value="_blank">새창</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="bn_width[7]" value="1080" class="frm_input"></td>
+                                <td><input type="text" name="bn_height[7]" value="120" class="frm_input"></td>
+                                <td><a href="admin/design.php?code=mbanner_form&amp;w=u&amp;bn_id=348&amp;page=1" class="btn_small">수정</a></td>
+                            </tr>
+                            <tr class="list1 rows">
+                                <td class="td_img_view sbn_img" colspan="6">
+                                    <div class="sbn_image"><img src="./통합배너관리(모바일)_files/81M4WJJHhYkmRcX4LGawPG3vwc8sck.jpg" width="700"></div>
+                                    <button type="button" class="btn_lsmall bx-blue sbn_img_view">이미지보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_view">모두보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_close">모두닫기</button>
+                                </td>
+                            </tr>
+                            <tr class="list0">
+                                <td rowspan="2">
+                                    <input type="hidden" name="bn_id[8]" value="339">
+                                    <input type="checkbox" name="chk[]" value="8">
+                                </td>
+                                <td rowspan="2">0</td>
+                                <td rowspan="2"><input type="checkbox" name="bn_use[8]" value="1" checked="checked"></td>
+                                <td rowspan="2"><input type="text" name="bn_order[8]" value="0" class="frm_input"></td>
+                                <td class="tal">[롤링] 메인 슬라이드</td>
+                                <td><input type="text" name="bn_link[8]" value="" placeholder="URL" class="frm_input"></td>
+                                <td>
+                                    <select name="bn_target[8]">
+                                        <option value="_self" selected="selected">현재창</option>
+                                        <option value="_blank">새창</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="bn_width[8]" value="1080" class="frm_input"></td>
+                                <td><input type="text" name="bn_height[8]" value="600" class="frm_input"></td>
+                                <td><a href="admin/design.php?code=mbanner_form&amp;w=u&amp;bn_id=339&amp;page=1" class="btn_small">수정</a></td>
+                            </tr>
+                            <tr class="list0 rows">
+                                <td class="td_img_view sbn_img" colspan="6">
+                                    <div class="sbn_image"><img src="./통합배너관리(모바일)_files/mxW2D8b45PFXA76jelpJJeqXS9aUWS.jpg" width="700"></div>
+                                    <button type="button" class="btn_lsmall bx-blue sbn_img_view">이미지보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_view">모두보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_close">모두닫기</button>
+                                </td>
+                            </tr>
+                            <tr class="list1">
+                                <td rowspan="2">
+                                    <input type="hidden" name="bn_id[9]" value="340">
+                                    <input type="checkbox" name="chk[]" value="9">
+                                </td>
+                                <td rowspan="2">0</td>
+                                <td rowspan="2"><input type="checkbox" name="bn_use[9]" value="1" checked="checked"></td>
+                                <td rowspan="2"><input type="text" name="bn_order[9]" value="0" class="frm_input"></td>
+                                <td class="tal">[롤링] 메인 슬라이드</td>
+                                <td><input type="text" name="bn_link[9]" value="" placeholder="URL" class="frm_input"></td>
+                                <td>
+                                    <select name="bn_target[9]">
+                                        <option value="_self" selected="selected">현재창</option>
+                                        <option value="_blank">새창</option>
+                                    </select>
+                                </td>
+                                <td><input type="text" name="bn_width[9]" value="1080" class="frm_input"></td>
+                                <td><input type="text" name="bn_height[9]" value="600" class="frm_input"></td>
+                                <td><a href="admin/design.php?code=mbanner_form&amp;w=u&amp;bn_id=340&amp;page=1" class="btn_small">수정</a></td>
+                            </tr>
+                            <tr class="list1 rows">
+                                <td class="td_img_view sbn_img" colspan="6">
+                                    <div class="sbn_image"><img src="./통합배너관리(모바일)_files/9cDANSGR2bkEzT9M18dJd7lv25EhxJ.jpg" width="700"></div>
+                                    <button type="button" class="btn_lsmall bx-blue sbn_img_view">이미지보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_view">모두보기</button>
+                                    <button type="button" class="btn_lsmall bx-yellow sbn_all_close">모두닫기</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="local_frm02">
+                    <input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+                    <input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+                    <a href="admin/design.php?code=mbanner_form" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 추가하기</a>
+                </div>
+            </form>
+                </div>
+            </div>
+
+            <script>
+                function fmbannerlist_submit(f) {
+                    if (!is_checked("chk[]")) {
+                        alert(document.pressed + " 하실 항목을 하나 이상 선택하세요.");
+                        return false;
+                    }
+
+                    if (document.pressed == "선택삭제") {
+                        if (!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                }
+
+                $(function () {
+                    $(".sbn_img_view").click(function () {
+                        var $con = $(this).closest(".td_img_view").find(".sbn_image");
+                        if ($con.is(":visible")) {
+                            $con.slideUp("fast");
+                            $(this).text("이미지보기");
+                        } else {
+                            $con.slideDown("fast");
+                            $(this).text("이미지닫기");
+                        }
+                    });
+
+                    // 모두보기
+                    $(".sbn_all_view").click(function () {
+                        $(".sbn_image").slideDown("fast");
+                        $(".sbn_img_view").text("이미지닫기");
+                    });
+
+                    // 모두닫기
+                    $(".sbn_all_close").click(function () {
+                        $(".sbn_image").slideUp("fast");
+                        $(".sbn_img_view").text("이미지보기");
+                    });
+                });
+            </script>
+        </div>
+
+    </div>

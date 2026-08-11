@@ -1,0 +1,209 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>회원 일괄메일발송</h1>
+
+@if (TempData["MemberMailMessage"] != null)
+{
+    <script>alert('@TempData["MemberMailMessage"]');</script>
+}
+	
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="mail_list">
+<div class="information">
+	<h4>검색</h4>
+	<div class="content">
+		<div class="hd">ㆍ메일 템플릿을 제목 기준으로 검색할 수 있습니다.</div>
+		<div class="tbl_frm01 mart10">
+			<table>
+			<colgroup>
+				<col class="w100">
+				<col>
+			</colgroup>
+			<tbody>
+			<tr>
+				<th scope="row"><label for="sfl">검색어</label></th>
+				<td>
+					<select name="sfl" id="sfl">
+						<option value="ma_subject">제목</option>
+					</select>
+					<label for="stx" class="sound_only">검색어</label>
+					<input type="text" name="stx" value="" id="stx" class="frm_input" size="30">
+				</td>
+			</tr>
+			</tbody>
+			</table>
+		</div>
+		<div class="btn_confirm">
+			<input type="submit" value="검색" class="btn_medium">
+			<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+		</div>
+	</div>
+</div>
+</form>
+
+<div class="information mart30">
+	<h4>메일내용추가</h4>
+	<div class="content">
+		<div class="hd">ㆍ회원에게 발송할 메일 템플릿을 등록합니다.</div>
+		<form method="post" action="@Url.Action("CreateMailTemplate", "AdminShop")">
+			<div class="tbl_frm01 mart10">
+				<table>
+					<colgroup>
+						<col class="w100">
+						<col>
+					</colgroup>
+					<tbody>
+						<tr>
+							<th scope="row">제목</th>
+							<td><input type="text" name="subject" class="frm_input wfull" required></td>
+						</tr>
+						<tr>
+							<th scope="row">내용</th>
+							<td><textarea name="body_html" class="frm_input wfull" rows="8" required></textarea></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="btn_confirm">
+				<input type="submit" class="btn_medium green" value="메일내용추가">
+			</div>
+		</form>
+	</div>
+</div>
+
+<form name="fmaillist" id="fmaillist" method="post" action="@Url.Action("DeleteMailTemplates", "AdminShop")" onsubmit="return fmaillist_submit(this);">
+
+<div class="information mart30">
+	<h4>메일 템플릿 목록</h4>
+	<div class="content">
+		<div class="local_ov mart10">
+			총 메일수 : <b class="fc_red" id="mail_template_count">0</b>건
+		</div>
+		<div class="local_frm02">
+			<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+		</div>
+		<div class="tbl_head01">
+			<table>
+		<colgroup><col class="w50">
+		<col class="w60">
+		<col>
+		<col class="w130">
+		<col class="w80">
+		<col class="w80">
+		<col class="w90">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col">
+			<label for="chkall" class="sound_only">전체</label>
+			<input type="checkbox" name="chkall" value="1" id="chkall" onclick="toggleAllMailRows(this.checked);">
+		</th>
+		<th scope="col">번호</th>
+		<th scope="col">제목</th>
+		<th scope="col">작성일시</th>
+		<th scope="col">테스트</th>
+		<th scope="col">보내기</th>
+		<th scope="col">관리</th>
+	</tr>
+	</thead>
+	<tbody id="mail_template_body"><tr><td colspan="7" class="empty_table">자료가 없습니다.</td></tr></tbody>
+			</table>
+		</div>
+		<div class="local_frm02">
+			<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+		</div>
+	</div>
+</div>
+
+
+
+<div class="information">
+	<h4>도움말</h4>
+	<div class="content">
+		<div class="desc02">
+			<p>ㆍ<b>테스트</b>는 등록된 최고관리자의 이메일로 테스트 메일을 발송합니다.</p>
+			<p class="fc_red">ㆍ주의) 수신자가 동의하지 않은 대량 메일 발송에는 적합하지 않습니다. 수십건 단위로 발송해 주십시오.</p>
+		</div>
+	</div>
+</div>
+
+<script>
+function fmaillist_submit(f)
+{
+    if(!$("input[name='templateIds']:checked").length) {
+        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
+        return false;
+    }
+
+    if(document.pressed == "선택삭제") {
+        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function toggleAllMailRows(isChecked)
+{
+    $("input[name='templateIds']").prop("checked", isChecked);
+}
+</script>
+<script>
+    (function () {
+        var rows = @Html.Raw(Json.Encode(ViewBag.MailTemplateRows ?? new object[0]));
+        var count = @((ViewBag.MailTemplateCount ?? 0));
+
+        var countEl = document.getElementById('mail_template_count');
+        if (countEl) countEl.textContent = count;
+
+        var tbody = document.getElementById('mail_template_body');
+        if (!tbody) return;
+
+        if (!rows || rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="empty_table">자료가 없습니다.</td></tr>';
+            return;
+        }
+
+        function parseAspNetDate(value) {
+            if (!value) return null;
+            if (typeof value === 'string') {
+                var m = /\/Date\((\d+)\)\//.exec(value);
+                if (m) return new Date(parseInt(m[1], 10));
+            }
+            var d = new Date(value);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        tbody.innerHTML = rows.map(function (r) {
+            var created = parseAspNetDate(r.created_at);
+            var createdText = created ? created.toLocaleString('ko-KR') : '-';
+            var testForm = '<form method="post" action="@Url.Action("SendMailTemplate", "AdminShop")" style="display:inline;">' +
+                '<input type="hidden" name="templateId" value="' + r.id + '">' +
+                '<input type="hidden" name="testOnly" value="true">' +
+                '<button type="submit" class="btn_small">테스트</button></form>';
+            var sendForm = '<form method="post" action="@Url.Action("SendMailTemplate", "AdminShop")" style="display:inline;">' +
+                '<input type="hidden" name="templateId" value="' + r.id + '">' +
+                '<input type="hidden" name="testOnly" value="false">' +
+                '<button type="submit" class="btn_small red" onclick="return confirm(\'전체 회원에게 발송하시겠습니까?\');">보내기</button></form>';
+
+            return '<tr>' +
+                '<td><input type="checkbox" name="templateIds" value="' + r.id + '"></td>' +
+                '<td>' + r.id + '</td>' +
+                '<td class="tal">' + (r.subject || '') + '</td>' +
+                '<td>' + createdText + '</td>' +
+                '<td>' + testForm + '</td>' +
+                '<td>' + sendForm + '</td>' +
+                '<td>활성</td>' +
+                '</tr>';
+        }).join('');
+    })();
+</script>
+</form></div>

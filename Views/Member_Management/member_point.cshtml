@@ -1,0 +1,259 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>포인트 관리</h1>
+@if (TempData["MemberPointExcelMessage"] != null)
+{
+    <script>alert('@TempData["MemberPointExcelMessage"]');</script>
+}
+<script>
+jQuery(function($){
+    $.datepicker.regional["ko"] = {
+        closeText: "닫기",
+        prevText: "이전달",
+        nextText: "다음달",
+        currentText: "오늘",
+        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
+        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
+        dayNames: ["일","월","화","수","목","금","토"],
+        dayNamesShort: ["일","월","화","수","목","금","토"],
+        dayNamesMin: ["일","월","화","수","목","금","토"],
+        weekHeader: "Wk",
+        dateFormat: "yymmdd",
+        firstDay: 0,
+        isRTL: false,
+        showMonthAfterYear: true,
+        yearSuffix: ""
+    };
+	$.datepicker.setDefaults($.datepicker.regional["ko"]);
+});
+</script>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="point">
+<div class="information">
+	<h4>검색</h4>
+	<div class="content">
+		<div class="hd">ㆍ아이디/회원명, 기간 조건으로 포인트 내역을 검색합니다.</div>
+		<div class="tbl_frm01 mart10">
+			<table>
+			<colgroup>
+				<col class="w100">
+				<col>
+			</colgroup>
+			<tbody>
+			<tr>
+				<th scope="row">검색어</th>
+				<td>
+					<select name="sfl">
+						<option value="a.mb_id">아이디</option>
+						<option value="b.name">회원명</option>
+					</select>
+					<input type="text" name="stx" value="" class="frm_input" size="30">
+				</td>
+			</tr>
+			<tr>
+				<th scope="row">기간검색</th>
+				<td>
+					<label for="fr_date" class="sound_only">시작일</label>
+		<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
+		~ 
+		<label for="to_date" class="sound_only">종료일</label>
+		<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
+		<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>
+			</tr>
+			</tbody>
+			</table>
+		</div>
+		<div class="btn_confirm">
+			<input type="submit" value="검색" class="btn_medium">
+			<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+		</div>
+	</div>
+</div>
+</form>
+
+<form name="fpointlist" id="fpointlist" method="post" action="@Url.Action("DeleteMemberPoints", "AdminShop")" onsubmit="return fpointlist_submit(this);">
+<input type="hidden" name="q1" value="code=point">
+<input type="hidden" name="page" value="1">
+
+<div class="information mart30">
+	<h4>포인트 내역 목록</h4>
+	<div class="content">
+		<div class="local_ov mart10">
+			전체 : <b class="fc_red" id="point_count_value">0</b> 건 조회
+			<strong class="ov_a">포인트 합계 : <span id="point_sum_value">0</span>원</strong>
+		</div>
+		<div class="local_frm02">
+			<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+		</div>
+		<div class="tbl_head01">
+			<table>
+	<colgroup>
+		<col class="w50">
+		<col class="w60">
+		<col class="w130">
+		<col class="w130">
+		<col class="w130">
+		<col>
+		<col class="w130">
+		<col class="w100">
+		<col class="w100">
+		<col class="w100">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="toggleAllPointRows(this.checked);"></th>
+		<th scope="col">번호</th>
+		<th scope="col"><a href="admin/member.php?code=point&amp;page=&amp;filed=b.name&amp;orderby=asc">회원명</a></th>
+		<th scope="col"><a href="admin/member.php?code=point&amp;page=&amp;filed=a.mb_id&amp;orderby=asc">아이디</a></th>
+		<th scope="col"><a href="admin/member.php?code=point&amp;page=&amp;filed=b.grade&amp;orderby=asc">레벨</a></th>
+		<th scope="col"><a href="admin/member.php?code=point&amp;page=&amp;filed=a.po_content&amp;orderby=asc">포인트내용</a></th>
+		<th scope="col"><a href="admin/member.php?code=point&amp;page=&amp;filed=a.po_datetime&amp;orderby=asc">일시</a></th>
+		<th scope="col">만료일</th>
+		<th scope="col"><a href="admin/member.php?code=point&amp;page=&amp;filed=a.po_point&amp;orderby=asc">포인트</a></th>
+		<th scope="col">포인트합</th>
+	</tr>
+	</thead>
+	<tbody class="list" id="member_point_body">
+	<tr class="list0">
+		<td>
+			<input type="hidden" name="po_id[0]" value="1">
+			<input type="hidden" name="mb_id[0]" value="submall">
+			<label for="chk_0" class="sound_only">회원가입 축하</label>
+			<input type="checkbox" name="chk[]" value="0" id="chk_0">
+		</td>
+		<td>1</td>
+		<td class="tal"><span class="sv_wrap">
+<a href="javascript:void(0);" class="sv_member">가맹점몰</a>
+<span class="sv">
+<a href="admin/pop_memberform.php?mb_id=submall" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
+<a href="admin/formmail.php?mb_id=submall&amp;name=%EA%B0%80%EB%A7%B9%EC%A0%90%EB%AA%B0&amp;email=2NWdkZ2d0JOpxKbUx66a12PJ1M8=" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
+<a href="admin/sms/sms_user.php?ph=01030263093" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
+<a href="admin/admin_ss_login.php?mb_id=submall" target="_blank">쇼핑몰로그인</a>
+<a href="admin/admin_ss_login.php?mb_id=submall&amp;lg_type=P" target="_blank">가맹점로그인</a>
+</span>
+
+<noscript class="sv_nojs"><span class="sv">
+<a href="admin/pop_memberform.php?mb_id=submall" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
+<a href="admin/formmail.php?mb_id=submall&name=%EA%B0%80%EB%A7%B9%EC%A0%90%EB%AA%B0&email=2NWdkZ2d0JOpxKbUx66a12PJ1M8=" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
+<a href="admin/sms/sms_user.php?ph=01030263093" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
+<a href="admin/admin_ss_login.php?mb_id=submall" target="_blank">쇼핑몰로그인</a>
+<a href="admin/admin_ss_login.php?mb_id=submall&lg_type=P" target="_blank">가맹점로그인</a>
+</span>
+</noscript></span></td>
+		<td class="tal">submall</td>
+		<td>가맹점</td>
+		<td class="tal">회원가입 축하</td>
+		<td>2024-12-16 06:14:39</td>
+		<td class="tac">
+			&nbsp;		</td>
+		<td class="tar">3,000</td>
+		<td class="tar">3,000</td>
+	</tr>
+		</tbody>
+			</table>
+		</div>
+		<div class="local_frm02">
+			<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
+		</div>
+	</div>
+</div>
+
+
+
+<div class="information">
+	<h4>도움말</h4>
+	<div class="content">
+		<div class="desc02">
+			<p>ㆍ포인트가 음수인 내역을 삭제할 경우 포인트가 다시 복원처리됩니다.</p>
+			<p>ㆍ포인트가 양수인 내역을 삭제할 경우 포인트가 다시 차감처리됩니다.</p>
+		</div>
+	</div>
+</div>
+
+<script>
+function fpointlist_submit(f)
+{
+    if(!$("input[name='pointIds']:checked").length) {
+        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
+        return false;
+    }
+
+    if(document.pressed == "선택삭제") {
+        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function toggleAllPointRows(isChecked)
+{
+    $("input[name='pointIds']").prop("checked", isChecked);
+}
+
+$(function(){
+	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
+	$("#fr_date, #to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99", maxDate: "+0d" });
+});
+</script>
+<script>
+    (function () {
+        var rows = @Html.Raw(Json.Encode(ViewBag.MemberPointRows ?? new object[0]));
+        var totalCount = @((ViewBag.MemberPointCount ?? 0));
+        var totalSum = @((ViewBag.MemberPointSum ?? 0));
+
+        var countEl = document.getElementById('point_count_value');
+        if (countEl) countEl.textContent = totalCount;
+        var sumEl = document.getElementById('point_sum_value');
+        if (sumEl) sumEl.textContent = Number(totalSum).toLocaleString('ko-KR');
+
+        var tbody = document.getElementById('member_point_body');
+        if (!tbody) return;
+
+        if (!rows || rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10" class="empty_table">자료가 없습니다.</td></tr>';
+            return;
+        }
+
+        function parseAspNetDate(value) {
+            if (!value) return null;
+            if (typeof value === 'string') {
+                var m = /\/Date\((\d+)\)\//.exec(value);
+                if (m) return new Date(parseInt(m[1], 10));
+            }
+            var d = new Date(value);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        tbody.innerHTML = rows.map(function (r, idx) {
+            var created = parseAspNetDate(r.created_at);
+            var expire = parseAspNetDate(r.expire_at);
+            var createdText = created ? created.toLocaleString('ko-KR') : '';
+            var expireText = expire ? expire.toLocaleDateString('ko-KR') : '&nbsp;';
+            var pointDelta = Number(r.point_delta || 0).toLocaleString('ko-KR');
+            var balanceAfter = Number(r.balance_after || 0).toLocaleString('ko-KR');
+            return '' +
+                '<tr class="' + (idx % 2 === 0 ? 'list0' : 'list1') + '">' +
+                '<td><label for="point_chk_' + r.id + '" class="sound_only">포인트항목</label><input type="checkbox" name="pointIds" value="' + r.id + '" id="point_chk_' + r.id + '"></td>' +
+                '<td>' + r.id + '</td>' +
+                '<td class="tal">' + (r.name || '') + '</td>' +
+                '<td class="tal">' + (r.login_id || '') + '</td>' +
+                '<td>' + (r.level_name || '-') + '</td>' +
+                '<td class="tal">' + (r.reason || '') + '</td>' +
+                '<td>' + createdText + '</td>' +
+                '<td class="tac">' + expireText + '</td>' +
+                '<td class="tar">' + pointDelta + '</td>' +
+                '<td class="tar">' + balanceAfter + '</td>' +
+                '</tr>';
+        }).join('');
+    })();
+</script>
+</form></div>

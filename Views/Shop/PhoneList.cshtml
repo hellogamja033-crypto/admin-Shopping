@@ -1,0 +1,40 @@
+@{
+    Layout = null;
+    var sid = ViewBag.parentid;
+}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShopMol Admin</title>
+    <style>
+        body { font-family: "Segoe UI", Arial, sans-serif; background:#f6f8fb; margin:0; }
+        .wrap { max-width:760px; margin:60px auto; background:#fff; border:1px solid #e6eaf0; border-radius:12px; padding:28px; }
+        h1 { margin:0 0 10px; font-size:24px; color:#0f172a; }
+        p { margin:8px 0; color:#475569; }
+        .row { margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; }
+        .btn { display:inline-block; padding:10px 14px; border-radius:8px; text-decoration:none; border:1px solid #cbd5e1; color:#0f172a; background:#fff; }
+        .btn.primary { background:#2563eb; color:#fff; border-color:#2563eb; }
+        .meta { margin-top:14px; font-size:13px; color:#64748b; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1>ShopMol 관리자</h1>
+        <p>로그인 후 기본 진입 페이지입니다.</p>
+        <p>현재 `PhoneList` 뷰가 없던 문제를 복구하여 접속 오류를 제거했습니다.</p>
+
+        <div class="row">
+            <a class="btn primary" href="/Agent/AgentList">파트너 목록</a>
+            <a class="btn" href="/User/UserList">회원 목록</a>
+            <a class="btn" href="/Notice/Ticket?sid=0">티켓</a>
+            <a class="btn" href="/Auth/LogOff">로그아웃</a>
+        </div>
+
+        <div class="meta">
+            Session ID: @sid
+        </div>
+    </div>
+</body>
+</html>

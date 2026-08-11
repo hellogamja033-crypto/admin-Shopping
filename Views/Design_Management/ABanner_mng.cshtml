@@ -1,0 +1,347 @@
+@using AdminPanel.Common
+@{
+    ViewBag.Title = "배너 관리";
+    ViewBag.pTitle = "배너 관리";
+    ViewBag.pageTitle = "배너 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var ready = ViewBag.BannerReady as bool? ?? false;
+    var banners = ViewBag.Banners as System.Collections.Generic.List<ShopCatalogHelper.BannerRow>
+        ?? new System.Collections.Generic.List<ShopCatalogHelper.BannerRow>();
+    var saveUrl = Url.Action("BannerSaveAjax", "AdminShop");
+    var deleteUrl = Url.Action("BannerDeleteAjax", "AdminShop");
+}
+<div class="s_wrap gm-banner-page">
+    <h1>통합 배너관리</h1>
+
+    @if (TempData["BannerMessage"] != null)
+    {
+        <script>alert(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(TempData["BannerMessage"])));</script>
+    }
+
+    @if (!ready)
+    {
+        <div class="tbl_frm01"><p class="fc_red">shop_banner 테이블이 없습니다. DB 스키마를 적용해 주세요.</p></div>
+    }
+    else
+    {
+        <div class="information">
+            <h4>배너 등록 / 수정</h4>
+            <div class="content">
+                <form id="bannerForm" class="tbl_frm01 mart10" enctype="multipart/form-data">
+                    <input type="hidden" name="id" id="bannerId" value="" />
+                    <table>
+                        <colgroup>
+                            <col class="w160" />
+                            <col />
+                        </colgroup>
+                        <tbody>
+                            <tr>
+                                <th scope="row">위치</th>
+                                <td>
+                                    <select name="position" id="bannerPosition" class="frm_input">
+                                        <option value="main">메인 슬라이더</option>
+                                        <option value="title">타이틀 슬라이더</option>
+                                        <option value="hd_side">헤더사이드 슬라이더</option>
+                                        <option value="mid1">미들슬라이더01</option>
+                                        <option value="mid2">미들슬라이더02</option>
+                                        <option value="mid3">미들슬라이더03</option>
+                                        <option value="wide1">와이드슬라이더01</option>
+                                        <option value="wide2">와이드슬라이더02</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">제목</th>
+                                <td><input type="text" name="title" id="bannerTitle" class="frm_input" maxlength="200" style="width:60%;" placeholder="배너 제목" /></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">이미지</th>
+                                <td>
+                                    <div class="gm-file">
+                                        <input type="file" class="gm-file__input" name="imageFile" id="bannerImage" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                                        <label for="bannerImage" class="gm-file__btn"><i class="fas fa-cloud-upload-alt"></i> 이미지 선택</label>
+                                        <span class="gm-file__name" data-for="bannerImage">선택된 파일 없음</span>
+                                    </div>
+                                    <div class="gm-file__preview gm-banner-preview" id="bannerPreviewWrap" style="display:none;">
+                                        <img id="bannerPreviewImg" src="" alt="배너 미리보기" />
+                                    </div>
+                                    <span class="frm_info fc_125 gm-file__hint" id="bannerSizeHint">메인 슬라이더 권장 사이즈: <strong>1200 × 450 px</strong> (가로×세로) · jpg/png/webp · 수정 시 이미지 미선택이면 기존 유지</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">링크 URL</th>
+                                <td><input type="text" name="linkUrl" id="bannerLink" class="frm_input" maxlength="500" style="width:60%;" placeholder="/category/fashion 또는 https://..." /></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">정렬</th>
+                                <td><input type="number" name="sortOrder" id="bannerSort" class="frm_input" value="0" style="width:100px;" /></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">기간</th>
+                                <td>
+                                    <input type="datetime-local" name="startAt" id="bannerStart" class="frm_input" />
+                                    <span class="padl5 padr5">~</span>
+                                    <input type="datetime-local" name="endAt" id="bannerEnd" class="frm_input" />
+                                    <span class="frm_info fc_125">비우면 상시 노출</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">노출</th>
+                                <td>
+                                    <label class="gm-switch">
+                                        <input type="checkbox" name="isActive" id="bannerActive" value="true" checked="checked" />
+                                        <span>활성</span>
+                                    </label>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="btn_confirm" style="text-align:center; margin-top:1.25rem;">
+                        <button type="button" class="btn_medium green" id="btnBannerSave">저장</button>
+                        <button type="button" class="btn_medium grey" id="btnBannerReset" style="margin-left:0.5rem;">새로 작성</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="information mart30">
+            <h4>등록된 배너</h4>
+            <div class="content">
+                <div class="gm-banner-tabs" id="bannerTabs">
+                    <button type="button" class="gm-banner-tab active" data-pos="">전체</button>
+                    <button type="button" class="gm-banner-tab" data-pos="main">메인</button>
+                    <button type="button" class="gm-banner-tab" data-pos="title">타이틀</button>
+                    <button type="button" class="gm-banner-tab" data-pos="hd_side">헤더사이드</button>
+                    <button type="button" class="gm-banner-tab" data-pos="mid1">미들01</button>
+                    <button type="button" class="gm-banner-tab" data-pos="mid2">미들02</button>
+                    <button type="button" class="gm-banner-tab" data-pos="mid3">미들03</button>
+                    <button type="button" class="gm-banner-tab" data-pos="wide1">와이드01</button>
+                    <button type="button" class="gm-banner-tab" data-pos="wide2">와이드02</button>
+                </div>
+                <div class="tbl_head01 mart10">
+                    <table id="bannerTable">
+                        <thead>
+                            <tr>
+                                <th style="width:60px;">ID</th>
+                                <th style="width:90px;">위치</th>
+                                <th style="width:140px;">미리보기</th>
+                                <th>제목</th>
+                                <th style="width:70px;">정렬</th>
+                                <th style="width:70px;">활성</th>
+                                <th style="width:140px;">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in banners)
+                            {
+                                var img = string.IsNullOrWhiteSpace(b.image_path) ? "" : ShopMediaHelper.ToAdminPreviewUrl(b.image_path);
+                                var posKey = (b.position ?? "").Trim().ToLowerInvariant();
+                                var posLabel =
+                                    posKey == "main" ? "메인 슬라이더" :
+                                    posKey == "title" || posKey == "header" ? "타이틀 슬라이더" :
+                                    posKey == "hd_side" || posKey == "side" ? "헤더사이드 슬라이더" :
+                                    posKey == "mid1" || posKey == "mid" ? "미들슬라이더01" :
+                                    posKey == "mid2" ? "미들슬라이더02" :
+                                    posKey == "mid3" ? "미들슬라이더03" :
+                                    posKey == "wide1" || posKey == "wide" ? "와이드슬라이더01" :
+                                    posKey == "wide2" ? "와이드슬라이더02" :
+                                    b.position;
+                                var badgeClass = posKey == "header" ? "title" : posKey == "side" ? "hd_side" : posKey == "mid" ? "mid1" : posKey == "wide" ? "wide1" : posKey;
+                                <tr data-id="@b.id" data-position="@b.position" data-title="@b.title" data-link="@b.link_url"
+                                    data-sort="@b.sort_order" data-active="@(b.is_active ? "1" : "0")" data-image="@b.image_path"
+                                    data-start="@(b.start_at.HasValue ? b.start_at.Value.ToString("yyyy-MM-ddTHH:mm") : "")"
+                                    data-end="@(b.end_at.HasValue ? b.end_at.Value.ToString("yyyy-MM-ddTHH:mm") : "")">
+                                    <td>@b.id</td>
+                                    <td><span class="gm-pos-badge gm-pos-badge--@badgeClass">@posLabel</span></td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(img))
+                                        {
+                                            <img class="gm-banner-thumb" src="@img" alt="" />
+                                        }
+                                        else
+                                        {
+                                            <span class="fc_125">-</span>
+                                        }
+                                    </td>
+                                    <td>@(string.IsNullOrWhiteSpace(b.title) ? "-" : b.title)</td>
+                                    <td>@b.sort_order</td>
+                                    <td>@(b.is_active ? "Y" : "N")</td>
+                                    <td>
+                                        <button type="button" class="btn_small bx-white btn-edit-banner">수정</button>
+                                        <button type="button" class="btn_small red btn-delete-banner">삭제</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (ready)
+{
+<script>
+(function () {
+    var saveUrl = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(saveUrl));
+    var deleteUrl = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(deleteUrl));
+
+    function setPreview(src) {
+        var wrap = document.getElementById('bannerPreviewWrap');
+        var img = document.getElementById('bannerPreviewImg');
+        if (!wrap || !img) return;
+        if (src) {
+            img.src = src;
+            wrap.style.display = 'block';
+        } else {
+            img.removeAttribute('src');
+            wrap.style.display = 'none';
+        }
+    }
+
+    function resetForm() {
+        document.getElementById('bannerId').value = '';
+        document.getElementById('bannerPosition').value = 'main';
+        document.getElementById('bannerTitle').value = '';
+        document.getElementById('bannerLink').value = '';
+        document.getElementById('bannerSort').value = '0';
+        document.getElementById('bannerStart').value = '';
+        document.getElementById('bannerEnd').value = '';
+        document.getElementById('bannerActive').checked = true;
+        document.getElementById('bannerImage').value = '';
+        var nameEl = document.querySelector('.gm-file__name[data-for="bannerImage"]');
+        if (nameEl) nameEl.textContent = '선택된 파일 없음';
+        setPreview('');
+        updateSizeHint();
+    }
+
+    function normalizePos(pos) {
+        pos = (pos || 'main').toLowerCase();
+        if (pos === 'header') return 'title';
+        if (pos === 'side') return 'hd_side';
+        if (pos === 'mid') return 'mid1';
+        if (pos === 'wide') return 'wide1';
+        return pos;
+    }
+
+    function updateSizeHint() {
+        var hint = document.getElementById('bannerSizeHint');
+        var pos = normalizePos(document.getElementById('bannerPosition').value || 'main');
+        var map = {
+            main: '메인 슬라이더 권장 사이즈: <strong>1200 × 450 px</strong> (가로×세로, 비율 8:3) · #mbn_wrap · jpg/png/webp',
+            title: '타이틀 슬라이더 권장 사이즈: <strong>1200 × 70 px</strong> (가로×세로) · 상단 #hd_banner · jpg/png/webp',
+            hd_side: '헤더사이드 슬라이더 권장 사이즈: <strong>190 × 80 px</strong> (가로×세로) · 로고 옆 · jpg/png/webp',
+            mid1: '미들슬라이더01 권장 사이즈: <strong>270 × 350 px</strong> (좌측) · jpg/png/webp',
+            mid2: '미들슬라이더02 권장 사이즈: <strong>640 × 350 px</strong> (중앙) · jpg/png/webp',
+            mid3: '미들슬라이더03 권장 사이즈: <strong>270 × 350 px</strong> (우측) · jpg/png/webp',
+            wide1: '와이드슬라이더01 권장 사이즈: <strong>1200 × 200 px</strong> (가로×세로) · jpg/png/webp',
+            wide2: '와이드슬라이더02 권장 사이즈: <strong>1200 × 200 px</strong> (가로×세로) · jpg/png/webp'
+        };
+        if (hint) hint.innerHTML = (map[pos] || map.main) + ' · 수정 시 이미지 미선택이면 기존 유지';
+    }
+
+    var posSel = document.getElementById('bannerPosition');
+    if (posSel) posSel.addEventListener('change', updateSizeHint);
+    updateSizeHint();
+
+    var imageInput = document.getElementById('bannerImage');
+    if (imageInput) {
+        imageInput.addEventListener('change', function () {
+            var nameEl = document.querySelector('.gm-file__name[data-for="bannerImage"]');
+            if (!imageInput.files || !imageInput.files[0]) {
+                if (nameEl) nameEl.textContent = '선택된 파일 없음';
+                return;
+            }
+            if (nameEl) nameEl.textContent = imageInput.files[0].name;
+            setPreview(URL.createObjectURL(imageInput.files[0]));
+        });
+    }
+
+    document.getElementById('btnBannerReset') && document.getElementById('btnBannerReset').addEventListener('click', resetForm);
+
+    var saving = false;
+    document.getElementById('btnBannerSave') && document.getElementById('btnBannerSave').addEventListener('click', function () {
+        if (saving) return;
+        var form = document.getElementById('bannerForm');
+        var fd = new FormData(form);
+        // checkbox unchecked → explicitly false
+        if (!document.getElementById('bannerActive').checked) {
+            fd.set('isActive', 'false');
+        } else {
+            fd.set('isActive', 'true');
+        }
+        saving = true;
+        var btn = document.getElementById('btnBannerSave');
+        if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', saveUrl, true);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            saving = false;
+            if (btn) { btn.disabled = false; btn.textContent = '저장'; }
+            try {
+                var res = JSON.parse(xhr.responseText);
+                alert(res.message || (res.ok ? '저장됨' : '실패'));
+                if (res.ok) location.reload();
+            } catch (e) { alert('응답 오류'); }
+        };
+        xhr.send(fd);
+    });
+
+    document.querySelectorAll('#bannerTable tbody tr').forEach(function (row) {
+        var editBtn = row.querySelector('.btn-edit-banner');
+        var delBtn = row.querySelector('.btn-delete-banner');
+        if (editBtn) {
+            editBtn.addEventListener('click', function () {
+                document.getElementById('bannerId').value = row.getAttribute('data-id') || '';
+                document.getElementById('bannerPosition').value = normalizePos(row.getAttribute('data-position') || 'main');
+                document.getElementById('bannerTitle').value = row.getAttribute('data-title') || '';
+                document.getElementById('bannerLink').value = row.getAttribute('data-link') || '';
+                document.getElementById('bannerSort').value = row.getAttribute('data-sort') || '0';
+                document.getElementById('bannerActive').checked = row.getAttribute('data-active') === '1';
+                document.getElementById('bannerStart').value = row.getAttribute('data-start') || '';
+                document.getElementById('bannerEnd').value = row.getAttribute('data-end') || '';
+                document.getElementById('bannerImage').value = '';
+                var nameEl = document.querySelector('.gm-file__name[data-for="bannerImage"]');
+                if (nameEl) nameEl.textContent = '선택된 파일 없음 (기존 이미지 유지)';
+                var thumb = row.querySelector('.gm-banner-thumb');
+                setPreview(thumb ? thumb.getAttribute('src') : '');
+                updateSizeHint();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+        if (delBtn) {
+            delBtn.addEventListener('click', function () {
+                if (!confirm('이 배너를 삭제할까요?')) return;
+                var body = 'id=' + encodeURIComponent(row.getAttribute('data-id'));
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', deleteUrl, true);
+                xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState !== 4) return;
+                    try {
+                        var res = JSON.parse(xhr.responseText);
+                        alert(res.message || '');
+                        if (res.ok) location.reload();
+                    } catch (e) { alert('응답 오류'); }
+                };
+                xhr.send(body);
+            });
+        }
+    });
+
+    document.querySelectorAll('.gm-banner-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            document.querySelectorAll('.gm-banner-tab').forEach(function (t) { t.classList.remove('active'); });
+            tab.classList.add('active');
+            var pos = tab.getAttribute('data-pos') || '';
+            document.querySelectorAll('#bannerTable tbody tr').forEach(function (row) {
+                var show = !pos || normalizePos(row.getAttribute('data-position')) === pos;
+                row.style.display = show ? '' : 'none';
+            });
+        });
+    });
+})();
+</script>
+}

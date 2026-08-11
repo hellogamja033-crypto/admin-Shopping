@@ -1,0 +1,175 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>포인트 일괄지급&amp;차감</h1>
+
+@if (TempData["MemberPointPayMessage"] != null)
+{
+    <script>alert('@TempData["MemberPointPayMessage"]');</script>
+}
+	
+<form name="fpointselectform" id="fpointselectform" action="@Url.Action("ApplyBulkMemberPoints", "AdminShop")" method="post" autocomplete="off">
+<input type="hidden" name="token" value="">
+
+<div class="information">
+	<h4>회원정보</h4>
+	<div class="content">
+<div class="tbl_frm01 mart10">
+	<table>
+	<colgroup>
+		<col class="w140">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">회원 통계</th>
+		<td>전체회원 : <span id="pointpay_total_members">0</span>명 , (차단된회원수 : <span id="pointpay_blocked_members">0</span>명 , <strong>정상회원 : <span id="pointpay_active_members">0</span>명</strong> 중 포인트적용 대상 선택)</td>
+	</tr>
+	<tr>
+		<th scope="row">회원 아이디</th>
+		<td class="td_article">
+			<article>
+			<input type="radio" name="mb_id1" value="1" id="mb_id1_all" checked=""> <label for="mb_id1_all">전체</label>
+			<input type="radio" name="mb_id1" value="0" id="mb_id1_section"> <label for="mb_id1_section">구간</label>
+			</article>
+			<article>
+			<input type="text" name="mb_id1_from" value="" id="mb_id1_from" title="시작구간" class="frm_input" size="10" disabled="disabled" style="background-color: rgb(238, 238, 238);"> 에서
+			<input type="text" name="mb_id1_to" value="" id="mb_id1_to" title="종료구간" class="frm_input" size="10" disabled="disabled" style="background-color: rgb(238, 238, 238);"> 까지
+			</article>
+		</td>
+	</tr>
+	<tr>
+		<th scope="row">레벨</th>
+		<td>
+			<label for="mb_level_from" class="sound_only">최소레벨</label>
+			<select id="mb_level_from" name="mb_level_from">
+<option value="9" selected="">[9] 일반회원</option>
+<option value="8">[8] 우수회원</option>
+<option value="7">[7] 특별회원</option>
+<option value="6">[6] 가맹점</option>
+<option value="5">[5] 지점</option>
+<option value="1">[1] 관리자</option>
+</select>
+ 에서
+			<label for="mb_level_to" class="sound_only">최대레벨</label>
+			<select id="mb_level_to" name="mb_level_to">
+<option value="9">[9] 일반회원</option>
+<option value="8">[8] 우수회원</option>
+<option value="7">[7] 특별회원</option>
+<option value="6">[6] 가맹점</option>
+<option value="5">[5] 지점</option>
+<option value="1" selected="">[1] 관리자</option>
+</select>
+ 까지
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+	</div>
+</div>
+
+<div class="information mart30">
+	<h4>포인트 지급/차감</h4>
+	<div class="content">
+<div class="tbl_frm01 mart10">
+	<table>
+	<colgroup>
+		<col class="w140">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row"><label for="po_content">포인트내용</label></th>
+		<td>
+			<input type="text" name="po_content" id="po_content" required="" class="required frm_input" size="60" style="background-position: right top; background-repeat: no-repeat;">
+			<span class="frm_info fc_125">예) 보너스 포인트 지급합니다. 감사합니다.</span>		</td>
+	</tr>
+	<tr>
+		<th scope="row"><label for="po_point">포인트</label></th>
+		<td>
+			<input type="text" name="po_point" id="po_point" required="" class="required frm_input" size="10" style="background-position: right top; background-repeat: no-repeat;">
+			<em>포인트 차감시 예) -3000</em>
+		</td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+	</div>
+</div>
+
+<div class="btn_confirm">
+	<input type="submit" value="다음" class="btn_large" accesskey="s">
+</div>
+
+<div class="information">
+	<h4>도움말</h4>
+	<div class="content">
+		<div class="desc02">
+			<p>ㆍ포인트를 지급할 경우 양수만 입력하시기 바랍니다. 예) 3000</p>
+			<p>ㆍ포인트를 차감할 경우 음수도 포함해 입력하시기 바랍니다. 예) -3000</p>
+			<p class="fc_red">ㆍ포인트 차감금액이 현재 잔액보다 클경우 차감되지 않습니다.</p>
+			<p class="fc_red">ㆍ차단된 회원과 공급사 회원을 제외한 정상 회원에게만 포인트가 적용됩니다.</p>
+		</div>
+	</div>
+</div>
+
+</form>
+
+<script>
+$(function() {
+    $("input[name=mb_id1]").on("click",function() {
+        switch($(this).val()) {
+            case "1":
+				$("#mb_id1_from").attr("disabled",true);
+				$("#mb_id1_from").css("background-color","#eee");
+				$("#mb_id1_to").attr("disabled",true);
+				$("#mb_id1_to").css("background-color","#eee");
+                break;
+			case '0':
+				$("#mb_id1_from").attr("disabled",false);
+				$("#mb_id1_from").css("background-color","#fff");
+				$("#mb_id1_to").attr("disabled",false);
+				$("#mb_id1_to").css("background-color","#fff");
+				break;
+        }
+    });
+
+	$("#mb_id1_all").trigger( "click" );
+});
+</script>
+<script>
+    (function () {
+        var totalMembers = @((ViewBag.TotalMembers ?? 0));
+        var activeMembers = @((ViewBag.ActiveMembers ?? 0));
+        var blockedMembers = @((ViewBag.BlockedMembers ?? 0));
+        var levels = @Html.Raw(Json.Encode(ViewBag.LevelOptions ?? new object[0]));
+
+        $("#pointpay_total_members").text(totalMembers);
+        $("#pointpay_active_members").text(activeMembers);
+        $("#pointpay_blocked_members").text(blockedMembers);
+
+        var levelFrom = $("#mb_level_from");
+        var levelTo = $("#mb_level_to");
+        if (!levelFrom.length || !levelTo.length) return;
+
+        var optionHtml = levels.map(function (x) {
+            return '<option value="' + x.id + '">[' + x.id + '] ' + (x.name || '') + '</option>';
+        }).join('');
+
+        levelFrom.html(optionHtml);
+        levelTo.html(optionHtml);
+
+        if (levels.length > 0) {
+            levelFrom.val(String(levels[levels.length - 1].id));
+            levelTo.val(String(levels[0].id));
+        }
+    })();
+</script>
+</div>

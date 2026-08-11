@@ -1,0 +1,239 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>상품 후기관리</h1>
+	
+<h2>기본검색</h2>
+<form name="fsearch" id="fsearch" method="get">
+<input type="hidden" name="code" value="review">
+<div class="tbl_frm01">
+	<table>
+	<colgroup>
+		<col class="w100">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">검색어</th>
+		<td>
+			<select name="sfl">
+				<option value="b.gname">상품명</option>
+				<option value="a.mb_id">작성자ID</option>
+				<option value="a.seller_id">판매자</option>
+				<option value="a.pt_id">가맹점ID</option>
+			</select>
+			<input type="text" name="stx" value="" class="frm_input" size="30">
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<div class="btn_confirm">
+	<input type="submit" value="검색" class="btn_medium">
+	<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+</div>
+</form>
+
+<form name="freviewlist" id="freviewlist" method="post" action="admin/goods/goods_review_delete.php" onsubmit="return freviewlist_submit(this);">
+<input type="hidden" name="q1" value="code=review">
+<input type="hidden" name="page" value="1">
+
+<div class="local_ov mart30">
+	전체 : <b class="fc_red">4</b> 건 조회
+</div>
+<div class="local_frm01">
+	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
+<div class="tbl_head01">
+	<table>
+	<colgroup>
+		<col class="w50">
+		<col class="w60">
+		<col class="w100">
+		<col class="w60">
+		<col>
+		<col class="w100">
+		<col class="w100">
+		<col class="w80">
+		<col class="w100">
+		<col class="w60">
+	</colgroup>
+	<thead>
+	<tr>
+		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
+		<th scope="col">번호</th>
+		<th scope="col" class="th_bg">후기코드</th>
+		<th scope="col">이미지</th>
+		<th scope="col">내용</th>
+		<th scope="col"><a href="admin/goods.php?code=review&amp;page=&amp;filed=a.seller_id&amp;orderby=asc">판매자</a></th>
+		<th scope="col"><a href="admin/goods.php?code=review&amp;page=&amp;filed=a.mb_id&amp;orderby=asc">작성자</a></th>
+		<th scope="col"><a href="admin/goods.php?code=review&amp;page=&amp;filed=a.reg_time&amp;orderby=asc">작성일</a></th>
+		<th scope="col"><a href="admin/goods.php?code=review&amp;page=&amp;filed=a.score&amp;orderby=asc">평점</a></th>
+		<th scope="col">관리</th>
+	</tr>
+	</thead>
+	<tbody class="list">
+	<tr class="list0">
+		<td>
+			<input type="hidden" name="index_no[0]" value="4">
+			<input type="checkbox" name="chk[]" value="0">
+		</td>
+		<td>4</td>
+		<td class="th_bg">4</td>
+		<td><a href="shop/view.php?index_no=4" target="_blank"><img src="./상품후기관리_files/thumb-4_37tXzNudBWjLx9cZWEFbE3R5PSbZUm_40x40.jpg" width="40" height="40"></a></td>
+		<td class="tal"><a href="shop/view.php?index_no=4" target="_blank"><b>테스트 플랫 카라 골지 니트 (GBSKN045P)</b></a><p class="mart5 fc_137">맥북은 예쁨
+학교에서 카페에서도 예쁨 ~뿜뿜!(슬림한 디자인, 가벼워서 여자가 들고다니기 좋아요)
+
+영화시청, 음악감상, 가끔하는 게임도 잘 돌아가요
+음악 작곡할때도 도움이 많이 됩니당.
+감사합니다.!
+</p></td>
+		<td>admin</td>
+		<td><span class="sv_wrap">
+<a href="javascript:void(0);" class="sv_member"></a>
+<span class="sv">
+<a href="admin/pop_memberform.php?mb_id=mvettrz" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
+<a href="admin/admin_ss_login.php?mb_id=mvettrz" target="_blank">쇼핑몰로그인</a>
+</span>
+
+<noscript class="sv_nojs"><span class="sv">
+<a href="admin/pop_memberform.php?mb_id=mvettrz" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
+<a href="admin/admin_ss_login.php?mb_id=mvettrz" target="_blank">쇼핑몰로그인</a>
+</span>
+</noscript></span><span style="display:block;color:#999;">mvettrz</span></td>
+		<td>2023-08-17</td>
+		<td><img src="./상품후기관리_files/score_5.gif"></td>
+		<td><a href="admin/goods.php?code=review_form&amp;w=u&amp;index_no=4&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="index_no[1]" value="3">
+			<input type="checkbox" name="chk[]" value="1">
+		</td>
+		<td>3</td>
+		<td class="th_bg">3</td>
+		<td><a href="shop/view.php?index_no=3" target="_blank"><img src="./상품후기관리_files/thumb-37tXzNudBWjLx9cZWEFbE3R5PSbZUm_40x40.jpg" width="40" height="40"></a></td>
+		<td class="tal"><a href="shop/view.php?index_no=3" target="_blank"><b>테스트 플랫 카라 골지 니트 (GBSKN045P)</b></a><p class="mart5 fc_137">아이맥 정말 예뻐요~ 비싸지만 아름다운 최애 가전기기~
+
+아이맥은 디자이너들에게 필요한 요소를 완벽하게 갖추고 있는 아름다운 제품이에요 ㅎ
+높은 해상도, 뛰어난 색재현성으로 디테일까지 정확하게 확인가능해요
+세련된 작업공간은 덤이죠.^^*
+디자인 작업을 더욱 효율적으로 수행가능해요 
+고화질 디스플레이와 성능을 통해 
+모니터를 보고만 있어도 
+창의적인 아이디어를 현실로 구현할 수 있는 완벽한 파트너에요
+
+</p></td>
+		<td>admin</td>
+		<td><span class="sv_wrap">
+<a href="javascript:void(0);" class="sv_member"></a>
+<span class="sv">
+<a href="admin/pop_memberform.php?mb_id=txgjqezs" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
+<a href="admin/admin_ss_login.php?mb_id=txgjqezs" target="_blank">쇼핑몰로그인</a>
+</span>
+
+<noscript class="sv_nojs"><span class="sv">
+<a href="admin/pop_memberform.php?mb_id=txgjqezs" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
+<a href="admin/admin_ss_login.php?mb_id=txgjqezs" target="_blank">쇼핑몰로그인</a>
+</span>
+</noscript></span><span style="display:block;color:#999;">txgjqezs</span></td>
+		<td>2023-08-17</td>
+		<td><img src="./상품후기관리_files/score_5.gif"></td>
+		<td><a href="admin/goods.php?code=review_form&amp;w=u&amp;index_no=3&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list0">
+		<td>
+			<input type="hidden" name="index_no[2]" value="2">
+			<input type="checkbox" name="chk[]" value="2">
+		</td>
+		<td>2</td>
+		<td class="th_bg">2</td>
+		<td><a href="shop/view.php?index_no=2" target="_blank"><img src="./상품후기관리_files/thumb-SRBXGgqj9P8AftNpfQyHedUUk4KzAf_40x40.jpg" width="40" height="40"></a></td>
+		<td class="tal"><a href="shop/view.php?index_no=2" target="_blank"><b>테스트 상품 스몰 체리 롱 슬리브 티셔츠</b></a><p class="mart5 fc_137">역시 애플은 마감이 예술이죠!
+고급스럽고 미니멀, 터치감 또한일품이고요
+M1칩은 두말하면 잔소리
+Retina디스플레이라 선명하고
+배터리 걱정없이 사용 가능한 최첨단 무기입니다.:)
+
+과제관리, 노트정리등 짱 편합니당!@@
+</p></td>
+		<td>admin</td>
+		<td><span class="sv_wrap">
+<a href="javascript:void(0);" class="sv_member"></a>
+<span class="sv">
+<a href="admin/pop_memberform.php?mb_id=zlzzrfv" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
+<a href="admin/admin_ss_login.php?mb_id=zlzzrfv" target="_blank">쇼핑몰로그인</a>
+</span>
+
+<noscript class="sv_nojs"><span class="sv">
+<a href="admin/pop_memberform.php?mb_id=zlzzrfv" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
+<a href="admin/admin_ss_login.php?mb_id=zlzzrfv" target="_blank">쇼핑몰로그인</a>
+</span>
+</noscript></span><span style="display:block;color:#999;">zlzzrfv</span></td>
+		<td>2023-08-17</td>
+		<td><img src="./상품후기관리_files/score_5.gif"></td>
+		<td><a href="admin/goods.php?code=review_form&amp;w=u&amp;index_no=2&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		<tr class="list1">
+		<td>
+			<input type="hidden" name="index_no[3]" value="1">
+			<input type="checkbox" name="chk[]" value="3">
+		</td>
+		<td>1</td>
+		<td class="th_bg">1</td>
+		<td><a href="shop/view.php?index_no=1" target="_blank"><img src="./상품후기관리_files/thumb-Mldks366mBjnWJd2fh4qlnX491lr3K_40x40.jpg" width="40" height="40"></a></td>
+		<td class="tal"><a href="shop/view.php?index_no=1" target="_blank"><b>테스트 상품 - 플라워 프린팅 플라운스 원피스 F7093  287</b></a><p class="mart5 fc_137">아이패드는 어떤작업을 하든 최고의 툴입니다.
+
+우선 11인치라서 가벼워요~ 
+저처럼 아이패드를 노트북 대용으로 가지고 다니는  입장에서 아주 좋습니다.
+떨어트리는것만 조심하면 됩니다.~
+
+배송 빠르고, 성능좋고, 대만족^^</p></td>
+		<td>admin</td>
+		<td><span class="sv_wrap">
+<a href="javascript:void(0);" class="sv_member"></a>
+<span class="sv">
+<a href="admin/pop_memberform.php?mb_id=ykgzwru" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
+<a href="admin/admin_ss_login.php?mb_id=ykgzwru" target="_blank">쇼핑몰로그인</a>
+</span>
+
+<noscript class="sv_nojs"><span class="sv">
+<a href="admin/pop_memberform.php?mb_id=ykgzwru" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
+<a href="admin/admin_ss_login.php?mb_id=ykgzwru" target="_blank">쇼핑몰로그인</a>
+</span>
+</noscript></span><span style="display:block;color:#999;">ykgzwru</span></td>
+		<td>2023-08-17</td>
+		<td><img src="./상품후기관리_files/score_5.gif"></td>
+		<td><a href="admin/goods.php?code=review_form&amp;w=u&amp;index_no=1&amp;page=1" class="btn_small">수정</a></td>
+	</tr>
+		</tbody>
+	</table>
+</div>
+<div class="local_frm02">
+	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
+</form>
+
+
+<script>
+function freviewlist_submit(f)
+{
+    if(!is_checked("chk[]")) {
+        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
+        return false;
+    }
+
+    if(document.pressed == "선택삭제") {
+        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
+            return false;
+        }
+    }
+
+    return true;
+}
+</script>
+</div>

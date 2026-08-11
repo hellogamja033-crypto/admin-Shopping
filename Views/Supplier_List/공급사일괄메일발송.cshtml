@@ -1,0 +1,101 @@
+@{
+    ViewBag.Title = "업소 관리";
+    ViewBag.pTitle = "업소 관리";
+    ViewBag.pageTitle = "업소 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+}
+<div class="s_wrap">
+	<h1>공급사 일괄메일발송</h1>
+	
+<form name="fsendmailselectform" action="admin/seller.php?code=mail_select_list" onsubmit="return fmailform_check(this);" method="post" autocomplete="off">
+<input type="hidden" name="token" value="">
+
+<h2>메일 정보</h2>
+<div class="tbl_frm01">
+	<table>
+	<colgroup>
+		<col class="w140">
+		<col>
+	</colgroup>
+	<tbody>
+	<tr>
+		<th scope="row">공급사 통계</th>
+		<td>전체공급사 : 1명 , (미승인공급사수 : 0명 , <strong>정상공급사 : 1명</strong> 에게 메일 발송)</td>
+	</tr>
+	<tr>
+		<th scope="row">치환 코드</th>
+		<td>
+			<ul class="sit_displace">
+				<li class="mlst">{아이디}</li>
+				<li class="mlst">{회사명}</li>
+				<li class="mlst">{대표자명}</li>
+				<li class="mlst">{사업자등록번호}</li>
+				<li class="mlst">{전화번호}</li>
+				<li class="mlst">{팩스번호}</li>
+				<li class="mlst">{담당자명}</li>
+			</ul>
+			<span class="frm_info fc_084">위 제공하는 치환코드를 메일내용에 입력하시면 자동으로 변환되어 메일에 적용 됩니다.</span>		</td>
+	</tr>
+	<tr>
+		<th scope="row"><label for="ma_subject">메일 제목</label></th>
+		<td>
+			<input type="text" name="ma_subject" value="" id="ma_subject" required="" class="required frm_input" size="60" maxlength="255" style="background-position: right top; background-repeat: no-repeat;">
+			<span class="frm_info fc_125">예) 최대 10,000포인트 득템찬스!! 이벤트에 참여하세요!</span>		</td>
+	</tr>
+	<tr>
+		<th scope="row"><label for="ma_content">메일 내용</label></th>
+		<td>
+			<span class="sound_only">웹에디터 시작</span>
+<script src="./공급사일괄메일발송_files/HuskyEZCreator.js.download"></script>
+<script>var tw_editor_url = "plugin/editor/smarteditor2", oEditors = [];</script>
+<script src="./공급사일괄메일발송_files/config.js.download"></script>
+<textarea id="ma_content" name="ma_content" class="smarteditor2" maxlength="65536" style="width: 100%; display: none;"></textarea><iframe frameborder="0" scrolling="no" src="about:blank" style="width: 100%; height: 369px;"></iframe>
+<script>
+// 레거시 상대경로 에디터 파일(./공급사일괄메일발송_files/...)이 없는 경우를 대비한 안전 폴백
+if (!window.oEditors || !window.oEditors.getById) {
+    window.oEditors = {
+        getById: {
+            ma_content: {
+                getIR: function () { return document.getElementById('ma_content').value || ''; },
+                exec: function () { }
+            }
+        }
+    };
+}
+</script>
+<span class="sound_only">웹 에디터 끝</span>		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+
+<div class="btn_confirm">
+	<input type="submit" value="다음" class="btn_large" accesskey="s">
+</div>
+</form>
+
+<script>
+function fmailform_check(f)
+{
+    errmsg = "";
+    errfld = "";
+
+    check_field(f.ma_subject, "제목을 입력하세요.");
+
+    if(errmsg != "") {
+        alert(errmsg);
+        errfld.focus();
+        return false;
+    }
+
+    var ma_content_editor_data = oEditors.getById['ma_content'].getIR();
+oEditors.getById['ma_content'].exec('UPDATE_CONTENTS_FIELD', []);
+if(jQuery.inArray(document.getElementById('ma_content').value.toLowerCase().replace(/^\s*|\s*$/g, ''), ['&nbsp;','<p>&nbsp;</p>','<p><br></p>','<div><br></div>','<p></p>','<br>','']) != -1){document.getElementById('ma_content').value='';}
+    if(!ma_content_editor_data || jQuery.inArray(ma_content_editor_data.toLowerCase(), ['&nbsp;','<p>&nbsp;</p>','<p><br></p>','<p></p>','<br>']) != -1) { alert("내용을 입력해 주십시오."); oEditors.getById['ma_content'].exec('FOCUS'); return false; }
+
+    return true;
+}
+</script>
+</div>
