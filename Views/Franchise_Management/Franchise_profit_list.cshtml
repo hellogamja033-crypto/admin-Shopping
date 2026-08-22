@@ -1,1214 +1,168 @@
 @{
-    ViewBag.Title = "업소 관리";
-    ViewBag.pTitle = "업소 관리";
-    ViewBag.pageTitle = "업소 관리";
+    ViewBag.Title = "가맹점 수수료내역";
+    ViewBag.pTitle = "가맹점 수수료내역";
+    ViewBag.pageTitle = "가맹점 수수료내역";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
 }
-<div class="s_wrap">
-	<h1>가맹점 수수료내역</h1>
+<div class="s_wrap frmng">
+    <div class="fr-head">
+        <div>
+            <h1>가맹점 수수료내역</h1>
+            <p class="fr-desc">적립·정산·취소 수수료를 조회하고 수동 적립을 등록합니다.</p>
+        </div>
+        <button type="button" class="btn_medium fr-btn" id="fr_add"><i class="fa fa-plus"></i> 수수료 등록</button>
+    </div>
+    <div class="fr-toolbar">
+        <input type="search" id="fr_q" class="frm_input fr-search" placeholder="가맹점·주문번호" />
+        <select id="fr_status" class="frm_input fr-select">
+            <option value="">상태 전체</option>
+            <option value="accrued">적립</option>
+            <option value="settled">정산완료</option>
+            <option value="cancelled">취소</option>
+        </select>
+        <button type="button" class="btn_medium fr-btn" id="fr_search">검색</button>
+        <span class="fr-count" id="fr_count"></span>
+    </div>
+    <div class="fr-table-wrap">
+        <table class="fr-table">
+            <thead>
+                <tr>
+                    <th class="col-num" style="width:56px;">ID</th>
+                    <th>가맹점</th>
+                    <th>주문번호</th>
+                    <th style="width:90px;">기준금액</th>
+                    <th style="width:70px;">요율</th>
+                    <th style="width:90px;">수수료</th>
+                    <th style="width:70px;">유형</th>
+                    <th style="width:80px;">상태</th>
+                    <th style="width:130px;">일시</th>
+                    <th style="width:140px;">관리</th>
+                </tr>
+            </thead>
+            <tbody id="fr_tbody"><tr><td colspan="10" class="fr-empty">불러오는 중…</td></tr></tbody>
+        </table>
+    </div>
+</div>
+<div class="fr-modal" id="fr_modal" aria-hidden="true">
+    <div class="fr-modal__bd" data-close="1"></div>
+    <div class="fr-modal__panel" style="max-width:480px;">
+        <h3>수수료 수동 등록</h3>
+        <label class="fr-label">가맹점 *</label><select id="c_fid" class="frm_input"></select>
+        <label class="fr-label">주문번호</label><input id="c_ono" class="frm_input" />
+        <label class="fr-label">기준금액 *</label><input type="number" id="c_base" class="frm_input" min="0" />
+        <label class="fr-label">요율(%) *</label><input type="number" id="c_rate" class="frm_input" min="0" step="0.1" value="5" />
+        <label class="fr-label">유형</label>
+        <select id="c_type" class="frm_input"><option value="manual">수동</option><option value="sale">판매</option><option value="recommend">추천</option></select>
+        <label class="fr-label">메모</label><input id="c_memo" class="frm_input" />
+        <div class="fr-modal__btns">
+            <button type="button" class="btn_medium fr-btn" id="fr_save">등록</button>
+            <button type="button" class="btn_medium bx-white" data-close="1">취소</button>
+        </div>
+    </div>
+</div>
+<style>
+.fr-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.fr-head h1{margin:0 0 4px;font-size:1.35rem;}
+.fr-desc{margin:0;color:#64748b;font-size:.9rem;}
+.fr-btn{background:#c34444!important;border-color:#c34444!important;color:#fff!important;}
+.fr-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;}
+.fr-search{flex:1;min-width:160px;max-width:260px;}
+.fr-select{width:auto;min-width:110px;}
+.fr-count{margin-left:auto;color:#94a3b8;font-size:.85rem;}
+.fr-table-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:auto;}
+.fr-table{width:100%;border-collapse:collapse;font-size:.86rem;}
+.fr-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:left;}
+.fr-table th.col-num,.fr-table td.col-num{text-align:center!important;}
+.fr-table td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+.fr-empty{text-align:center;padding:36px 12px;color:#94a3b8;}
+.fr-badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:700;}
+.fr-badge--on{background:#ecfdf5;color:#047857;}
+.fr-badge--pay{background:#e0e7ff;color:#3730a3;}
+.fr-badge--off{background:#f1f5f9;color:#64748b;}
+.fr-actions{display:flex;gap:4px;flex-wrap:wrap;}
+.fr-name{font-weight:600;} .fr-sub{display:block;font-size:.78rem;color:#94a3b8;}
+.fr-modal{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:16px;}
+.fr-modal.is-on{display:flex;}
+.fr-modal__bd{position:absolute;inset:0;background:rgba(15,23,42,.45);}
+.fr-modal__panel{position:relative;background:#fff;border-radius:14px;padding:20px;width:100%;}
+.fr-label{display:block;font-size:.8rem;color:#64748b;margin:10px 0 4px;}
+.fr-modal__btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+</style>
 <script>
-jQuery(function($){
-    $.datepicker.regional["ko"] = {
-        closeText: "닫기",
-        prevText: "이전달",
-        nextText: "다음달",
-        currentText: "오늘",
-        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
-        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
-        dayNames: ["일","월","화","수","목","금","토"],
-        dayNamesShort: ["일","월","화","수","목","금","토"],
-        dayNamesMin: ["일","월","화","수","목","금","토"],
-        weekHeader: "Wk",
-        dateFormat: "yymmdd",
-        firstDay: 0,
-        isRTL: false,
-        showMonthAfterYear: true,
-        yearSuffix: ""
-    };
-	$.datepicker.setDefaults($.datepicker.regional["ko"]);
-});
-</script>
-<form name="fsearch" id="fsearch" method="get">
-<input type="hidden" name="code" value="payhistory">
-<div class="information">
-	<h4>검색</h4>
-	<div class="content">
-		<div class="tbl_frm01 mart10">
-	<table>
-	<colgroup>
-		<col class="w100">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row">검색어</th>
-		<td>
-			<select name="sfl">
-				<option value="a.mb_id">아이디</option>
-				<option value="b.name">회원명</option>
-			</select>
-			<input type="text" name="stx" value="" class="frm_input" size="30">
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">기간검색</th>
-		<td>
-			<label for="fr_date" class="sound_only">시작일</label>
-<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
- ~ 
-<label for="to_date" class="sound_only">종료일</label>
-<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
-<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>				
-	</tr>
-	<tr>
-		<th scope="row">구분</th>
-		<td>
-			<label><input type="radio" name="rel_field" value="" checked="checked"> 전체</label>
-			<label><input type="radio" name="rel_field" value="sale"> 판매수수료</label>
-			<label><input type="radio" name="rel_field" value="anew"> 추천수수료</label>
-			<label><input type="radio" name="rel_field" value="visit"> 접속수수료</label>
-			<label><input type="radio" name="rel_field" value="passive"> 본사적립</label>
-	
-			<label><input type="radio" name="rel_field" value="payment"> 수수료정산</label>
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">레벨검색</th>
-		<td>				
-			<label><input type="radio" name="sst" value="" checked="checked"> 전체</label>
-<label><input type="radio" name="sst" value="6"> 가맹점</label>
-<label><input type="radio" name="sst" value="5"> 지점</label>
-		</td>				
-	</tr>
-	</tbody>
-	</table>
-</div>
-		<div class="btn_confirm">
-			<input type="submit" value="검색" class="btn_medium">
-			<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
-		</div>
-	</div>
-</div>
-</form>
-
-<form name="fpayhistory" id="fpayhistory" method="post" action="admin/partner/pt_payhistorydelete.php" onsubmit="return fpayhistory_submit(this);">
-<input type="hidden" name="q1" value="code=payhistory">
-<input type="hidden" name="page" value="1">
-<div class="information mart30">
-	<h4>수수료 내역</h4>
-	<div class="content">
-<div class="local_ov mart30">
-	전체 : <b class="fc_red">1,175</b> 건 조회
-</div>
-<div class="local_frm01">
-	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<a href="admin/partner/pt_payhistoryexcel.php?code=payhistory" class="btn_lsmall bx-white"><i class="fa fa-file-excel-o"></i> 엑셀저장</a></div>
-<div class="tbl_head01">
-	<table>
-	<colgroup>
-		<col class="w50">
-		<col class="w50">
-		<col class="w130">
-		<col class="w130">
-		<col class="w130">
-		<col>			
-		<col class="w130">		
-		<col class="w90">
-		<col class="w90">
-		<col class="w90">
-	</colgroup>
-	<thead>
-	<tr>
-		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
-		<th scope="col">번호</th>		
-		<th scope="col"><a href="admin/partner.php?code=payhistory&amp;page=&amp;filed=b.name&amp;orderby=asc">회원명</a></th>
-		<th scope="col"><a href="admin/partner.php?code=payhistory&amp;page=&amp;filed=a.mb_id&amp;orderby=asc">아이디</a></th>
-		<th scope="col"><a href="admin/partner.php?code=payhistory&amp;page=&amp;filed=b.grade&amp;orderby=asc">레벨</a></th>	
-		<th scope="col"><a href="admin/partner.php?code=payhistory&amp;page=&amp;filed=a.pp_content&amp;orderby=asc">수수료내용</a></th>
-		<th scope="col"><a href="admin/partner.php?code=payhistory&amp;page=&amp;filed=a.pp_datetime&amp;orderby=asc">일시</a></th>	
-		<th scope="col" class="th_bg"><a href="admin/partner.php?code=payhistory&amp;page=&amp;filed=a.pp_rel_table&amp;orderby=asc">구분</a></th>	
-		<th scope="col" class="th_bg"><a href="admin/partner.php?code=payhistory&amp;page=&amp;filed=a.pp_pay&amp;orderby=asc">수수료</a></th>			
-		<th scope="col"><a href="admin/partner.php?code=payhistory&amp;page=&amp;filed=a.pp_balance&amp;orderby=asc">수수료합</a></th>
-	</tr>
-	</thead>
-	<tbody class="list">
-	<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[0]" value="test1">
-			<input type="hidden" name="pp_id[0]" value="1175">
-			<label for="chk_0" class="sound_only">접속자 (51.♡.5.74) 내역</label>
-			<input type="checkbox" name="chk[]" value="0" id="chk_0">
-		</td>
-		<td>1175</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (51.♡.5.74)</td>
-		<td>2026-01-15 11:46:13</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,470</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[1]" value="test1">
-			<input type="hidden" name="pp_id[1]" value="1174">
-			<label for="chk_1" class="sound_only">접속자 (82.♡.104.104) 내역</label>
-			<input type="checkbox" name="chk[]" value="1" id="chk_1">
-		</td>
-		<td>1174</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (82.♡.104.104)</td>
-		<td>2026-01-13 20:45:51</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,469</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[2]" value="test1">
-			<input type="hidden" name="pp_id[2]" value="1173">
-			<label for="chk_2" class="sound_only">접속자 (34.♡.82.69) 내역</label>
-			<input type="checkbox" name="chk[]" value="2" id="chk_2">
-		</td>
-		<td>1173</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (34.♡.82.69)</td>
-		<td>2026-01-13 15:22:50</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,468</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[3]" value="test1">
-			<input type="hidden" name="pp_id[3]" value="1172">
-			<label for="chk_3" class="sound_only">접속자 (113.♡.55.209) 내역</label>
-			<input type="checkbox" name="chk[]" value="3" id="chk_3">
-		</td>
-		<td>1172</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (113.♡.55.209)</td>
-		<td>2026-01-09 14:29:31</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,467</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[4]" value="test1">
-			<input type="hidden" name="pp_id[4]" value="1171">
-			<label for="chk_4" class="sound_only">접속자 (66.♡.71.1) 내역</label>
-			<input type="checkbox" name="chk[]" value="4" id="chk_4">
-		</td>
-		<td>1171</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (66.♡.71.1)</td>
-		<td>2026-01-09 13:31:53</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,466</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[5]" value="test1">
-			<input type="hidden" name="pp_id[5]" value="1170">
-			<label for="chk_5" class="sound_only">접속자 (192.♡.6.4) 내역</label>
-			<input type="checkbox" name="chk[]" value="5" id="chk_5">
-		</td>
-		<td>1170</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.4)</td>
-		<td>2026-01-09 13:31:53</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,465</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[6]" value="test1">
-			<input type="hidden" name="pp_id[6]" value="1169">
-			<label for="chk_6" class="sound_only">접속자 (45.♡.156.210) 내역</label>
-			<input type="checkbox" name="chk[]" value="6" id="chk_6">
-		</td>
-		<td>1169</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (45.♡.156.210)</td>
-		<td>2026-01-08 10:31:33</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,464</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[7]" value="test1">
-			<input type="hidden" name="pp_id[7]" value="1168">
-			<label for="chk_7" class="sound_only">접속자 (192.♡.6.4) 내역</label>
-			<input type="checkbox" name="chk[]" value="7" id="chk_7">
-		</td>
-		<td>1168</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.4)</td>
-		<td>2026-01-07 09:33:41</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,463</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[8]" value="test1">
-			<input type="hidden" name="pp_id[8]" value="1167">
-			<label for="chk_8" class="sound_only">접속자 (135.♡.180.59) 내역</label>
-			<input type="checkbox" name="chk[]" value="8" id="chk_8">
-		</td>
-		<td>1167</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (135.♡.180.59)</td>
-		<td>2026-01-07 05:21:55</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,462</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[9]" value="test1">
-			<input type="hidden" name="pp_id[9]" value="1166">
-			<label for="chk_9" class="sound_only">접속자 (192.♡.6.5) 내역</label>
-			<input type="checkbox" name="chk[]" value="9" id="chk_9">
-		</td>
-		<td>1166</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.5)</td>
-		<td>2026-01-07 04:48:07</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,461</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[10]" value="test1">
-			<input type="hidden" name="pp_id[10]" value="1165">
-			<label for="chk_10" class="sound_only">접속자 (54.♡.86.223) 내역</label>
-			<input type="checkbox" name="chk[]" value="10" id="chk_10">
-		</td>
-		<td>1165</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (54.♡.86.223)</td>
-		<td>2026-01-06 11:53:59</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,460</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[11]" value="test1">
-			<input type="hidden" name="pp_id[11]" value="1164">
-			<label for="chk_11" class="sound_only">접속자 (192.♡.6.5) 내역</label>
-			<input type="checkbox" name="chk[]" value="11" id="chk_11">
-		</td>
-		<td>1164</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.5)</td>
-		<td>2026-01-06 01:31:54</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,459</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[12]" value="test1">
-			<input type="hidden" name="pp_id[12]" value="1163">
-			<label for="chk_12" class="sound_only">접속자 (192.♡.6.3) 내역</label>
-			<input type="checkbox" name="chk[]" value="12" id="chk_12">
-		</td>
-		<td>1163</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.3)</td>
-		<td>2026-01-06 00:10:15</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,458</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[13]" value="test1">
-			<input type="hidden" name="pp_id[13]" value="1162">
-			<label for="chk_13" class="sound_only">접속자 (192.♡.6.4) 내역</label>
-			<input type="checkbox" name="chk[]" value="13" id="chk_13">
-		</td>
-		<td>1162</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.4)</td>
-		<td>2026-01-06 00:10:13</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,457</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[14]" value="test1">
-			<input type="hidden" name="pp_id[14]" value="1161">
-			<label for="chk_14" class="sound_only">접속자 (192.♡.6.5) 내역</label>
-			<input type="checkbox" name="chk[]" value="14" id="chk_14">
-		</td>
-		<td>1161</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.5)</td>
-		<td>2026-01-05 21:11:28</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,456</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[15]" value="test1">
-			<input type="hidden" name="pp_id[15]" value="1160">
-			<label for="chk_15" class="sound_only">접속자 (51.♡.216.81) 내역</label>
-			<input type="checkbox" name="chk[]" value="15" id="chk_15">
-		</td>
-		<td>1160</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (51.♡.216.81)</td>
-		<td>2026-01-05 17:52:08</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,455</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[16]" value="test1">
-			<input type="hidden" name="pp_id[16]" value="1159">
-			<label for="chk_16" class="sound_only">접속자 (65.♡.78.33) 내역</label>
-			<input type="checkbox" name="chk[]" value="16" id="chk_16">
-		</td>
-		<td>1159</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (65.♡.78.33)</td>
-		<td>2026-01-05 07:14:04</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,454</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[17]" value="test1">
-			<input type="hidden" name="pp_id[17]" value="1158">
-			<label for="chk_17" class="sound_only">접속자 (192.♡.6.4) 내역</label>
-			<input type="checkbox" name="chk[]" value="17" id="chk_17">
-		</td>
-		<td>1158</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.4)</td>
-		<td>2026-01-05 00:29:08</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,453</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[18]" value="test1">
-			<input type="hidden" name="pp_id[18]" value="1157">
-			<label for="chk_18" class="sound_only">접속자 (192.♡.6.3) 내역</label>
-			<input type="checkbox" name="chk[]" value="18" id="chk_18">
-		</td>
-		<td>1157</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.3)</td>
-		<td>2026-01-05 00:29:05</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,452</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[19]" value="test1">
-			<input type="hidden" name="pp_id[19]" value="1156">
-			<label for="chk_19" class="sound_only">접속자 (192.♡.6.5) 내역</label>
-			<input type="checkbox" name="chk[]" value="19" id="chk_19">
-		</td>
-		<td>1156</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.5)</td>
-		<td>2026-01-04 23:03:42</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,451</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[20]" value="test1">
-			<input type="hidden" name="pp_id[20]" value="1155">
-			<label for="chk_20" class="sound_only">접속자 (192.♡.6.3) 내역</label>
-			<input type="checkbox" name="chk[]" value="20" id="chk_20">
-		</td>
-		<td>1155</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.3)</td>
-		<td>2026-01-04 22:24:04</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,450</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[21]" value="test1">
-			<input type="hidden" name="pp_id[21]" value="1154">
-			<label for="chk_21" class="sound_only">접속자 (91.♡.123.43) 내역</label>
-			<input type="checkbox" name="chk[]" value="21" id="chk_21">
-		</td>
-		<td>1154</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (91.♡.123.43)</td>
-		<td>2026-01-04 13:42:19</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,449</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[22]" value="test1">
-			<input type="hidden" name="pp_id[22]" value="1153">
-			<label for="chk_22" class="sound_only">접속자 (147.♡.213.32) 내역</label>
-			<input type="checkbox" name="chk[]" value="22" id="chk_22">
-		</td>
-		<td>1153</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (147.♡.213.32)</td>
-		<td>2026-01-03 20:11:17</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,448</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[23]" value="test1">
-			<input type="hidden" name="pp_id[23]" value="1152">
-			<label for="chk_23" class="sound_only">접속자 (192.♡.6.3) 내역</label>
-			<input type="checkbox" name="chk[]" value="23" id="chk_23">
-		</td>
-		<td>1152</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.3)</td>
-		<td>2026-01-03 09:46:13</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,447</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[24]" value="test1">
-			<input type="hidden" name="pp_id[24]" value="1151">
-			<label for="chk_24" class="sound_only">접속자 (192.♡.6.4) 내역</label>
-			<input type="checkbox" name="chk[]" value="24" id="chk_24">
-		</td>
-		<td>1151</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.4)</td>
-		<td>2026-01-03 07:49:17</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,446</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[25]" value="test1">
-			<input type="hidden" name="pp_id[25]" value="1150">
-			<label for="chk_25" class="sound_only">접속자 (65.♡.2.171) 내역</label>
-			<input type="checkbox" name="chk[]" value="25" id="chk_25">
-		</td>
-		<td>1150</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (65.♡.2.171)</td>
-		<td>2026-01-03 03:17:17</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,445</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[26]" value="test1">
-			<input type="hidden" name="pp_id[26]" value="1149">
-			<label for="chk_26" class="sound_only">접속자 (51.♡.34.57) 내역</label>
-			<input type="checkbox" name="chk[]" value="26" id="chk_26">
-		</td>
-		<td>1149</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (51.♡.34.57)</td>
-		<td>2026-01-02 19:59:48</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,444</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[27]" value="test1">
-			<input type="hidden" name="pp_id[27]" value="1148">
-			<label for="chk_27" class="sound_only">접속자 (192.♡.6.5) 내역</label>
-			<input type="checkbox" name="chk[]" value="27" id="chk_27">
-		</td>
-		<td>1148</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.5)</td>
-		<td>2026-01-02 16:40:41</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,443</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[28]" value="test1">
-			<input type="hidden" name="pp_id[28]" value="1147">
-			<label for="chk_28" class="sound_only">접속자 (192.♡.6.3) 내역</label>
-			<input type="checkbox" name="chk[]" value="28" id="chk_28">
-		</td>
-		<td>1147</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.3)</td>
-		<td>2026-01-02 16:40:39</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,442</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[29]" value="test1">
-			<input type="hidden" name="pp_id[29]" value="1146">
-			<label for="chk_29" class="sound_only">접속자 (192.♡.6.4) 내역</label>
-			<input type="checkbox" name="chk[]" value="29" id="chk_29">
-		</td>
-		<td>1146</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="tal">접속자 (192.♡.6.4)</td>
-		<td>2026-01-02 16:32:55</td>	
-		<td>접속수수료</td>	
-		<td class="tar">1</td>							
-		<td class="tar">113,441</td>
-	</tr>
-		</tbody>
-	</table>
-</div>
-<div class="local_frm02">
-	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<a href="admin/partner/pt_payhistoryexcel.php?code=payhistory" class="btn_lsmall bx-white"><i class="fa fa-file-excel-o"></i> 엑셀저장</a></div>
-</form>
-
-<nav class="pg_wrap"><span class="pg"><span class="pg_start">처음</span>
-<span class="pg_prev">이전</span>
-<span class="sound_only">열린</span><strong class="pg_current">1</strong><span class="sound_only">페이지</span>
-<a href="admin/partner.php?code=payhistory&amp;page=2" class="pg_page">2<span class="sound_only">페이지</span></a>
-<a href="admin/partner.php?code=payhistory&amp;page=3" class="pg_page">3<span class="sound_only">페이지</span></a>
-<a href="admin/partner.php?code=payhistory&amp;page=4" class="pg_page">4<span class="sound_only">페이지</span></a>
-<a href="admin/partner.php?code=payhistory&amp;page=5" class="pg_page">5<span class="sound_only">페이지</span></a>
-<a href="admin/partner.php?code=payhistory&amp;page=6" class="pg_page">6<span class="sound_only">페이지</span></a>
-<a href="admin/partner.php?code=payhistory&amp;page=7" class="pg_page">7<span class="sound_only">페이지</span></a>
-<a href="admin/partner.php?code=payhistory&amp;page=8" class="pg_page">8<span class="sound_only">페이지</span></a>
-<a href="admin/partner.php?code=payhistory&amp;page=9" class="pg_page">9<span class="sound_only">페이지</span></a>
-<a href="admin/partner.php?code=payhistory&amp;page=10" class="pg_page">10<span class="sound_only">페이지</span></a>
-<a href="admin/partner.php?code=payhistory&amp;page=11" class="pg_page pg_next">다음</a>
-<a href="admin/partner.php?code=payhistory&amp;page=40" class="pg_page pg_end">맨끝</a>
-</span></nav>
-	</div>
-</div>
-<div class="information">
-	<h4>도움말</h4>
-	<div class="content">
-		<div class="desc02">
-			<p>ㆍ수수료가 음수인 내역을 삭제할 경우 수수료가 다시 복원처리됩니다.</p>
-			<p>ㆍ수수료가 양수인 내역을 삭제할 경우 수수료가 다시 차감처리됩니다.</p>
-		</div>
-	</div>
-</div>
-
-<script>
-function fpayhistory_submit(f)
-{
-    if(!is_checked("chk[]")) {
-        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
-        return false;
+(function ($) {
+    var listUrl = '@Url.Action("AdminFranchiseCommissionListJson", "AdminShop")';
+    var addUrl = '@Url.Action("AdminFranchiseCommissionAddAjax", "AdminShop")';
+    var stUrl = '@Url.Action("AdminFranchiseCommissionStatusAjax", "AdminShop")';
+    var delUrl = '@Url.Action("AdminFranchiseCommissionDeleteAjax", "AdminShop")';
+    var frUrl = '@Url.Action("AdminFranchiseListJson", "AdminShop")';
+    function esc(s) { return $('<div/>').text(s == null ? '' : String(s)).html(); }
+    function money(n) { return (Number(n) || 0).toLocaleString() + '원'; }
+    function badge(s) {
+        if (s === 'accrued') return '<span class="fr-badge fr-badge--on">적립</span>';
+        if (s === 'settled') return '<span class="fr-badge fr-badge--pay">정산</span>';
+        return '<span class="fr-badge fr-badge--off">취소</span>';
     }
-
-    if(document.pressed == "선택삭제") {
-        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
-            return false;
-        }
+    function render(items) {
+        items = items || [];
+        $('#fr_count').text('총 ' + items.length + '건');
+        if (!items.length) { $('#fr_tbody').html('<tr><td colspan="10" class="fr-empty">내역이 없습니다.</td></tr>'); return; }
+        var h = '';
+        items.forEach(function (x) {
+            h += '<tr><td class="col-num">' + x.id + '</td>' +
+                '<td><span class="fr-name">' + esc(x.franchise_name) + '</span><span class="fr-sub">' + esc(x.login_id) + '</span></td>' +
+                '<td>' + esc(x.order_no || '-') + '</td>' +
+                '<td>' + money(x.base_amount) + '</td>' +
+                '<td>' + (x.rate || 0) + '%</td>' +
+                '<td><b>' + money(x.commission) + '</b></td>' +
+                '<td>' + esc(x.type || '-') + '</td>' +
+                '<td>' + badge(x.status) + '</td>' +
+                '<td>' + (x.created_at ? String(x.created_at).replace('T', ' ').substring(0, 16) : '') + '</td>' +
+                '<td><div class="fr-actions">' +
+                (x.status === 'accrued' ? '<button type="button" class="btn_small fr-cancel" data-id="' + x.id + '">취소</button>' : '') +
+                '<button type="button" class="btn_small fr-del" data-id="' + x.id + '">삭제</button>' +
+                '</div></td></tr>';
+        });
+        $('#fr_tbody').html(h);
     }
-
-    return true;
-}
-
-$(function(){
-	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
-	$("#fr_date, #to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99", maxDate: "+0d" });
-});
+    function load() {
+        $.getJSON(listUrl, { q: $('#fr_q').val(), status: $('#fr_status').val() }).done(function (r) {
+            if (!r || !r.ok) return;
+            render(r.items);
+        });
+    }
+    function loadFr() {
+        $.getJSON(frUrl).done(function (r) {
+            var $s = $('#c_fid').empty();
+            (r.items || []).forEach(function (x) {
+                $s.append('<option value="' + x.id + '">' + esc(x.name) + ' (' + esc(x.login_id) + ')</option>');
+            });
+        });
+    }
+    $('#fr_search').on('click', load);
+    $('#fr_add').on('click', function () { loadFr(); $('#fr_modal').addClass('is-on'); });
+    $(document).on('click', '[data-close]', function () { $('#fr_modal').removeClass('is-on'); });
+    $('#fr_save').on('click', function () {
+        $.post(addUrl, {
+            franchiseId: $('#c_fid').val(), orderNo: $('#c_ono').val(), baseAmount: $('#c_base').val(),
+            rate: $('#c_rate').val(), type: $('#c_type').val(), memo: $('#c_memo').val()
+        }).done(function (r) {
+            if (!r || !r.ok) { alert((r && r.message) || '실패'); return; }
+            $('#fr_modal').removeClass('is-on'); render(r.items);
+        });
+    });
+    $(document).on('click', '.fr-cancel', function () {
+        $.post(stUrl, { id: $(this).data('id'), status: 'cancelled' }).done(function (r) {
+            if (!r || !r.ok) { alert((r && r.message) || '실패'); return; }
+            render(r.items);
+        });
+    });
+    $(document).on('click', '.fr-del', function () {
+        if (!confirm('삭제할까요?')) return;
+        $.post(delUrl, { id: $(this).data('id') }).done(function (r) {
+            if (!r || !r.ok) { alert((r && r.message) || '실패'); return; }
+            render(r.items);
+        });
+    });
+    load();
+})(jQuery);
 </script>
-</div>

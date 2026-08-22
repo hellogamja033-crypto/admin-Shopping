@@ -1,0 +1,188 @@
+@{
+    ViewBag.Title = "실시간 채팅";
+    ViewBag.pTitle = "실시간 채팅";
+    ViewBag.pageTitle = "실시간 채팅";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var listUrl = Url.Action("AdminChatListJson", "AdminShop");
+    var msgUrl = Url.Action("AdminChatMessagesJson", "AdminShop");
+    var replyUrl = Url.Action("AdminChatReplyAjax", "AdminShop");
+    var statusUrl = Url.Action("AdminChatSetStatusAjax", "AdminShop");
+}
+<style>
+.ch{max-width:1280px;display:flex;gap:16px;align-items:stretch;min-height:620px;}
+.ch-list{width:320px;flex:0 0 320px;border:1px solid #e5e7eb;background:#fff;display:flex;flex-direction:column;}
+.ch-list h1{margin:0;padding:16px 16px 8px;font-size:20px;}
+.ch-tools{display:flex;gap:6px;padding:0 12px 12px;}
+.ch-tools .frm_input{flex:1;height:34px;}
+.ch-unread{margin:0 16px 10px;font-size:13px;font-weight:700;color:#67b142;}
+.ch-items{flex:1;overflow:auto;border-top:1px solid #eee;}
+.ch-item{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid #f0f0f0;background:#fff;cursor:pointer;}
+.ch-item:hover{background:#fafafa;}
+.ch-item.is-on{background:#f3faf0;}
+.ch-item.is-new{background:#fff8f0;}
+.ch-item strong{display:block;font-size:14px;color:#111;}
+.ch-item em{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:#be4444;color:#fff;font-size:11px;font-style:normal;}
+.ch-item p{margin:4px 0 0;font-size:12px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ch-item small{display:block;margin-top:4px;font-size:11px;color:#aaa;}
+.ch-empty{padding:28px;text-align:center;color:#888;}
+.ch-room{flex:1;min-width:0;border:1px solid #e5e7eb;background:#fff;display:flex;flex-direction:column;}
+.ch-room__head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #eee;background:#222;color:#fff;}
+.ch-room__head strong{display:block;font-size:16px;}
+.ch-room__head span{font-size:12px;color:#bbb;}
+.ch-room__msgs{flex:1;overflow:auto;padding:16px;background:#f7f7f7;}
+.ch-row{display:flex;margin:0 0 14px;}
+.ch-row.is-admin{justify-content:flex-end;}
+.ch-bubble{max-width:78%;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #ececec;font-size:13px;line-height:1.5;word-break:break-word;}
+.ch-row.is-admin .ch-bubble{background:#67b142;border-color:#67b142;color:#fff;}
+.ch-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;font-weight:400;}
+.ch-row.is-user .ch-meta{color:rgba(255,255,255,.85);}
+.ch-row.is-admin .ch-meta{color:rgba(255,255,255,.9);justify-content:flex-end;}
+.ch-meta .ch-who{padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.15);font-weight:400;}
+.ch-row.is-admin .ch-meta .ch-who{background:rgba(255,255,255,.2);}
+.ch-meta .ch-time{font-weight:400;opacity:.85;}
+.ch-body{white-space:pre-wrap;color:#fff;}
+.ch-row.is-user .ch-bubble{background:#222;border-color:#222;color:#fff;}
+.ch-row.is-admin .ch-bubble{background:#67b142;border-color:#67b142;color:#fff;}
+.ch-row.is-user .ch-body,.ch-row.is-admin .ch-body{color:#fff;}
+.ch-form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee;}
+.ch-form input{flex:1;height:40px;padding:0 12px;border:1px solid #ddd;}
+.ch-form button{height:40px;padding:0 18px;border:0;background:#67b142;color:#fff;font-weight:700;cursor:pointer;}
+.ch-form button:disabled,.ch-form input:disabled,#ch_close_btn:disabled{opacity:.45;cursor:not-allowed;}
+.ch-hello{display:flex;align-items:center;justify-content:center;height:100%;color:#888;text-align:center;padding:20px;line-height:1.6;}
+@@media (max-width:900px){.ch{flex-direction:column;}.ch-list{width:100%;flex:none;max-height:280px;}}
+</style>
+<div class="s_wrap ch" id="ch_root"
+     data-list="@listUrl"
+     data-msg="@msgUrl"
+     data-reply="@replyUrl"
+     data-status="@statusUrl">
+    <aside class="ch-list">
+        <h1>실시간 채팅</h1>
+        <div class="ch-unread" id="ch_unread">미확인 0</div>
+        <div class="ch-tools">
+            <select id="ch_st" class="frm_input" style="width:110px;flex:none;">
+                <option value="open">진행중</option>
+                <option value="all">전체</option>
+                <option value="closed">종료</option>
+            </select>
+            <input type="search" id="ch_q" class="frm_input" placeholder="고객·내용 검색" />
+        </div>
+        <div class="ch-items" id="ch_items"><div class="ch-empty">불러오는 중…</div></div>
+    </aside>
+    <section class="ch-room">
+        <div class="ch-room__head">
+            <div>
+                <strong id="ch_title">대화를 선택하세요</strong>
+                <span id="ch_sub">고객 문의 시간과 내용 · 관리자 답변 시간과 내용이 함께 표시됩니다.</span>
+            </div>
+            <button type="button" class="btn_small" id="ch_close_btn" style="background:#fff;color:#222;border:1px solid #ccc;" disabled>종료</button>
+        </div>
+        <div class="ch-room__msgs" id="ch_msgs"><div class="ch-hello">왼쪽에서 고객 대화를 선택하세요.<br/>문의 시각·내용과 답변 시각·내용이 구분되어 표시됩니다.</div></div>
+        <form class="ch-form" id="ch_form">
+            <input type="text" id="ch_input" maxlength="2000" placeholder="대화를 선택하세요" autocomplete="off" disabled />
+            <button type="submit" disabled>답변 보내기</button>
+        </form>
+    </section>
+</div>
+<script>
+(function () {
+    var $root = $("#ch_root");
+    if (!$root.length) return;
+    var urls = { list: $root.data("list"), msg: $root.data("msg"), reply: $root.data("reply"), status: $root.data("status") };
+    var curId = 0, lastId = 0, curName = "";
+
+    function setRoomEnabled(on) {
+        $("#ch_close_btn, #ch_form button, #ch_input").prop("disabled", !on);
+        $("#ch_input").attr("placeholder", on ? "답변 내용을 입력하세요" : "대화를 선택하세요");
+    }
+    setRoomEnabled(false);
+
+    function esc(s) {
+        return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+    function append(m) {
+        if (!m || !m.id || m.id <= lastId) return;
+        lastId = m.id;
+        var isAdmin = m.sender === "admin";
+        var who = isAdmin ? "admin" : "user";
+        var whoLabel = isAdmin ? "관리자 답변" : "고객 문의";
+        var timeLabel = esc(m.at || "-");
+        $("#ch_msgs").append(
+            '<div class="ch-row is-' + who + '"><div class="ch-bubble">' +
+            '<div class="ch-meta"><span class="ch-who">' + whoLabel + '</span><span class="ch-time">' + timeLabel + '</span></div>' +
+            '<div class="ch-body">' + esc(m.body) + '</div>' +
+            '</div></div>'
+        );
+        var el = document.getElementById("ch_msgs");
+        el.scrollTop = el.scrollHeight;
+    }
+    function loadList() {
+        $.getJSON(urls.list, { q: $("#ch_q").val() || "", status: $("#ch_st").val() || "open" }).done(function (res) {
+            if (!res || !res.ok) return;
+            $("#ch_unread").text("미확인 " + (res.unread || 0));
+            var items = res.items || [];
+            if (!items.length) {
+                $("#ch_items").html('<div class="ch-empty">대화가 없습니다.</div>');
+                return;
+            }
+            var html = items.map(function (t) {
+                var cls = "ch-item" + (t.id == curId ? " is-on" : "") + (t.admin_unread > 0 ? " is-new" : "");
+                var badge = t.admin_unread > 0 ? ("<em>" + t.admin_unread + "</em>") : "";
+                return '<button type="button" class="' + cls + '" data-id="' + t.id + '" data-name="' + esc(t.display_name) + '">' +
+                    "<strong>" + esc(t.display_name || "고객") + badge + "</strong>" +
+                    "<p>" + esc(t.last_message || "(메시지 없음)") + "</p>" +
+                    "<small>최근 " + esc(t.last_at || "-") + (t.login_id ? (" · " + esc(t.login_id)) : "") + "</small></button>";
+            }).join("");
+            $("#ch_items").html(html);
+        });
+    }
+    function loadMsgs(reset) {
+        if (!curId) return;
+        if (reset) { lastId = 0; $("#ch_msgs").empty(); }
+        $.getJSON(urls.msg, { id: curId, after: lastId }).done(function (res) {
+            if (!res || !res.ok) return;
+            (res.items || []).forEach(append);
+        });
+    }
+    $(document).on("click", ".ch-item", function () {
+        curId = Number($(this).data("id"));
+        curName = String($(this).data("name") || "고객");
+        $("#ch_title").text(curName);
+        $("#ch_sub").text("대화 #" + curId + " · 문의/답변 시간·내용 표시");
+        $(".ch-item").removeClass("is-on");
+        $(this).addClass("is-on").removeClass("is-new");
+        setRoomEnabled(true);
+        loadMsgs(true);
+        $("#ch_input").focus();
+    });
+    $("#ch_form").on("submit", function (e) {
+        e.preventDefault();
+        if (!curId) { alert("대화를 먼저 선택하세요."); return; }
+        var body = $.trim($("#ch_input").val() || "");
+        if (!body) return;
+        $.post(urls.reply, { id: curId, body: body }).done(function (res) {
+            if (!res || !res.ok) { alert((res && res.message) || "전송 실패"); return; }
+            $("#ch_input").val("");
+            loadMsgs(false);
+            loadList();
+        });
+    });
+    $("#ch_close_btn").on("click", function () {
+        if (!curId) return;
+        if (!confirm("이 대화를 종료할까요?")) return;
+        $.post(urls.status, { id: curId, status: "closed" }).done(function (res) {
+            alert((res && res.message) || "");
+            curId = 0;
+            $("#ch_title").text("대화를 선택하세요");
+            $("#ch_sub").text("고객 문의 시간과 내용 · 관리자 답변 시간과 내용이 함께 표시됩니다.");
+            $("#ch_msgs").html('<div class="ch-hello">왼쪽에서 고객 대화를 선택하세요.</div>');
+            setRoomEnabled(false);
+            loadList();
+        });
+    });
+    $("#ch_q").on("keydown", function (e) { if (e.keyCode === 13) loadList(); });
+    $("#ch_st").on("change", loadList);
+    loadList();
+    setInterval(function () { loadList(); if (curId) loadMsgs(false); }, 4000);
+})();
+</script>

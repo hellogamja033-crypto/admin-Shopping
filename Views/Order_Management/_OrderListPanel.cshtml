@@ -1,0 +1,597 @@
+@{
+    var title = ViewBag.OrderPageTitle as string ?? "주문관리";
+    var statusFilter = ViewBag.OrderStatusFilter as string ?? "";
+    var primary = ViewBag.OrderPrimaryAction as string ?? "";
+    var showCreate = ViewBag.ShowCreateManual as bool? == true;
+    var allowStatus = ViewBag.AllowStatusSelect as bool? == true;
+    var listUrl = Url.Action("AdminOrderListJson", "AdminShop");
+    var detailUrl = Url.Action("AdminOrderDetailJson", "AdminShop");
+    var setStatusUrl = Url.Action("AdminOrderSetStatusAjax", "AdminShop");
+    var confirmUrl = Url.Action("AdminOrderConfirmDepositAjax", "AdminShop");
+    var trackUrl = Url.Action("AdminOrderSetTrackingAjax", "AdminShop");
+    var createUrl = Url.Action("AdminOrderCreateManualAjax", "AdminShop");
+    var memoUrl = Url.Action("AdminOrderMemoAddAjax", "AdminShop");
+}
+<style>
+.om{max-width:1280px}
+.om-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.om-head h1{margin:0;font-size:22px}
+.om-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.om-toolbar .frm_input{height:34px;padding:0 10px}
+.om-search{min-width:200px;flex:1}
+.om-bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;padding:10px 12px;background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;position:relative;min-height:44px}
+.om-bulk-left{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:0}
+.om-bulk-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:14px;white-space:nowrap;pointer-events:none;z-index:1}
+.om-bulk-center .om-count,.om-bulk-center .om-sum{font-size:13px;font-weight:600;color:#374151}
+.om-bulk-center .om-sum{color:#c94444}
+.om-table-wrap{overflow:auto;border:1px solid #e5e7eb;border-radius:6px;background:#fff}
+.om-table{width:100%;border-collapse:collapse;font-size:13px}
+.om-table th,.om-table td{padding:10px 8px;border-bottom:1px solid #eee;text-align:left;vertical-align:middle}
+.om-table th{background:#fafafa;font-weight:600;white-space:nowrap}
+.om-table tr:hover td{background:#fcfcfd}
+.om-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:12px}
+.om-actions{white-space:nowrap}
+.om-actions .btn_small{height:28px;line-height:26px;padding:0 8px}
+.om-empty{padding:28px;text-align:center;color:#888}
+.om-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);align-items:center;justify-content:center}
+.om-modal.is-open{display:flex}
+.om-modal-card{background:#fff;border-radius:8px;max-width:720px;width:94%;max-height:90vh;overflow:auto;padding:18px 20px}
+.om-modal-card h3{margin:0 0 12px}
+.om-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.om-grid label{display:block;font-size:12px;color:#555;margin-bottom:2px}
+.om-grid input,.om-grid select,.om-grid textarea{width:100%;height:34px;padding:0 8px;border:1px solid #ddd;border-radius:4px}
+.om-grid textarea{height:70px;padding:8px}
+.om-full{grid-column:1/-1}
+.om-date{white-space:nowrap;font-variant-numeric:tabular-nums;color:#333}
+#om_detail_modal .om-modal-card{max-width:880px;padding:0;border-radius:0;box-shadow:0 16px 48px rgba(0,0,0,.22)}
+#om_detail_modal .odm-card-top{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid #eee}
+#om_detail_modal .odm-card-top h3{margin:0;font-size:20px;font-weight:500;color:#111}
+#om_detail_modal .odm-close{height:32px;padding:0 12px;background:#fff!important;border:1px solid #ccc!important;color:#222!important;border-radius:0!important;cursor:pointer}
+#om_detail_modal .odm-close:hover{background:#222!important;border-color:#222!important;color:#fff!important}
+#om_detail_modal #om_detail_body{padding:18px 22px 22px}
+#om_detail_modal .odm-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+#om_detail_modal .odm-no{font-size:18px;font-weight:700;color:#111;letter-spacing:-.03em}
+#om_detail_modal .odm-badge{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:#222;color:#fff;font-size:12px;font-weight:700;vertical-align:2px}
+#om_detail_modal .odm-badge.is-wait{background:#888}
+#om_detail_modal .odm-badge.is-paid{background:#222}
+#om_detail_modal .odm-badge.is-ready{background:#086566}
+#om_detail_modal .odm-badge.is-ship{background:#be4444}
+#om_detail_modal .odm-badge.is-done{background:#333}
+#om_detail_modal .odm-badge.is-cancel{background:#ef4836}
+#om_detail_modal .odm-date-lg{font-size:14px;color:#555}
+#om_detail_modal .odm-tit{margin:22px 0 10px;padding:0 0 10px 14px;font-size:16px;font-weight:500;color:#111;position:relative}
+#om_detail_modal .odm-meta + .odm-tit{margin-top:0}
+#om_detail_modal .odm-tit:after{content:'';position:absolute;left:0;top:2px;width:5px;height:16px;background:#be4444}
+#om_detail_modal .odm-tbl{width:100%;border-collapse:collapse;border-top:1px solid #666;font-size:13px}
+#om_detail_modal .odm-tbl th,#om_detail_modal .odm-tbl td{padding:11px 10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:middle}
+#om_detail_modal .odm-tbl th{background:#fafafa;font-weight:600;color:#333}
+#om_detail_modal .odm-tbl .tar{text-align:right}
+#om_detail_modal .odm-tbl .tac{text-align:center}
+#om_detail_modal .odm-opt{margin-top:4px;color:#888;font-size:12px}
+#om_detail_modal .odm-amt{margin:10px 0 0;text-align:right;font-size:14px;color:#333}
+#om_detail_modal .odm-amt strong{color:#e30613;font-size:16px}
+#om_detail_modal .odm-cols{display:flex;gap:20px;align-items:flex-start}
+#om_detail_modal .odm-cols>section{flex:1;min-width:0}
+#om_detail_modal .odm-frm{width:100%;border-collapse:collapse;border-top:1px solid #666}
+#om_detail_modal .odm-frm th,#om_detail_modal .odm-frm td{padding:10px 12px;border-bottom:1px solid #ddd;text-align:left;vertical-align:middle;font-size:13px}
+#om_detail_modal .odm-frm th{width:110px;background:#fafafa;font-weight:600;color:#555}
+#om_detail_modal .odm-pay{display:flex;gap:16px;border-top:1px solid #666}
+#om_detail_modal .odm-pay__info{flex:1.2;padding:16px;border-bottom:1px solid #ddd}
+#om_detail_modal .odm-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#222;color:#fff;font-size:12px;font-weight:700}
+#om_detail_modal .odm-bank{margin:10px 0 4px;font-size:15px;font-weight:700;color:#111;line-height:1.5}
+#om_detail_modal .odm-hint{margin:0;font-size:12px;color:#888}
+#om_detail_modal .odm-pay__sum{flex:.8}
+#om_detail_modal .odm-pay__sum div{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #ddd}
+#om_detail_modal .odm-pay__sum .is-total{background:#f7f0f6}
+#om_detail_modal .odm-pay__sum .is-total b{color:#e30613;font-size:16px}
+#om_detail_modal .odm-admin input,#om_detail_modal .odm-admin textarea{width:100%;box-sizing:border-box;height:34px;padding:0 10px;border:1px solid #ddd;border-radius:0;font-size:13px}
+#om_detail_modal .odm-admin textarea{height:72px;padding:8px 10px;resize:vertical}
+#om_detail_modal .odm-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:16px;border-top:1px dotted #ddd}
+#om_detail_modal .odm-btns button{height:36px;padding:0 14px;font-size:13px;font-weight:600;border-radius:0!important;cursor:pointer}
+#om_detail_modal .odm-btn-wset{background:#be4444!important;border:1px solid #be4444!important;color:#fff!important}
+#om_detail_modal .odm-btn-wset:hover{background:#a53838!important;border-color:#a53838!important}
+#om_detail_modal .odm-btn-dark{background:#222!important;border:1px solid #222!important;color:#fff!important}
+#om_detail_modal .odm-btn-white{background:#fff!important;border:1px solid #ccc!important;color:#222!important}
+#om_detail_modal .odm-btn-white:hover{background:#222!important;border-color:#222!important;color:#fff!important}
+#om_detail_modal .odm-btn-red{background:#ef4836!important;border:1px solid #ef4836!important;color:#fff!important}
+@@media (max-width:720px){
+  #om_detail_modal .odm-cols,#om_detail_modal .odm-pay{flex-direction:column;gap:0}
+}
+.om-count{color:#666;font-size:13px}
+.om-bulk button[data-bulk="set_tracking_prompt"]{background:#67b142!important;border-color:#67b142!important;color:#fff!important}
+#om_btn_search{background:#67b142;border:1px solid #67b142;color:#fff}
+#om_btn_search:hover{background:#589636;border-color:#589636;color:#fff}
+.om-date-lab{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#555}
+.om-actions .btn_small.green{background:#67b142!important;border-color:#67b142!important;color:#fff!important}
+.om-actions .btn_small.red{background:#ef4836!important;border-color:#ef4836!important;color:#fff!important}
+@@media (max-width:900px){
+  .om-bulk{padding-bottom:36px}
+  .om-bulk-center{top:auto;bottom:8px;transform:translateX(-50%)}
+}
+@@media (max-width:720px){.om-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="s_wrap om" id="om_root"
+     data-status="@statusFilter"
+     data-primary="@primary"
+     data-list="@listUrl"
+     data-detail="@detailUrl"
+     data-setstatus="@setStatusUrl"
+     data-confirm="@confirmUrl"
+     data-track="@trackUrl"
+     data-create="@createUrl"
+     data-memo="@memoUrl">
+    <div class="om-head">
+        <div>
+            <h1>@title</h1>
+        </div>
+        <div>
+            @if (showCreate)
+            {
+                <button type="button" class="btn_medium green" id="om_btn_create"><i class="fa fa-plus"></i> 테스트 주문</button>
+            }
+        </div>
+    </div>
+
+    @Html.Partial("~/Views/Order_Management/_OrderFlowSteps.cshtml")
+
+    <div class="om-toolbar">
+        <label class="om-date-lab">시작일 <input type="date" id="om_from" class="frm_input" /></label>
+        <label class="om-date-lab">종료일 <input type="date" id="om_to" class="frm_input" /></label>
+        @if (allowStatus)
+        {
+            <select id="om_status" class="frm_input">
+                <option value="">전체 상태</option>
+                <option value="deposit_wait">입금대기</option>
+                <option value="paid">입금완료</option>
+                <option value="ready">배송준비</option>
+                <option value="shipping">배송중</option>
+                <option value="delivered">배송완료</option>
+                <option value="cancel_req,cancelled">취소</option>
+                <option value="refund_req,refunded">환불</option>
+                <option value="exchange_req">교환요청</option>
+                <option value="return_req">반품요청</option>
+            </select>
+        }
+        else
+        {
+            <input type="hidden" id="om_status" value="@statusFilter" />
+        }
+        <input type="search" id="om_q" class="frm_input om-search" placeholder="주문번호·주문자·전화·상품명" />
+        <button type="button" class="btn_medium" id="om_btn_search"><i class="fa fa-search"></i> 검색</button>
+    </div>
+
+    <div class="om-bulk">
+        <div class="om-bulk-left">
+        <label><input type="checkbox" id="om_check_all" /> 전체선택</label>
+        @if (primary == "confirm_deposit")
+        {
+            <button type="button" class="btn_small green" data-bulk="confirm_deposit">입금확인</button>
+        }
+        else if (primary == "to_ready")
+        {
+            <button type="button" class="btn_small green" data-bulk="to_ready">배송준비로</button>
+        }
+        else if (primary == "set_tracking")
+        {
+            <button type="button" class="btn_small green" data-bulk="set_tracking_prompt">운송장 입력→배송중</button>
+        }
+        else if (primary == "to_delivered")
+        {
+            <button type="button" class="btn_small green" data-bulk="to_delivered">배송완료</button>
+        }
+        else if (primary == "approve_cancel")
+        {
+            <button type="button" class="btn_small red" data-bulk="to_cancelled">취소승인</button>
+            <button type="button" class="btn_small" data-bulk="to_paid">요청거절(입금완료복귀)</button>
+        }
+        else if (primary == "approve_refund")
+        {
+            <button type="button" class="btn_small red" data-bulk="to_refunded">환불완료</button>
+            <button type="button" class="btn_small" data-bulk="to_ready">요청거절</button>
+        }
+        else if (primary == "approve_exchange")
+        {
+            <button type="button" class="btn_small green" data-bulk="to_ready">교환승인→재배송준비</button>
+            <button type="button" class="btn_small" data-bulk="to_delivered">요청거절</button>
+        }
+        else if (primary == "approve_return")
+        {
+            <button type="button" class="btn_small red" data-bulk="to_refunded">반품→환불완료</button>
+            <button type="button" class="btn_small" data-bulk="to_delivered">요청거절</button>
+        }
+        @if (allowStatus || string.IsNullOrEmpty(primary))
+        {
+            <select id="om_bulk_status" class="frm_input">
+                <option value="">상태 변경…</option>
+                <option value="deposit_wait">입금대기</option>
+                <option value="paid">입금완료</option>
+                <option value="ready">배송준비</option>
+                <option value="shipping">배송중</option>
+                <option value="delivered">배송완료</option>
+                <option value="cancelled">취소완료</option>
+                <option value="refunded">환불완료</option>
+            </select>
+            <button type="button" class="btn_small" data-bulk="set_status">적용</button>
+        }
+        </div>
+        <div class="om-bulk-center">
+            <span class="om-count" id="om_count">총 0건</span>
+            <span class="om-sum" id="om_sum">결제금액합계 0원</span>
+        </div>
+    </div>
+
+    <div class="om-table-wrap">
+        <table class="om-table">
+            <thead>
+                <tr>
+                    <th style="width:36px"></th>
+                    <th>주문번호</th>
+                    <th>상태</th>
+                    <th>상품</th>
+                    <th>주문자</th>
+                    <th>수령인</th>
+                    <th>결제금액</th>
+                    <th>운송장</th>
+                    <th>주문일</th>
+                    <th>관리</th>
+                </tr>
+            </thead>
+            <tbody id="om_tbody">
+                <tr><td colspan="10" class="om-empty">불러오는 중…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="om-modal" id="om_detail_modal">
+    <div class="om-modal-card">
+        <div class="odm-card-top">
+            <h3>주문 상세</h3>
+            <button type="button" class="odm-close" id="om_detail_close">닫기</button>
+        </div>
+        <div id="om_detail_body"></div>
+    </div>
+</div>
+
+<div class="om-modal" id="om_create_modal">
+    <div class="om-modal-card">
+        <h3>테스트 주문 등록 <button type="button" class="btn_small" style="float:right" id="om_create_close">닫기</button></h3>
+        <div class="om-grid">
+            <div><label>주문자</label><input id="oc_orderer" /></div>
+            <div><label>주문자 전화</label><input id="oc_orderer_phone" /></div>
+            <div><label>수령인</label><input id="oc_receiver" /></div>
+            <div><label>수령인 전화</label><input id="oc_receiver_phone" /></div>
+            <div><label>우편번호</label><input id="oc_zip" /></div>
+            <div><label>입금자명</label><input id="oc_dep" /></div>
+            <div class="om-full"><label>주소1</label><input id="oc_a1" /></div>
+            <div class="om-full"><label>주소2</label><input id="oc_a2" /></div>
+            <div><label>상품ID</label><input id="oc_pid" type="number" value="0" /></div>
+            <div><label>상품명</label><input id="oc_pname" value="테스트상품" /></div>
+            <div><label>단가</label><input id="oc_price" type="number" value="10000" /></div>
+            <div><label>수량</label><input id="oc_qty" type="number" value="1" /></div>
+            <div><label>배송비</label><input id="oc_ship" type="number" value="3000" /></div>
+            <div><label>상태</label>
+                <select id="oc_status">
+                    <option value="deposit_wait">입금대기</option>
+                    <option value="paid">입금완료</option>
+                    <option value="ready">배송준비</option>
+                </select>
+            </div>
+            <div class="om-full"><label>메모</label><textarea id="oc_memo"></textarea></div>
+        </div>
+        <div style="margin-top:12px;text-align:right">
+            <button type="button" class="btn_medium green" id="om_create_save">등록</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var $root = $("#om_root");
+    if (!$root.length) return;
+    var urls = {
+        list: $root.data("list"),
+        detail: $root.data("detail"),
+        setstatus: $root.data("setstatus"),
+        confirm: $root.data("confirm"),
+        track: $root.data("track"),
+        create: $root.data("create"),
+        memo: $root.data("memo")
+    };
+    var defaultStatus = String($root.data("status") || "");
+
+    function selectedIds() {
+        return $("#om_tbody input.om-chk:checked").map(function () { return $(this).val(); }).get();
+    }
+
+    function money(n) {
+        n = Number(n || 0);
+        return n.toLocaleString() + "원";
+    }
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+    function parseDate(v) {
+        if (!v) return null;
+        if (Object.prototype.toString.call(v) === "[object Date]") return isNaN(v.getTime()) ? null : v;
+        if (typeof v === "number") { var dn = new Date(v); return isNaN(dn.getTime()) ? null : dn; }
+        var s = String(v);
+        var ms = /\/Date\((-?\d+)(?:[+-]\d+)?\)\//.exec(s);
+        if (ms) { var dms = new Date(parseInt(ms[1], 10)); return isNaN(dms.getTime()) ? null : dms; }
+        var iso = new Date(s);
+        return isNaN(iso.getTime()) ? null : iso;
+    }
+    function fmtOrderAt(v) {
+        var d = parseDate(v);
+        if (!d) return "-";
+        return d.getFullYear() + "년 " + pad2(d.getMonth() + 1) + "월 " + pad2(d.getDate()) + "일 "
+            + pad2(d.getHours()) + "시 " + pad2(d.getMinutes()) + "분";
+    }
+    function esc(s) {
+        return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function payMethodLabel(m) {
+        if (m === "bank_transfer") return "무통장입금";
+        return m || "-";
+    }
+    function payStatusLabel(s) {
+        var map = { ready: "입금대기", paid: "입금완료", cancelled: "취소", refunded: "환불완료" };
+        return map[s] || s || "-";
+    }
+    function badgeClass(st) {
+        if (st === "deposit_wait") return "is-wait";
+        if (st === "paid") return "is-paid";
+        if (st === "ready") return "is-ready";
+        if (st === "shipping") return "is-ship";
+        if (st === "delivered") return "is-done";
+        if (st === "cancelled" || st === "cancel_req" || st === "refund_req" || st === "refunded") return "is-cancel";
+        return "";
+    }
+
+    function load() {
+        var st = $("#om_status").val();
+        if (st === undefined || st === null) st = defaultStatus;
+        $.getJSON(urls.list, {
+            status: st || "",
+            q: $("#om_q").val() || "",
+            dateFrom: $("#om_from").val() || "",
+            dateTo: $("#om_to").val() || "",
+            page: 1,
+            pageSize: 50
+        }).done(function (res) {
+            if (!res || !res.ok) {
+                $("#om_tbody").html('<tr><td colspan="10" class="om-empty">' + ((res && res.message) || "불러오기 실패") + '</td></tr>');
+                return;
+            }
+            $("#om_count").text("총 " + (res.total || 0) + "건");
+            $("#om_sum").text("결제금액합계 " + money(res.amountSum || 0));
+            var items = res.items || [];
+            if (!items.length) {
+                $("#om_tbody").html('<tr><td colspan="10" class="om-empty">주문이 없습니다.</td></tr>');
+                return;
+            }
+            var html = items.map(function (o) {
+                var track = (o.courier_name || "") + (o.tracking_no ? (" / " + o.tracking_no) : "");
+                var st = String(o.status || "");
+                var actLabel = "상세";
+                var actCls = "btn_small om-open";
+                if (st === "deposit_wait") { actLabel = "입금확인"; actCls += " green"; }
+                else if (st === "paid") { actLabel = "배송준비"; actCls += " green"; }
+                else if (st === "ready") { actLabel = "운송장"; actCls += " green"; }
+                else if (st === "shipping") { actLabel = "배송완료"; actCls += " green"; }
+                else if (st === "cancel_req") { actLabel = "취소처리"; actCls += " red"; }
+                else if (st === "refund_req") { actLabel = "환불처리"; actCls += " red"; }
+                else if (st === "exchange_req") { actLabel = "교환처리"; }
+                else if (st === "return_req") { actLabel = "반품처리"; }
+                return '<tr>' +
+                    '<td><input type="checkbox" class="om-chk" value="' + o.id + '"/></td>' +
+                    '<td><a href="#" class="om-open" data-id="' + o.id + '">' + (o.order_no || "") + '</a></td>' +
+                    '<td><span class="om-badge">' + (o.status_label || o.status) + '</span></td>' +
+                    '<td>' + (o.item_summary || "-") + '</td>' +
+                    '<td>' + (o.orderer_name || "") + '<br><small>' + (o.orderer_phone || "") + '</small></td>' +
+                    '<td>' + (o.receiver_name || "") + '<br><small>' + (o.receiver_phone || "") + '</small></td>' +
+                    '<td>' + money(o.total_amount) + '</td>' +
+                    '<td>' + (track || "-") + '</td>' +
+                    '<td class="om-date">' + fmtOrderAt(o.created_at) + '</td>' +
+                    '<td class="om-actions"><button type="button" class="' + actCls + '" data-id="' + o.id + '">' + actLabel + '</button></td>' +
+                    '</tr>';
+            }).join("");
+            $("#om_tbody").html(html);
+        }).fail(function () {
+            $("#om_tbody").html('<tr><td colspan="10" class="om-empty">통신 오류</td></tr>');
+        });
+    }
+
+    function postStatus(ids, status) {
+        if (!ids.length) { alert("주문을 선택하세요."); return; }
+        $.post(urls.setstatus, { ids: ids.join(","), status: status }).done(function (res) {
+            alert((res && res.message) || (res && res.ok ? "완료" : "실패"));
+            if (res && res.ok) load();
+        });
+    }
+
+    $("#om_btn_search").on("click", load);
+    $("#om_q").on("keydown", function (e) { if (e.keyCode === 13) load(); });
+    $("#om_check_all").on("change", function () {
+        $("#om_tbody .om-chk").prop("checked", this.checked);
+    });
+
+    $(document).on("click", ".om-open", function (e) {
+        e.preventDefault();
+        var id = $(this).data("id");
+        $.getJSON(urls.detail, { id: id }).done(function (res) {
+            if (!res || !res.ok) { alert((res && res.message) || "상세 실패"); return; }
+            var o = res.order, items = res.items || [];
+            var rows = items.map(function (it) {
+                return "<tr><td>" + esc(it.product_name) + (it.option_text ? ('<div class="odm-opt">' + esc(it.option_text) + "</div>") : "") +
+                    "</td><td class='tar'>" + money(it.unit_price) + "</td><td class='tac'>" + it.qty + "</td><td class='tar'>" + money(it.line_amount) + "</td></tr>";
+            }).join("");
+            var st = o.status || "";
+            var html = '<div class="odm-meta">' +
+                '<div><span class="odm-no">' + esc(o.order_no) + '</span><span class="odm-badge ' + badgeClass(st) + '">' + esc(o.status_label || st) + '</span></div>' +
+                '<div class="odm-date-lg">주문일 ' + fmtOrderAt(o.created_at) + '</div>' +
+                '</div>' +
+                '<h4 class="odm-tit">주문 상품</h4>' +
+                '<table class="odm-tbl"><thead><tr><th>상품/옵션</th><th class="tar">단가</th><th class="tac">수량</th><th class="tar">금액</th></tr></thead><tbody>' +
+                (rows || '<tr><td colspan="4" class="tac">상품 없음</td></tr>') + '</tbody></table>' +
+                '<p class="odm-amt">상품 ' + money(o.product_amount) + ' + 배송 ' + money(o.shipping_amount) + ' = <strong>' + money(o.total_amount) + '</strong></p>' +
+                '<div class="odm-cols">' +
+                '<section><h4 class="odm-tit">주문하시는 분</h4><table class="odm-frm"><tbody>' +
+                '<tr><th>이름</th><td>' + esc(o.orderer_name) + '</td></tr>' +
+                '<tr><th>휴대폰</th><td>' + esc(o.orderer_phone) + '</td></tr>' +
+                '</tbody></table></section>' +
+                '<section><h4 class="odm-tit">받으시는 분</h4><table class="odm-frm"><tbody>' +
+                '<tr><th>수령인</th><td>' + esc(o.receiver_name) + '</td></tr>' +
+                '<tr><th>휴대폰</th><td>' + esc(o.receiver_phone) + '</td></tr>' +
+                '<tr><th>주소</th><td>[' + esc(o.zipcode) + '] ' + esc(o.address1) + ' ' + esc(o.address2) + '</td></tr>' +
+                (o.memo ? ('<tr><th>요청사항</th><td>' + esc(o.memo) + '</td></tr>') : '') +
+                '</tbody></table></section>' +
+                '</div>' +
+                '<h4 class="odm-tit">결제정보</h4>' +
+                '<div class="odm-pay"><div class="odm-pay__info">' +
+                '<span class="odm-chip">' + esc(payMethodLabel(o.pay_method)) + '</span>' +
+                '<p class="odm-bank">' + esc(o.bank_name) + ' ' + esc(o.bank_account) + '</p>' +
+                '<p class="odm-hint">입금자 ' + esc(o.depositor_name) + ' · ' + esc(payStatusLabel(o.pay_status)) + '</p>' +
+                '</div><div class="odm-pay__sum">' +
+                '<div><span>상품금액</span><span>' + money(o.product_amount) + '</span></div>' +
+                '<div><span>배송비</span><span>' + money(o.shipping_amount) + '</span></div>' +
+                '<div class="is-total"><span>결제금액</span><b>' + money(o.total_amount) + '</b></div>' +
+                '</div></div>' +
+                '<h4 class="odm-tit">배송 / 관리</h4>' +
+                '<div class="odm-cols odm-admin">' +
+                '<section><table class="odm-frm"><tbody>' +
+                '<tr><th>택배사</th><td><input id="od_courier" value="' + esc(o.courier_name) + '"/></td></tr>' +
+                '<tr><th>운송장</th><td><input id="od_track" value="' + esc(o.tracking_no) + '"/></td></tr>' +
+                '</tbody></table></section>' +
+                '<section><table class="odm-frm"><tbody>' +
+                '<tr><th>관리자 메모</th><td><textarea id="od_memo">' + esc(o.admin_memo) + '</textarea></td></tr>' +
+                (o.cancel_reason ? ('<tr><th>취소/요청사유</th><td>' + esc(o.cancel_reason) + '</td></tr>') : '') +
+                '</tbody></table></section>' +
+                '</div>' +
+                '<div class="odm-btns">' +
+                (st === "deposit_wait" ? '<button type="button" class="odm-btn-wset" id="od_confirm_deposit" data-id="' + o.id + '">입금확인</button>' : '') +
+                '<button type="button" class="odm-btn-wset" id="od_save_track" data-id="' + o.id + '">운송장저장 → 배송중</button>' +
+                '<button type="button" class="odm-btn-white" id="od_save_memo" data-id="' + o.id + '">메모저장</button>' +
+                '<button type="button" class="odm-btn-dark" data-od-status="ready" data-id="' + o.id + '">배송준비</button>' +
+                '<button type="button" class="odm-btn-dark" data-od-status="delivered" data-id="' + o.id + '">배송완료</button>' +
+                '<button type="button" class="odm-btn-red" data-od-status="cancelled" data-id="' + o.id + '">취소완료</button>' +
+                '</div>';
+            $("#om_detail_body").html(html);
+            $("#om_detail_modal").addClass("is-open");
+        });
+    });
+
+    $("#om_detail_close").on("click", function () { $("#om_detail_modal").removeClass("is-open"); });
+    $("#om_detail_modal").on("click", function (e) { if (e.target === this) $(this).removeClass("is-open"); });
+
+    $(document).on("click", "#od_confirm_deposit", function () {
+        var id = $(this).data("id");
+        $.post(urls.confirm, { ids: String(id) }).done(function (res) {
+            alert(res.message || ""); if (res.ok) { $("#om_detail_modal").removeClass("is-open"); load(); }
+        });
+    });
+    $(document).on("click", "#od_save_track", function () {
+        var id = $(this).data("id");
+        $.post(urls.track, { id: id, courier: $("#od_courier").val(), trackingNo: $("#od_track").val(), ship: "1" })
+            .done(function (res) { alert(res.message || ""); if (res.ok) { $("#om_detail_modal").removeClass("is-open"); load(); } });
+    });
+    $(document).on("click", "#od_save_memo", function () {
+        var id = $(this).data("id");
+        $.post(urls.memo, { orderId: id, memo: $("#od_memo").val() })
+            .done(function (res) { alert(res.message || ""); });
+    });
+    $(document).on("click", "[data-od-status]", function () {
+        var id = $(this).data("id"), st = $(this).data("od-status");
+        postStatus([id], st);
+        $("#om_detail_modal").removeClass("is-open");
+    });
+
+    $("[data-bulk]").on("click", function () {
+        var act = $(this).data("bulk");
+        var ids = selectedIds();
+        if (act === "confirm_deposit") {
+            if (!ids.length) { alert("주문을 선택하세요."); return; }
+            $.post(urls.confirm, { ids: ids.join(",") }).done(function (res) {
+                alert(res.message || ""); if (res.ok) load();
+            });
+            return;
+        }
+        if (act === "set_tracking_prompt") {
+            if (!ids.length) { alert("주문을 선택하세요."); return; }
+            var courier = prompt("택배사명", "CJ대한통운");
+            if (courier === null) return;
+            var track = prompt("운송장번호");
+            if (!track) return;
+            var left = ids.length;
+            ids.forEach(function (id) {
+                $.post(urls.track, { id: id, courier: courier, trackingNo: track, ship: "1" }).always(function () {
+                    left--; if (left <= 0) load();
+                });
+            });
+            return;
+        }
+        if (act === "set_status") {
+            var st = $("#om_bulk_status").val();
+            if (!st) { alert("상태를 선택하세요."); return; }
+            postStatus(ids, st);
+            return;
+        }
+        var map = {
+            to_ready: "ready",
+            to_delivered: "delivered",
+            to_cancelled: "cancelled",
+            to_paid: "paid",
+            to_refunded: "refunded"
+        };
+        if (map[act]) postStatus(ids, map[act]);
+    });
+
+    $("#om_btn_create").on("click", function () { $("#om_create_modal").addClass("is-open"); });
+    $("#om_create_close").on("click", function () { $("#om_create_modal").removeClass("is-open"); });
+    $("#om_create_save").on("click", function () {
+        $.post(urls.create, {
+            ordererName: $("#oc_orderer").val(),
+            ordererPhone: $("#oc_orderer_phone").val(),
+            receiverName: $("#oc_receiver").val(),
+            receiverPhone: $("#oc_receiver_phone").val(),
+            zipcode: $("#oc_zip").val(),
+            address1: $("#oc_a1").val(),
+            address2: $("#oc_a2").val(),
+            memo: $("#oc_memo").val(),
+            depositorName: $("#oc_dep").val(),
+            productId: $("#oc_pid").val() || 0,
+            productName: $("#oc_pname").val(),
+            optionText: "",
+            unitPrice: $("#oc_price").val() || 0,
+            qty: $("#oc_qty").val() || 1,
+            shippingAmount: $("#oc_ship").val() || 0,
+            status: $("#oc_status").val()
+        }).done(function (res) {
+            alert(res.message || "");
+            if (res.ok) { $("#om_create_modal").removeClass("is-open"); load(); }
+        });
+    });
+
+    function ymd(d) {
+        var m = d.getMonth() + 1, day = d.getDate();
+        return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+    }
+    (function setDefaultDates() {
+        /* 기본값: 시작 = 오늘보다 1주 전, 종료 = 오늘 */
+        var $from = $("#om_from");
+        var $to = $("#om_to");
+        if (!$from.length || !$to.length) return;
+
+        var now = new Date();
+        // type="date"는 시간 영향이 없도록 "오늘 00:00" 기준으로 맞춥니다.
+        var to = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var from = new Date(to);
+        from.setDate(from.getDate() - 7);
+
+        $from.val(ymd(from));
+        $to.val(ymd(to));
+    })();
+
+    load();
+})();
+</script>

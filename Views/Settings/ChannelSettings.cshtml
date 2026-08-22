@@ -7,8 +7,8 @@
         ?? new AdminPanel.Common.ChannelSyncSettingsHelper.ChannelSettingsVm();
 }
 <div class="s_wrap">
-    <h1>네이버·카카오 채널 연동 설정</h1>
-    <p class="local_desc02">스마트스토어 / 톡스토어 Commerce API 자격증명을 저장합니다. 키가 없으면 상품 저장 시 <strong>모의 동기화</strong>로 상태가 기록됩니다.</p>
+    <h1>네이버·카카오·쿠팡 채널 연동 설정</h1>
+    <p class="local_desc02">스마트스토어 / 톡스토어 / 쿠팡 Wing API 자격증명을 저장합니다. 키가 없으면 상품 저장 시 <strong>모의 동기화</strong>로 상태가 기록됩니다.</p>
 
     <div class="information">
         <h4>공통</h4>
@@ -112,6 +112,43 @@
         </div>
     </div>
 
+    <div class="information mart20">
+        <h4>쿠팡 Wing</h4>
+        <div class="content">
+            <div class="tbl_frm01 mart10">
+                <table>
+                    <colgroup><col class="w200" /><col /></colgroup>
+                    <tbody>
+                        <tr>
+                            <th scope="row">자동 동기화</th>
+                            <td><label><input type="checkbox" id="coupangAutoSync" @(s.CoupangAutoSync ? "checked=\"checked\"" : "") /> 상품 저장 시 쿠팡에 자동 등록/수정</label></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="coupangVendorId">Vendor ID</label></th>
+                            <td><input type="text" id="coupangVendorId" class="frm_input" style="width:420px;" value="@(s.CoupangVendorId ?? "")" autocomplete="off" /></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="coupangAccessKey">Access Key</label></th>
+                            <td>
+                                <input type="password" id="coupangAccessKey" class="frm_input" style="width:420px;" placeholder="@(s.HasCoupangAccessKey ? "저장됨 — 변경 시에만 입력" : "")" autocomplete="off" />
+                                <label class="padl10"><input type="checkbox" id="clearCoupangAccess" /> 삭제</label>
+                                <span class="frm_info fc_125">@(!string.IsNullOrEmpty(s.CoupangAccessKeyMasked) ? ("현재: " + s.CoupangAccessKeyMasked) : "미설정")</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="coupangSecretKey">Secret Key</label></th>
+                            <td>
+                                <input type="password" id="coupangSecretKey" class="frm_input" style="width:420px;" placeholder="@(s.HasCoupangSecretKey ? "저장됨 — 변경 시에만 입력" : "")" autocomplete="off" />
+                                <label class="padl10"><input type="checkbox" id="clearCoupangSecret" /> 삭제</label>
+                                <span class="frm_info fc_125">@(!string.IsNullOrEmpty(s.CoupangSecretKeyMasked) ? ("현재: " + s.CoupangSecretKeyMasked) : "미설정")</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <div class="btn_confirm mart20">
         <button type="button" class="btn_large" id="btnSaveChannelSettings">저장</button>
         <a class="btn_large bx-white" style="margin-left:8px;" href="@Url.Action("Index", "Product_Management", new { page = "ChannelProductMng" })">채널 상품 관리</a>
@@ -149,7 +186,13 @@
             clearKakaoRest: document.getElementById('clearKakaoRest').checked ? 'true' : 'false',
             clearKakaoAdmin: document.getElementById('clearKakaoAdmin').checked ? 'true' : 'false',
             clearKakaoToken: document.getElementById('clearKakaoToken').checked ? 'true' : 'false',
-            publicBaseUrl: document.getElementById('publicBaseUrl').value
+            publicBaseUrl: document.getElementById('publicBaseUrl').value,
+            coupangVendorId: document.getElementById('coupangVendorId').value,
+            coupangAccessKey: document.getElementById('coupangAccessKey').value,
+            coupangSecretKey: document.getElementById('coupangSecretKey').value,
+            coupangAutoSync: document.getElementById('coupangAutoSync').checked ? 'true' : 'false',
+            clearCoupangAccess: document.getElementById('clearCoupangAccess').checked ? 'true' : 'false',
+            clearCoupangSecret: document.getElementById('clearCoupangSecret').checked ? 'true' : 'false'
         }, function (r) {
             alert(r.message || (r.ok ? '저장됨' : '실패'));
             if (r.ok) location.reload();

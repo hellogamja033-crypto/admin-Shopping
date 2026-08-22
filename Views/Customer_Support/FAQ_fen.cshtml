@@ -1,167 +1,142 @@
 @{
-    ViewBag.Title = "업소 관리";
-    ViewBag.pTitle = "업소 관리";
-    ViewBag.pageTitle = "업소 관리";
+    ViewBag.Title = "FAQ 분류";
+    ViewBag.pTitle = "FAQ 분류";
+    ViewBag.pageTitle = "FAQ 분류";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+    var faqUrl = Url.Action("Index", "Customer_Support", new { page = "FAQ_mng" });
 }
-<div class="s_wrap">
-	<h1>FAQ 분류</h1>
-	
-<div class="information">
-	<h4>분류 등록</h4>
-	<div class="content">
-<form name="faqlist2" id="faqlist2" action="admin/help/help_faq_group_update.php" method="post">
-<input type="hidden" name="q1" value="code=faq_group">
-<input type="hidden" name="page" value="1">
-<input type="hidden" name="act_button" value="추가">
-<div class="tbl_frm01 mart10">
-	<table>
-	<colgroup>
-		<col class="w100">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row">분류명</th>
-		<td><input type="text" name="catename" required="" class="required frm_input" size="30" style="background-position: right top; background-repeat: no-repeat;"></td>
-	</tr>
-	</tbody>
-	</table>
+<div class="s_wrap csf">
+    <div class="csf-head">
+        <div>
+            <h1>FAQ 분류</h1>
+            <p class="csf-desc">유저몰 FAQ 탭에 표시되는 분류입니다. 드래그로 순서를 바꾸고, 노출을 바로 제어하세요.</p>
+        </div>
+        <a class="csf-link" href="@faqUrl"><i class="fa fa-list"></i> FAQ 관리</a>
+    </div>
+    <div class="csf-composer">
+        <input type="text" id="csf_name" class="frm_input" maxlength="80" placeholder="분류명 입력 후 Enter" />
+        <button type="button" class="btn_medium csf-btn" id="csf_add"><i class="fa fa-plus"></i> 추가</button>
+        <span class="csf-toast" id="csf_toast"></span>
+    </div>
+    <ul class="csf-list" id="csf_list"><li class="csf-empty">불러오는 중…</li></ul>
 </div>
-<div class="btn_confirm">
-	<input type="submit" value="추가" class="btn_medium green">
+<div class="csf-modal" id="csf_modal" aria-hidden="true">
+    <div class="csf-modal__bd" data-close="1"></div>
+    <div class="csf-modal__panel">
+        <h3>분류 수정</h3>
+        <input type="hidden" id="csf_id" />
+        <label class="csf-label">분류명</label>
+        <input type="text" id="csf_edit_name" class="frm_input" maxlength="80" />
+        <label class="csf-check"><input type="checkbox" id="csf_edit_active" class="csf-ck" checked /><span class="csf-ck-ui"></span><span>노출</span></label>
+        <div class="csf-modal__btns">
+            <button type="button" class="btn_medium green" id="csf_save">저장</button>
+            <button type="button" class="btn_medium bx-white" data-close="1">취소</button>
+        </div>
+    </div>
 </div>
-</form>
-	</div>
-</div>
-
-<form name="faqlist" id="faqlist" method="post" action="admin/help/help_faq_group_update.php" onsubmit="return faqlist_submit(this);">
-<input type="hidden" name="q1" value="code=faq_group">
-<input type="hidden" name="page" value="1">
-<div class="information mart30">
-	<h4>분류 목록</h4>
-	<div class="content">
-<div class="local_ov mart30">
-	전체 : <b class="fc_red">7</b> 건 조회
-</div>
-<div class="local_frm01">
-	<input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
-<div class="tbl_head01">
-	<table>
-	<colgroup>
-		<col class="w50">
-		<col class="w50">
-		<col>
-		<col class="w60">
-	</colgroup>
-	<thead>
-	<tr>
-		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
-		<th scope="col">번호</th>
-		<th scope="col">분류명</th>
-		<th scope="col">FAQ수</th>
-	</tr>
-	</thead>
-	<tbody class="list">
-	<tr class="list0">
-		<td>
-			<input type="hidden" name="index_no[0]" value="7">
-			<label for="chk_0" class="sound_only">기타</label>
-			<input type="checkbox" name="chk[]" value="0" id="chk_0">
-		</td>
-		<td>7</td>
-		<td class="tal"><input type="text" name="catename[0]" value="기타" class="frm_input"></td>
-		<td>0</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="index_no[1]" value="6">
-			<label for="chk_1" class="sound_only">회원관련</label>
-			<input type="checkbox" name="chk[]" value="1" id="chk_1">
-		</td>
-		<td>6</td>
-		<td class="tal"><input type="text" name="catename[1]" value="회원관련" class="frm_input"></td>
-		<td>0</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="index_no[2]" value="5">
-			<label for="chk_2" class="sound_only">쿠폰/포인트</label>
-			<input type="checkbox" name="chk[]" value="2" id="chk_2">
-		</td>
-		<td>5</td>
-		<td class="tal"><input type="text" name="catename[2]" value="쿠폰/포인트" class="frm_input"></td>
-		<td>0</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="index_no[3]" value="4">
-			<label for="chk_3" class="sound_only">주문/결제</label>
-			<input type="checkbox" name="chk[]" value="3" id="chk_3">
-		</td>
-		<td>4</td>
-		<td class="tal"><input type="text" name="catename[3]" value="주문/결제" class="frm_input"></td>
-		<td>0</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="index_no[4]" value="3">
-			<label for="chk_4" class="sound_only">환불관련</label>
-			<input type="checkbox" name="chk[]" value="4" id="chk_4">
-		</td>
-		<td>3</td>
-		<td class="tal"><input type="text" name="catename[4]" value="환불관련" class="frm_input"></td>
-		<td>0</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="index_no[5]" value="2">
-			<label for="chk_5" class="sound_only">취소/교환/반품</label>
-			<input type="checkbox" name="chk[]" value="5" id="chk_5">
-		</td>
-		<td>2</td>
-		<td class="tal"><input type="text" name="catename[5]" value="취소/교환/반품" class="frm_input"></td>
-		<td>0</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="index_no[6]" value="1">
-			<label for="chk_6" class="sound_only">배송문의</label>
-			<input type="checkbox" name="chk[]" value="6" id="chk_6">
-		</td>
-		<td>1</td>
-		<td class="tal"><input type="text" name="catename[6]" value="배송문의" class="frm_input"></td>
-		<td>0</td>
-	</tr>
-		</tbody>
-	</table>
-</div>
-<div class="local_frm02">
-	<input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
-	</div>
-</div>
-</form>
-
-
+<style>
+.csf-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.csf-head h1{margin:0 0 4px;font-size:1.35rem;}
+.csf-desc{margin:0;color:#64748b;font-size:.9rem;max-width:560px;}
+.csf-link{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#334155;font-weight:600;text-decoration:none;font-size:.86rem;}
+.csf-link:hover{border-color:#c34444;color:#c34444;}
+.csf-composer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;}
+.csf-composer .frm_input{flex:1;min-width:180px;height:40px !important;}
+.csf-btn,.s_wrap.csf .csf-btn{background:#c34444 !important;border:1px solid #c34444 !important;color:#fff !important;height:40px !important;margin:0 !important;}
+.csf-toast{margin-left:auto;font-size:.82rem;font-weight:600;color:#047857;opacity:0;transition:opacity .2s;}
+.csf-toast.is-on{opacity:1;} .csf-toast.is-err{color:#b91c1c;}
+.csf-list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;}
+.csf-row{display:grid;grid-template-columns:36px minmax(0,1fr) 80px 100px 140px;gap:8px;align-items:center;padding:0 12px;min-height:56px;border-bottom:1px solid #f1f5f9;}
+.csf-row:last-child{border-bottom:0;}
+.csf-row.is-dragging{opacity:.55;background:#fff7ed;}
+.csf-handle{color:#94a3b8;cursor:grab;text-align:center;}
+.csf-name{font-weight:700;color:#0f172a;}
+.csf-meta{display:block;font-size:.72rem;color:#94a3b8;font-weight:500;}
+.csf-count{font-weight:600;color:#475569;text-align:center;}
+.csf-vis{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid #e2e8f0;font-size:.75rem;font-weight:700;cursor:pointer;background:#f8fafc;color:#64748b;}
+.csf-vis.is-on{background:#ecfdf5;border-color:#a7f3d0;color:#047857;}
+.csf-actions{display:flex;gap:4px;justify-content:flex-end;}
+.csf-actions .btn_small{height:28px !important;padding:0 8px !important;margin:0 !important;font-size:11px !important;font-weight:600 !important;box-shadow:none !important;}
+.csf-empty{padding:40px;text-align:center;color:#94a3b8;}
+.csf-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;}
+.csf-modal.is-open{display:flex;}
+.csf-modal__bd{position:absolute;inset:0;background:rgba(15,23,42,.45);}
+.csf-modal__panel{position:relative;width:100%;max-width:400px;background:#fff;border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(15,23,42,.25);}
+.csf-modal__panel h3{margin:0 0 12px;}
+.csf-label{display:block;margin:8px 0 4px;font-size:.8rem;font-weight:600;color:#475569;}
+.csf-check{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;cursor:pointer;font-size:.88rem;font-weight:600;color:#475569;}
+.csf-ck{position:absolute;opacity:0;width:0;height:0;}
+.csf-ck-ui{width:18px;height:18px;border:1.5px solid #94a3b8;background:#fff;position:relative;flex:0 0 18px;}
+.csf-ck-ui::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);}
+.csf-ck:checked + .csf-ck-ui{background:#c34444;border-color:#c34444;}
+.csf-ck:checked + .csf-ck-ui::after{transform:rotate(45deg) scale(1);}
+.csf-modal__btns{display:flex;gap:8px;margin-top:14px;}
+</style>
 <script>
-function faqlist_submit(f)
-{
-    if(!is_checked("chk[]")) {
-        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
-        return false;
+(function ($) {
+    var listUrl = '@Url.Action("AdminFaqCategoryListJson", "AdminShop")';
+    var saveUrl = '@Url.Action("AdminFaqCategorySaveAjax", "AdminShop")';
+    var delUrl = '@Url.Action("AdminFaqCategoryDeleteAjax", "AdminShop")';
+    var reorderUrl = '@Url.Action("AdminFaqCategoryReorderAjax", "AdminShop")';
+    var activeUrl = '@Url.Action("AdminFaqCategoryActiveAjax", "AdminShop")';
+    var items = [], dragId = null, toastT;
+    function esc(s){return $('<div/>').text(s==null?'':String(s)).html();}
+    function toast(m,e){$('#csf_toast').text(m||'').toggleClass('is-err',!!e).addClass('is-on');clearTimeout(toastT);toastT=setTimeout(function(){$('#csf_toast').removeClass('is-on');},2000);}
+    function render(list){
+        items=list||[];
+        if(!items.length){$('#csf_list').html('<li class="csf-empty">분류를 추가해 보세요.</li>');return;}
+        var h='';
+        items.forEach(function(x){
+            h+='<li class="csf-row" draggable="true" data-id="'+x.id+'">'+
+                '<span class="csf-handle"><i class="fa fa-bars"></i></span>'+
+                '<div><div class="csf-name">'+esc(x.name)+'</div><span class="csf-meta">#'+x.id+'</span></div>'+
+                '<div class="csf-count col-num">'+ (x.faq_count||0) +'건</div>'+
+                '<button type="button" class="csf-vis'+(x.is_active?' is-on':'')+'" data-on="'+(x.is_active?'0':'1')+'"><i class="fa '+(x.is_active?'fa-eye':'fa-eye-slash')+'"></i> '+(x.is_active?'노출':'숨김')+'</button>'+
+                '<div class="csf-actions"><button type="button" class="btn_small bx-white csf-edit">수정</button><button type="button" class="btn_small red csf-del">삭제</button></div></li>';
+        });
+        $('#csf_list').html(h);
     }
-
-    if(document.pressed == "선택삭제") {
-        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
-            return false;
-        }
+    function load(){$.getJSON(listUrl).done(function(r){if(!r||!r.ok){toast((r&&r.message)||'실패',1);return;}render(r.items);});}
+    function add(){
+        var name=$.trim($('#csf_name').val()); if(!name){toast('분류명을 입력하세요.',1);return;}
+        $.post(saveUrl,{name:name,isActive:'true'}).done(function(r){
+            if(!r||!r.ok){toast((r&&r.message)||'실패',1);return;}
+            $('#csf_name').val(''); render(r.items); toast('추가되었습니다.');
+        });
     }
-
-    return true;
-}
+    $('#csf_add').on('click',add);
+    $('#csf_name').on('keydown',function(e){if(e.keyCode===13){e.preventDefault();add();}});
+    $(document).on('click','.csf-edit',function(){
+        var id=$(this).closest('.csf-row').data('id');
+        var x=items.filter(function(i){return i.id==id;})[0]; if(!x)return;
+        $('#csf_id').val(x.id); $('#csf_edit_name').val(x.name); $('#csf_edit_active').prop('checked',!!x.is_active);
+        $('#csf_modal').addClass('is-open');
+    });
+    $(document).on('click','[data-close]',function(){$('#csf_modal').removeClass('is-open');});
+    $('#csf_save').on('click',function(){
+        $.post(saveUrl,{id:$('#csf_id').val(),name:$('#csf_edit_name').val(),isActive:$('#csf_edit_active').is(':checked')?'true':'false'})
+         .done(function(r){if(!r||!r.ok){toast((r&&r.message)||'실패',1);return;}$('#csf_modal').removeClass('is-open');render(r.items);toast('저장되었습니다.');});
+    });
+    $(document).on('click','.csf-del',function(){
+        var id=$(this).closest('.csf-row').data('id');
+        if(!confirm('분류 #'+id+' 삭제할까요?'))return;
+        $.post(delUrl,{id:id}).done(function(r){if(!r||!r.ok){toast((r&&r.message)||'실패',1);return;}render(r.items);toast('삭제되었습니다.');});
+    });
+    $(document).on('click','.csf-vis',function(){
+        var id=$(this).closest('.csf-row').data('id'), active=String($(this).data('on'));
+        $.post(activeUrl,{id:id,active:active}).done(function(r){if(!r||!r.ok){toast((r&&r.message)||'실패',1);return;}render(r.items);});
+    });
+    $(document).on('dragstart','.csf-row',function(e){dragId=$(this).data('id');$(this).addClass('is-dragging');try{e.originalEvent.dataTransfer.setData('text/plain',String(dragId));}catch(err){}});
+    $(document).on('dragend','.csf-row',function(){$(this).removeClass('is-dragging');dragId=null;});
+    $(document).on('dragover','.csf-row',function(e){e.preventDefault();});
+    $(document).on('drop','.csf-row',function(e){
+        e.preventDefault();
+        var to=$(this).data('id'); if(!dragId||dragId==to)return;
+        var from=-1,ti=-1; items.forEach(function(x,i){if(x.id==dragId)from=i;if(x.id==to)ti=i;});
+        if(from<0||ti<0)return;
+        var m=items.splice(from,1)[0]; items.splice(ti,0,m); render(items);
+        $.post(reorderUrl,{ids:items.map(function(x){return x.id;}).join(',')}).done(function(r){if(r&&r.ok){render(r.items);toast('순서 저장');}else toast((r&&r.message)||'실패',1);});
+    });
+    load();
+})(jQuery);
 </script>
-</div>

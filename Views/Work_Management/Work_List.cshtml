@@ -1,0 +1,353 @@
+@{
+    ViewBag.Title = "공사 관리";
+    ViewBag.pTitle = "공사 관리";
+    ViewBag.pageTitle = "공사 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var type = (Request["type"] ?? "all").Trim().ToLowerInvariant();
+}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<div class="s_wrap ctq">
+    <div class="ctq-head">
+        <div>
+            <h1>공사 · 방문 일정</h1>
+            <p class="ctq-desc">월 달력에서 날짜를 클릭하면 공사 진행/AS를 바로 등록합니다. 현장 주소는 지도로 표시됩니다.</p>
+        </div>
+        <div class="ctq-stat" id="wk_open">진행 0</div>
+    </div>
+    <div class="wk-cal" id="wk_cal">
+        <div class="wk-cal__head">
+            <button type="button" class="btn_small bx-white" id="wk_cal_prev">&lt;</button>
+            <strong id="wk_cal_title">-</strong>
+            <button type="button" class="btn_small bx-white" id="wk_cal_next">&gt;</button>
+            <button type="button" class="btn_small" id="wk_cal_today">오늘</button>
+        </div>
+        <div class="wk-cal__week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div class="wk-cal__grid" id="wk_cal_grid"></div>
+        <p class="wk-cal__hint">날짜 클릭 → 해당일 공사/AS 입력 · 일정 점 클릭 → 수정</p>
+    </div>
+    <div class="ctq-toolbar">
+        <div class="ctq-tabs">
+            <a class="ctq-tab @(type=="all"?"is-on":"")" href="@Url.Action("Index","Work_Management", new { page="Work_List" })">전체</a>
+            <a class="ctq-tab @(type=="construct"?"is-on":"")" href="@Url.Action("Index","Work_Management", new { page="Work_List", type="construct" })">공사</a>
+            <a class="ctq-tab @(type=="as"?"is-on":"")" href="@Url.Action("Index","Work_Management", new { page="Work_List", type="as" })">AS</a>
+            <a class="ctq-tab @(type=="manager"?"is-on":"")" href="@Url.Action("Index","Work_Management", new { page="Work_List", type="manager" })">담당자 방문</a>
+            <a class="ctq-tab @(type=="worker"?"is-on":"")" href="@Url.Action("Index","Work_Management", new { page="Work_List", type="worker" })">시공자 방문</a>
+        </div>
+        <div class="ctq-tabs">
+            <button type="button" class="ctq-tab is-on" data-st="open">예정·진행</button>
+            <button type="button" class="ctq-tab" data-st="all">전체</button>
+            <button type="button" class="ctq-tab" data-st="planned">예정</button>
+            <button type="button" class="ctq-tab" data-st="doing">진행중</button>
+            <button type="button" class="ctq-tab" data-st="done">완료</button>
+        </div>
+        <input type="search" id="wk_q" class="frm_input ctq-search" placeholder="제목·주소·담당 검색" />
+        <button type="button" class="btn_medium ctq-btn" id="wk_search">검색</button>
+        <button type="button" class="btn_medium green" id="wk_new">일정 등록</button>
+        <span class="ctq-count" id="wk_count"></span>
+    </div>
+    <div class="ctq-table-wrap">
+        <table class="ctq-table">
+            <thead>
+                <tr>
+                    <th style="width:50px;">ID</th>
+                    <th style="width:110px;">구분</th>
+                    <th>제목 / 현장</th>
+                    <th style="width:110px;">고객</th>
+                    <th style="width:90px;">담당</th>
+                    <th style="width:130px;">일정</th>
+                    <th style="width:80px;">상태</th>
+                    <th style="width:130px;">관리</th>
+                </tr>
+            </thead>
+            <tbody id="wk_tbody"><tr><td colspan="8" class="ctq-empty">불러오는 중…</td></tr></tbody>
+        </table>
+    </div>
+</div>
+<div class="ctq-modal" id="wk_modal">
+    <div class="ctq-modal__bd" data-close="1"></div>
+    <div class="ctq-modal__panel wk-doc">
+        <div class="ctq-modal__head">
+            <div class="wk-doc__head-text">
+                <span class="wk-doc__docno">공사·방문 일정 서식</span>
+                <h3 id="wk_modal_title">일정 등록</h3>
+            </div>
+            <button type="button" class="ctq-x" data-close="1" aria-label="닫기">&times;</button>
+        </div>
+        <div class="wk-doc__body">
+            <input type="hidden" id="wk_id" />
+            <input type="hidden" id="wk_lat" />
+            <input type="hidden" id="wk_lng" />
+            <table class="wk-doc__form">
+                <tr>
+                    <th>구분</th>
+                    <td>
+                        <div class="wk-doc__row2">
+                            <select id="wk_type" class="frm_input">
+                                <option value="construct">공사 진행</option>
+                                <option value="as">AS</option>
+                                <option value="manager">담당자 방문</option>
+                                <option value="worker">시공자 방문</option>
+                            </select>
+                            <select id="wk_status" class="frm_input">
+                                <option value="planned">예정</option>
+                                <option value="doing">진행중</option>
+                                <option value="done">완료</option>
+                                <option value="cancel">취소</option>
+                            </select>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>제목</th>
+                    <td><input type="text" id="wk_title" class="frm_input" maxlength="200" placeholder="예: 강남점 간판 설치" /></td>
+                </tr>
+                <tr>
+                    <th>고객명</th>
+                    <td><input type="text" id="wk_customer" class="frm_input" placeholder="고객/상호" /></td>
+                </tr>
+                <tr>
+                    <th>현장 주소</th>
+                    <td>
+                        <div class="wk-doc__addr">
+                            <input type="text" id="wk_addr" class="frm_input" placeholder="주소 검색 또는 직접 입력" />
+                            <button type="button" class="btn_medium wk-doc__addr-btn" id="wk_addr_btn">주소 검색</button>
+                        </div>
+                        <div id="wk_map" class="wk-map"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>방문·공사 일시</th>
+                    <td><input type="datetime-local" id="wk_sch" class="frm_input" /></td>
+                </tr>
+                <tr>
+                    <th>담당자</th>
+                    <td><input type="text" id="wk_assignee" class="frm_input" placeholder="내부 담당/시공자" /></td>
+                </tr>
+                <tr>
+                    <th>회원 아이디</th>
+                    <td><input type="text" id="wk_login" class="frm_input" placeholder="유저몰에 일정을 보여 줄 회원 아이디" /></td>
+                </tr>
+                <tr>
+                    <th>메모</th>
+                    <td><textarea id="wk_memo" class="frm_input ctq-ta" rows="4" placeholder="특이사항·현장 메모"></textarea></td>
+                </tr>
+            </table>
+            <div class="ctq-modal__btns">
+                <button type="button" class="btn_medium green" id="wk_save">저장 · 유저몰 반영</button>
+                <button type="button" class="btn_medium bx-white" data-close="1">취소</button>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+.ctq-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.ctq-head h1{margin:0 0 4px;font-size:1.35rem;}
+.ctq-desc{margin:0;color:#64748b;font-size:.9rem;}
+.ctq-stat{padding:10px 14px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-weight:800;}
+.ctq-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;}
+.ctq-tabs{display:inline-flex;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:3px;gap:2px;}
+.ctq-tab{border:0;background:transparent;padding:6px 12px;border-radius:8px;font-size:.8rem;font-weight:700;color:#64748b;cursor:pointer;text-decoration:none;display:inline-block;}
+.ctq-tab.is-on{background:#c34444;color:#fff;}
+.ctq-search{flex:1;min-width:140px;max-width:220px;}
+.ctq-btn{background:#c34444 !important;border:1px solid #c34444 !important;color:#fff !important;margin:0 !important;}
+.ctq-count{margin-left:auto;color:#94a3b8;font-size:.85rem;}
+.ctq-table-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:auto;}
+.ctq-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.86rem;}
+.ctq-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:left;}
+.ctq-table td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+.ctq-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+.ctq-empty{text-align:center;padding:36px;color:#94a3b8;}
+.ctq-badge{display:inline-flex;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:700;}
+.ctq-badge.planned{background:#fff7ed;color:#c2410c;}
+.ctq-badge.doing{background:#eff6ff;color:#1d4ed8;}
+.ctq-badge.done{background:#ecfdf5;color:#047857;}
+.ctq-badge.cancel{background:#f1f5f9;color:#64748b;}
+.ctq-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;}
+.ctq-modal.is-open{display:flex;}
+.ctq-modal__bd{position:absolute;inset:0;background:rgba(15,23,42,.5);}
+.ctq-modal__panel{position:relative;width:100%;max-height:92vh;overflow:auto;background:#fff;border-radius:10px;padding:0;box-shadow:0 20px 50px rgba(15,23,42,.28);}
+.ctq-modal__head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:#be4444;color:#fff;border-radius:10px 10px 0 0;}
+.ctq-modal__head h3{margin:0;font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:-.01em;}
+.ctq-x{border:0;background:transparent;font-size:1.55rem;line-height:1;cursor:pointer;color:#fff;opacity:.9;padding:0 2px;}
+.ctq-x:hover{opacity:1;}
+.ctq-label{display:block;margin:10px 0 4px;font-size:.8rem;font-weight:600;color:#475569;}
+.ctq-ta{min-height:80px;resize:vertical;}
+.ctq-modal__btns{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;padding-top:14px;border-top:1px solid #e5e7eb;}
+.wk-doc{max-width:760px;}
+.wk-doc__head-text{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.wk-doc__docno{font-size:11px;font-weight:400;color:rgba(255,255,255,.85);letter-spacing:.02em;}
+.wk-doc__body{padding:18px 20px 20px;}
+.wk-doc__form{width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid #d1d5db;background:#fff;}
+.wk-doc__form th,.wk-doc__form td{border:1px solid #d1d5db;padding:10px 12px;vertical-align:middle;font-size:.88rem;}
+.wk-doc__form th{width:132px;background:#f8fafc;color:#334155;font-weight:600;text-align:center;white-space:nowrap;}
+.wk-doc__form td{background:#fff;}
+.wk-doc__form .frm_input{width:100%;height:36px;border:1px solid #cbd5e1;border-radius:4px;padding:0 10px;box-sizing:border-box;background:#fff;}
+.wk-doc__form textarea.frm_input{height:auto;padding:8px 10px;line-height:1.45;}
+.wk-doc__form .frm_input:focus{outline:0;border-color:#be4444;box-shadow:0 0 0 2px rgba(190,68,68,.15);}
+.wk-doc__row2{display:flex;gap:8px;}
+.wk-doc__row2 .frm_input{flex:1;}
+.wk-doc__addr{display:flex;gap:8px;align-items:center;}
+.wk-doc__addr .frm_input{flex:1;}
+.wk-doc__addr-btn{flex:none;margin:0 !important;height:36px;padding:0 14px;background:#fff !important;border:1px solid #be4444 !important;color:#be4444 !important;font-weight:600;}
+.wk-doc__addr-btn:hover{background:#be4444 !important;color:#fff !important;}
+.wk-map{height:220px;margin-top:10px;border:1px solid #d1d5db;border-radius:4px;background:#f1f5f9;}
+.wk-cal{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:14px;}
+.wk-cal__head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.wk-cal__head strong{font-size:1.05rem;min-width:120px;text-align:center;}
+.wk-cal__week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;padding-bottom:6px;text-align:center;font-size:12px;color:#64748b;font-weight:700;border-bottom:1px solid #e9e9e9;}
+.wk-cal__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.wk-cal__day{min-height:78px;border:1px solid #eef2f7;border-radius:10px;padding:6px;background:#fafbfc;cursor:pointer;text-align:left;}
+.wk-cal__day:hover{border-color:#be4444;background:#fff8f8;}
+.wk-cal__day.is-out{opacity:.4;}
+.wk-cal__day.is-today{border-color:#be4444;box-shadow:inset 0 0 0 1px #be4444;}
+.wk-cal__num{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;}
+.wk-cal__ev{display:block;margin:0 0 2px;padding:1px 4px;border-radius:4px;font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;}
+.wk-cal__ev.construct{background:#be4444;}
+.wk-cal__ev.as{background:#1d4ed8;}
+.wk-cal__ev.manager,.wk-cal__ev.worker{background:#0f766e;}
+.wk-cal__hint{margin:8px 0 0;font-size:12px;color:#94a3b8;}
+</style>
+<script>
+(function($){
+    var listUrl='@Url.Action("WorkListJson","AdminShop")';
+    var saveUrl='@Url.Action("WorkSaveAjax","AdminShop")';
+    var delUrl='@Url.Action("WorkDeleteAjax","AdminShop")';
+    var type=@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(type));
+    var items=[], statusFilter='open';
+    var calYear=(new Date()).getFullYear(), calMonth=(new Date()).getMonth();
+    var map=null, marker=null;
+
+    function esc(s){return $('<div/>').text(s==null?'':String(s)).html();}
+    function toDate(v){
+        if(!v) return null;
+        var s=String(v),m=/\/Date\((-?\d+)/.exec(s), d;
+        if(m) d=new Date(Number(m[1])); else d=new Date(s.replace(' ','T'));
+        return (!d||isNaN(d.getTime()))?null:d;
+    }
+    function fmtDate(v){ var d=toDate(v); if(!d) return '-'; function p(n){return n<10?'0'+n:String(n);} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+    function toLocal(v){ var d=toDate(v); if(!d) return ''; function p(n){return n<10?'0'+n:String(n);} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
+    function stLab(st){return st==='planned'?'예정':(st==='doing'?'진행중':(st==='done'?'완료':'취소'));}
+    function pad(n){return n<10?'0'+n:String(n);}
+
+    function ensureMap(){
+        if(map) return;
+        map=L.map('wk_map').setView([37.5665,126.978], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+    }
+    function setMap(lat,lng){
+        ensureMap();
+        setTimeout(function(){ map.invalidateSize(); }, 120);
+        if(lat==null||lng==null||isNaN(lat)||isNaN(lng)) return;
+        map.setView([lat,lng], 16);
+        if(marker) map.removeLayer(marker);
+        marker=L.marker([lat,lng]).addTo(map);
+        $('#wk_lat').val(lat); $('#wk_lng').val(lng);
+    }
+    function geocode(addr){
+        if(!addr) return;
+        $.getJSON('https://nominatim.openstreetmap.org/search',{format:'json',q:addr,limit:1}).done(function(rows){
+            if(rows&&rows[0]) setMap(parseFloat(rows[0].lat), parseFloat(rows[0].lon));
+        });
+    }
+
+    function renderCal(){
+        $('#wk_cal_title').text(calYear+'년 '+(calMonth+1)+'월');
+        var first=new Date(calYear,calMonth,1);
+        var start=new Date(first); start.setDate(1-first.getDay());
+        var html='', today=new Date(); today.setHours(0,0,0,0);
+        for(var i=0;i<42;i++){
+            var d=new Date(start); d.setDate(start.getDate()+i);
+            var y=d.getFullYear(), m=d.getMonth(), day=d.getDate();
+            var key=y+'-'+pad(m+1)+'-'+pad(day);
+            var out=m!==calMonth;
+            var isToday=d.getTime()===today.getTime();
+            var evs=items.filter(function(x){ var sd=toDate(x.scheduled_at); if(!sd) return false; return sd.getFullYear()===y&&sd.getMonth()===m&&sd.getDate()===day; });
+            html+='<div class="wk-cal__day'+(out?' is-out':'')+(isToday?' is-today':'')+'" data-date="'+key+'">';
+            html+='<span class="wk-cal__num">'+day+'</span>';
+            evs.slice(0,3).forEach(function(x){
+                html+='<span class="wk-cal__ev '+(x.work_type||'')+'" data-id="'+x.id+'" title="'+esc(x.title)+'">'+esc(x.type_label||x.work_type)+' '+esc(x.title)+'</span>';
+            });
+            if(evs.length>3) html+='<span class="wk-cal__ev" style="background:#94a3b8;">+'+(evs.length-3)+'</span>';
+            html+='</div>';
+        }
+        $('#wk_cal_grid').html(html);
+    }
+
+    function apply(r){
+        items=r.items||[];
+        $('#wk_count').text(items.length+'건');
+        $('#wk_open').text('예정·진행 '+((r.counts&&r.counts.open)||0));
+        renderCal();
+        if(!items.length){$('#wk_tbody').html('<tr><td colspan="8" class="ctq-empty">일정이 없습니다.</td></tr>');return;}
+        var h='';
+        items.forEach(function(x){
+            h+='<tr data-id="'+x.id+'"><td>'+x.id+'</td><td>'+esc(x.type_label||x.work_type)+'</td>'+
+                '<td><div class="ctq-sub">'+esc(x.title)+'</div><div style="color:#64748b;font-size:12px;">'+esc(x.site_address||'')+'</div></td>'+
+                '<td>'+esc(x.customer_name||'-')+'</td><td>'+esc(x.assignee||'-')+'</td>'+
+                '<td>'+fmtDate(x.scheduled_at)+'</td>'+
+                '<td><span class="ctq-badge '+(x.status||'')+'">'+stLab(x.status)+'</span></td>'+
+                '<td><button type="button" class="btn_small bx-white wk-edit">수정</button> <button type="button" class="btn_small red wk-del">삭제</button></td></tr>';
+        });
+        $('#wk_tbody').html(h);
+    }
+    function load(){$.getJSON(listUrl,{type:type,status:statusFilter,q:$('#wk_q').val()}).done(function(r){if(!r||!r.ok){$('#wk_tbody').html('<tr><td colspan="8" class="ctq-empty">실패</td></tr>');return;}apply(r);});}
+    $('.ctq-toolbar .ctq-tabs').eq(1).on('click','.ctq-tab',function(){$('.ctq-toolbar .ctq-tabs').eq(1).find('.ctq-tab').removeClass('is-on');$(this).addClass('is-on');statusFilter=$(this).data('st');load();});
+    $('#wk_search').on('click',load);
+    $('#wk_q').on('keydown',function(e){if(e.keyCode===13)load();});
+    $('#wk_cal_prev').on('click',function(){calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCal();});
+    $('#wk_cal_next').on('click',function(){calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCal();});
+    $('#wk_cal_today').on('click',function(){var n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();renderCal();});
+
+    function openModal(x, presetDate){
+        $('#wk_id').val(x?x.id:'');
+        $('#wk_modal_title').text(x?'일정 수정 #'+x.id:'일정 등록');
+        $('#wk_type').val(x&&x.work_type?x.work_type:(type==='as'||type==='construct'||type==='manager'||type==='worker'?type:'construct'));
+        $('#wk_status').val(x&&x.status?x.status:'planned');
+        $('#wk_title').val(x?x.title:''); $('#wk_customer').val(x?x.customer_name:'');
+        $('#wk_addr').val(x?x.site_address:'');
+        var sch = x ? toLocal(x.scheduled_at) : '';
+        if(!sch && presetDate) sch = presetDate + 'T09:00';
+        $('#wk_sch').val(sch);
+        $('#wk_assignee').val(x?x.assignee:''); $('#wk_login').val(x?x.member_login:''); $('#wk_memo').val(x?x.memo:'');
+        $('#wk_lat').val(x&&x.site_lat!=null?x.site_lat:''); $('#wk_lng').val(x&&x.site_lng!=null?x.site_lng:'');
+        $('#wk_modal').addClass('is-open');
+        ensureMap();
+        setTimeout(function(){
+            if(x&&x.site_lat!=null&&x.site_lng!=null) setMap(parseFloat(x.site_lat), parseFloat(x.site_lng));
+            else if(x&&x.site_address) geocode(x.site_address);
+            else { map.setView([37.5665,126.978],12); if(marker){map.removeLayer(marker);marker=null;} }
+        }, 80);
+    }
+    $('#wk_new').on('click',function(){openModal(null);});
+    $(document).on('click','[data-close]',function(){$('#wk_modal').removeClass('is-open');});
+    $(document).on('click','.wk-edit',function(){var id=$(this).closest('tr').data('id'); openModal(items.filter(function(i){return i.id==id;})[0]);});
+    $(document).on('click','.wk-cal__ev',function(e){e.stopPropagation(); var id=$(this).data('id'); openModal(items.filter(function(i){return i.id==id;})[0]);});
+    $(document).on('click','.wk-cal__day',function(){ openModal(null, $(this).data('date')); });
+    $(document).on('click','.wk-del',function(){
+        var id=$(this).closest('tr').data('id'); if(!confirm('일정 #'+id+' 삭제?'))return;
+        $.post(delUrl,{id:id,listType:type,listStatus:statusFilter,q:$('#wk_q').val()}).done(function(r){if(r&&r.ok)apply(r);else alert((r&&r.message)||'실패');});
+    });
+    $('#wk_addr_btn').on('click',function(){
+        new daum.Postcode({
+            oncomplete:function(data){
+                var addr=(data.roadAddress||data.jibunAddress||'');
+                if(data.buildingName) addr+=' '+data.buildingName;
+                $('#wk_addr').val(addr);
+                geocode(addr);
+            }
+        }).open();
+    });
+    $('#wk_addr').on('change',function(){ geocode($(this).val()); });
+    $('#wk_save').on('click',function(){
+        $.post(saveUrl,{
+            id:$('#wk_id').val(), workType:$('#wk_type').val(), title:$('#wk_title').val(), siteAddress:$('#wk_addr').val(),
+            siteLat:$('#wk_lat').val(), siteLng:$('#wk_lng').val(),
+            scheduledAt:$('#wk_sch').val(), status:$('#wk_status').val(), assignee:$('#wk_assignee').val(),
+            memo:$('#wk_memo').val(), customerName:$('#wk_customer').val(), memberLogin:$('#wk_login').val(), listType:type, listStatus:statusFilter, q:$('#wk_q').val()
+        }).done(function(r){if(!r||!r.ok){alert((r&&r.message)||'실패');return;}$('#wk_modal').removeClass('is-open');apply(r);});
+    });
+    load();
+})(jQuery);
+</script>

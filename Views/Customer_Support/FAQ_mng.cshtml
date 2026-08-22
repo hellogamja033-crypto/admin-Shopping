@@ -1,134 +1,172 @@
 @{
-    ViewBag.Title = "업소 관리";
-    ViewBag.pTitle = "업소 관리";
-    ViewBag.pageTitle = "업소 관리";
+    ViewBag.Title = "FAQ 관리";
+    ViewBag.pTitle = "FAQ 관리";
+    ViewBag.pageTitle = "FAQ 관리";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+    var catUrl = Url.Action("Index", "Customer_Support", new { page = "FAQ_fen" });
 }
-<div class="s_wrap">
-	<h1>FAQ 관리</h1>
-	
-<form name="fsearch" id="fsearch" method="get">
-<input type="hidden" name="code" value="faq">
-<div class="information">
-	<h4>검색</h4>
-	<div class="content">
-		<div class="tbl_frm01 mart10">
-	<table>
-	<colgroup>
-		<col class="w100">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row">검색어</th>
-		<td>
-			<select name="sca">
-				<option value="">FAQ카테고리</option>
-				<option value="1">배송문의</option>
-<option value="2">취소/교환/반품</option>
-<option value="3">환불관련</option>
-<option value="4">주문/결제</option>
-<option value="5">쿠폰/포인트</option>
-<option value="6">회원관련</option>
-<option value="7">기타</option>
-			</select>
-			<select name="sfl">
-				<option value="subject">제목</option>
-				<option value="memo">내용</option>
-			</select>
-			<input type="text" name="stx" value="" class="frm_input" size="30">
-		</td>
-	</tr>
-	</tbody>
-	</table>
+<div class="s_wrap cfm">
+    <div class="cfm-head">
+        <div>
+            <h1>FAQ 관리</h1>
+            <p class="cfm-desc">자주 묻는 질문을 등록하면 유저몰 FAQ 페이지에 바로 반영됩니다.</p>
+        </div>
+        <div class="cfm-head-actions">
+            <a class="cfm-link" href="@catUrl">분류 관리</a>
+            <button type="button" class="btn_medium cfm-btn" id="cfm_new"><i class="fa fa-plus"></i> FAQ 추가</button>
+        </div>
+    </div>
+    <div class="cfm-toolbar">
+        <select id="cfm_cat" class="frm_input cfm-select"><option value="">전체 분류</option></select>
+        <input type="search" id="cfm_q" class="frm_input cfm-search" placeholder="제목·내용 검색" />
+        <button type="button" class="btn_medium cfm-btn" id="cfm_search"><i class="fa fa-search"></i> 검색</button>
+        <span class="cfm-count" id="cfm_count"></span>
+    </div>
+    <div class="cfm-table-wrap">
+        <table class="cfm-table">
+            <thead>
+                <tr>
+                    <th class="col-num" style="width:60px;">ID</th>
+                    <th style="width:110px;">분류</th>
+                    <th>질문</th>
+                    <th style="width:88px;">노출</th>
+                    <th style="width:130px;">등록일</th>
+                    <th style="width:160px;">관리</th>
+                </tr>
+            </thead>
+            <tbody id="cfm_tbody"><tr><td colspan="6" class="cfm-empty">불러오는 중…</td></tr></tbody>
+        </table>
+    </div>
 </div>
-		<div class="btn_confirm">
-			<input type="submit" value="검색" class="btn_medium">
-			<input type="button" value="초기화" id="frmRest" class="btn_medium grey">	
-		</div>
-	</div>
+<div class="cfm-modal" id="cfm_modal" aria-hidden="true">
+    <div class="cfm-modal__bd" data-close="1"></div>
+    <div class="cfm-modal__panel">
+        <div class="cfm-modal__head"><h3 id="cfm_modal_title">FAQ 추가</h3><button type="button" class="cfm-x" data-close="1">&times;</button></div>
+        <input type="hidden" id="cfm_id" />
+        <label class="cfm-label">분류</label>
+        <select id="cfm_edit_cat" class="frm_input"></select>
+        <label class="cfm-label">질문</label>
+        <input type="text" id="cfm_subject" class="frm_input" maxlength="200" />
+        <label class="cfm-label">답변</label>
+        <textarea id="cfm_answer" class="frm_input cfm-ta" rows="8"></textarea>
+        <label class="cfm-check"><input type="checkbox" id="cfm_vis" class="cfm-ck" checked /><span class="cfm-ck-ui"></span><span>유저몰 노출</span></label>
+        <div class="cfm-modal__btns">
+            <button type="button" class="btn_medium green" id="cfm_save">저장</button>
+            <button type="button" class="btn_medium bx-white" data-close="1">취소</button>
+        </div>
+    </div>
 </div>
-</form>
-
-<form name="ffaqlist" id="ffaqlist" method="post" action="admin/help/help_faq_delete.php" onsubmit="return ffaqlist_submit(this);">
-<input type="hidden" name="q1" value="code=faq">
-<input type="hidden" name="page" value="1">
-<div class="information mart30">
-	<h4>FAQ 목록</h4>
-	<div class="content">
-<div class="local_ov mart30">
-	전체 : <b class="fc_red">0</b> 건 조회
-</div>
-<div class="local_frm01">
-	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<a href="admin/help.php?code=faq_from" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 추가하기</a></div>
-<div class="tbl_head01">
-	<table>
-	<colgroup>
-		<col class="w50">
-		<col class="w50">
-		<col class="w100">
-		<col>
-		<col class="w80">
-		<col class="w60">
-	</colgroup>
-	<thead>
-	<tr>
-		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
-		<th scope="col">번호</th>
-		<th scope="col">분류</th>
-		<th scope="col">제목</th>
-		<th scope="col">등록일</th>
-		<th scope="col">관리</th>
-	</tr>
-	</thead>
-	<tbody><tr><td colspan="6" class="empty_table">자료가 없습니다.</td></tr>	</tbody>
-	</table>
-</div>
-<div class="local_frm02">
-	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<a href="admin/help.php?code=faq_from" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 추가하기</a></div>
-	</div>
-</div>
-</form>
-
-
+<style>
+.cfm-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.cfm-head h1{margin:0 0 4px;font-size:1.35rem;}
+.cfm-desc{margin:0;color:#64748b;font-size:.9rem;}
+.cfm-head-actions{display:flex;gap:8px;align-items:center;}
+.cfm-link{padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#334155;font-weight:600;text-decoration:none;font-size:.86rem;}
+.cfm-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;}
+.cfm-select{width:140px;} .cfm-search{flex:1;min-width:160px;max-width:280px;}
+.cfm-count{margin-left:auto;color:#94a3b8;font-size:.85rem;}
+.cfm-btn,.s_wrap.cfm .cfm-btn{background:#c34444 !important;border:1px solid #c34444 !important;color:#fff !important;margin:0 !important;}
+.cfm-table-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:auto;}
+.cfm-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.86rem;}
+.cfm-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:left;height:44px;}
+.cfm-table td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle;height:64px;}
+.cfm-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+.cfm-empty{text-align:center;padding:36px;color:#94a3b8;}
+.cfm-vis{display:inline-flex;gap:4px;align-items:center;padding:3px 8px;border-radius:999px;font-size:.75rem;font-weight:700;border:1px solid #e2e8f0;background:#f1f5f9;color:#64748b;}
+.cfm-vis.is-on{background:#ecfdf5;border-color:#a7f3d0;color:#047857;}
+.cfm-actions{display:flex;gap:4px;}
+.cfm-actions .btn_small{height:28px !important;padding:0 8px !important;margin:0 !important;font-size:11px !important;font-weight:600 !important;box-shadow:none !important;}
+.cfm-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;}
+.cfm-modal.is-open{display:flex;}
+.cfm-modal__bd{position:absolute;inset:0;background:rgba(15,23,42,.45);}
+.cfm-modal__panel{position:relative;width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(15,23,42,.25);}
+.cfm-modal__head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.cfm-modal__head h3{margin:0;} .cfm-x{border:0;background:transparent;font-size:1.5rem;cursor:pointer;color:#64748b;}
+.cfm-label{display:block;margin:10px 0 4px;font-size:.8rem;font-weight:600;color:#475569;}
+.cfm-ta{min-height:140px;resize:vertical;}
+.cfm-check{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;cursor:pointer;font-weight:600;color:#475569;}
+.cfm-ck{position:absolute;opacity:0;width:0;height:0;}
+.cfm-ck-ui{width:18px;height:18px;border:1.5px solid #94a3b8;background:#fff;position:relative;flex:0 0 18px;}
+.cfm-ck-ui::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);}
+.cfm-ck:checked + .cfm-ck-ui{background:#c34444;border-color:#c34444;}
+.cfm-ck:checked + .cfm-ck-ui::after{transform:rotate(45deg) scale(1);}
+.cfm-modal__btns{display:flex;gap:8px;margin-top:14px;}
+.cfm-date{font-size:.8rem;color:#64748b;white-space:nowrap;}
+</style>
 <script>
-function ffaqlist_submit(f)
-{
-    if(!is_checked("chk[]")) {
-        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
-        return false;
+(function($){
+    var listUrl='@Url.Action("AdminFaqListJson","AdminShop")';
+    var saveUrl='@Url.Action("AdminFaqSaveAjax","AdminShop")';
+    var delUrl='@Url.Action("AdminFaqDeleteAjax","AdminShop")';
+    var visUrl='@Url.Action("AdminFaqVisibleAjax","AdminShop")';
+    var items=[], cats=[];
+    function esc(s){return $('<div/>').text(s==null?'':String(s)).html();}
+    function fmtDate(v){
+        if(v==null||v==='')return '-';
+        var d=null,s=String(v),m=/\/Date\((-?\d+)/.exec(s);
+        if(m){var n=Number(m[1]);d=new Date(Math.abs(n)<1e12?n*1000:n);} else d=new Date(s.replace(' ','T'));
+        if(!d||isNaN(d.getTime()))return '-';
+        function p(n){return n<10?'0'+n:String(n);}
+        return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
     }
-
-    if(document.pressed == "선택삭제") {
-        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
-            return false;
+    function fillCats(sel, withAll){
+        var h=withAll?'<option value="">전체 분류</option>':'';
+        cats.forEach(function(c){if(c.is_active||!withAll)h+='<option value="'+c.id+'">'+esc(c.name)+'</option>';});
+        $(sel).html(h);
+    }
+    function openModal(item){
+        fillCats('#cfm_edit_cat', false);
+        if(item){
+            $('#cfm_id').val(item.id); $('#cfm_modal_title').text('FAQ 수정 #'+item.id);
+            $('#cfm_edit_cat').val(String(item.category_id)); $('#cfm_subject').val(item.subject||'');
+            $('#cfm_answer').val(item.answer||''); $('#cfm_vis').prop('checked',!!item.is_visible);
+        } else {
+            $('#cfm_id').val(''); $('#cfm_modal_title').text('FAQ 추가');
+            $('#cfm_subject').val(''); $('#cfm_answer').val(''); $('#cfm_vis').prop('checked',true);
+            if(cats.length)$('#cfm_edit_cat').val(String(cats[0].id));
         }
+        $('#cfm_modal').addClass('is-open');
     }
-
-    return true;
-}
-
-var ubDisplay = {
-      q_old : "",
-      a_old : "",
-
-      display : function(seq){
-      var a_new = document.getElementById("view_"+seq);
-
-      if(this.a_old != a_new){
-         if(this.a_old != "")
-             this.a_old.style.display = "none";
-             a_new.style.display = "";
-             this.a_old = a_new;
-         }else{
-             a_new.style.display = "none";
-             this.a_old = "";
-         }
-       }
-   };
+    function render(list){
+        items=list||[]; $('#cfm_count').text(items.length+'건');
+        if(!items.length){$('#cfm_tbody').html('<tr><td colspan="6" class="cfm-empty">FAQ가 없습니다.</td></tr>');return;}
+        var h='';
+        items.forEach(function(x){
+            h+='<tr data-id="'+x.id+'"><td class="col-num">'+x.id+'</td><td>'+esc(x.category_name||'-')+'</td>'+
+                '<td><div class="cfm-sub" title="'+esc(x.subject)+'">'+esc(x.subject)+'</div></td>'+
+                '<td><span class="cfm-vis'+(x.is_visible?' is-on':'')+'"><i class="fa '+(x.is_visible?'fa-eye':'fa-eye-slash')+'"></i> '+(x.is_visible?'노출':'숨김')+'</span></td>'+
+                '<td class="cfm-date">'+fmtDate(x.created_at)+'</td>'+
+                '<td class="cfm-actions"><button type="button" class="btn_small bx-white cfm-edit">수정</button>'+
+                '<button type="button" class="btn_small '+(x.is_visible?'bx-white':'green')+' cfm-visbtn" data-v="'+(x.is_visible?'0':'1')+'">'+(x.is_visible?'숨김':'노출')+'</button>'+
+                '<button type="button" class="btn_small red cfm-del">삭제</button></td></tr>';
+        });
+        $('#cfm_tbody').html(h);
+    }
+    function load(){
+        $.getJSON(listUrl,{categoryId:$('#cfm_cat').val()||'',q:$('#cfm_q').val()}).done(function(r){
+            if(!r||!r.ok){$('#cfm_tbody').html('<tr><td colspan="6" class="cfm-empty">실패</td></tr>');return;}
+            cats=r.categories||[]; fillCats('#cfm_cat', true); if($('#cfm_cat').data('keep')) $('#cfm_cat').val($('#cfm_cat').data('keep'));
+            render(r.items);
+        });
+    }
+    $('#cfm_new').on('click',function(){openModal(null);});
+    $('#cfm_search').on('click',function(){$('#cfm_cat').data('keep',$('#cfm_cat').val());load();});
+    $('#cfm_q').on('keydown',function(e){if(e.keyCode===13){$('#cfm_search').click();}});
+    $('#cfm_cat').on('change',function(){$('#cfm_cat').data('keep',$(this).val());load();});
+    $(document).on('click','[data-close]',function(){$('#cfm_modal').removeClass('is-open');});
+    $(document).on('click','.cfm-edit',function(){var id=$(this).closest('tr').data('id');openModal(items.filter(function(x){return x.id==id;})[0]);});
+    $(document).on('click','.cfm-del',function(){
+        var id=$(this).closest('tr').data('id'); if(!confirm('FAQ #'+id+' 삭제?'))return;
+        $.post(delUrl,{id:id}).done(function(r){if(r&&r.ok)render(r.items);else alert((r&&r.message)||'실패');});
+    });
+    $(document).on('click','.cfm-visbtn',function(){
+        var id=$(this).closest('tr').data('id'), visible=String($(this).data('v'));
+        $.post(visUrl,{id:id,visible:visible}).done(function(r){if(r&&r.ok)render(r.items);});
+    });
+    $('#cfm_save').on('click',function(){
+        var data={id:$('#cfm_id').val()||null,categoryId:parseInt($('#cfm_edit_cat').val(),10)||0,subject:$('#cfm_subject').val(),answer:$('#cfm_answer').val(),isVisible:$('#cfm_vis').is(':checked')?'true':'false'};
+        $.post(saveUrl,data).done(function(r){if(!r||!r.ok){alert((r&&r.message)||'실패');return;}$('#cfm_modal').removeClass('is-open');render(r.items);});
+    });
+    load();
+})(jQuery);
 </script>
-</div>

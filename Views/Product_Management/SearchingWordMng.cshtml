@@ -1,444 +1,447 @@
 @{
-    ViewBag.Title = "업소 관리";
-    ViewBag.pTitle = "업소 관리";
-    ViewBag.pageTitle = "업소 관리";
+    ViewBag.Title = "검색어 관리";
+    ViewBag.pTitle = "검색어 관리";
+    ViewBag.pageTitle = "검색어 관리";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+    var rankUrl = Url.Action("Index", "Product_Management", new { page = "SearchingWordList" });
 }
-<div class="s_wrap">
-	<h1>상품 검색어관리</h1>
+<div class="s_wrap swm">
+    <div class="swm-head">
+        <div>
+            <h1>검색어 관리</h1>
+            <p class="swm-desc">인기 검색어를 바로 추가하고, 끌어다 놓아 순서를 바꾸세요. 노출 스위치로 유저몰 표시를 즉시 제어합니다.</p>
+        </div>
+        <a class="swm-link" href="@rankUrl"><i class="fa fa-bar-chart"></i> 조회수 순위</a>
+    </div>
+
+    <div class="swm-stats" id="swm_stats">
+        <div class="swm-stat"><span class="swm-stat__n" id="swm_stat_total">0</span><span class="swm-stat__l">전체</span></div>
+        <div class="swm-stat"><span class="swm-stat__n" id="swm_stat_on">0</span><span class="swm-stat__l">노출중</span></div>
+        <div class="swm-stat"><span class="swm-stat__n" id="swm_stat_hits">0</span><span class="swm-stat__l">총 조회</span></div>
+    </div>
+
+    <div class="swm-composer">
+        <div class="swm-composer__row">
+            <input type="text" id="swm_quick" class="frm_input swm-composer__input" maxlength="100" placeholder="검색어 입력 후 Enter 또는 추가" autocomplete="off" />
+            <button type="button" class="btn_medium swm-btn-primary" id="swm_btn_add"><i class="fa fa-plus"></i> 추가</button>
+        </div>
+        <p class="swm-composer__hint">중복 검색어는 추가되지 않습니다. 추가 직후 맨 아래에 붙고, 드래그로 순서를 바꿀 수 있습니다.</p>
+    </div>
+
+    <div class="swm-preview">
+        <div class="swm-preview__label">유저몰 미리보기 <span>(노출 ON만)</span></div>
+        <div class="swm-chips" id="swm_chips"><span class="swm-chip swm-chip--empty">노출 중인 검색어가 없습니다</span></div>
+    </div>
+
+    <div class="swm-toolbar">
+        <div class="swm-tabs" role="tablist">
+            <button type="button" class="swm-tab is-on" data-filter="all">전체</button>
+            <button type="button" class="swm-tab" data-filter="on">노출</button>
+            <button type="button" class="swm-tab" data-filter="off">숨김</button>
+        </div>
+        <input type="search" id="swm_filter" class="frm_input swm-filter" placeholder="목록에서 찾기…" />
+        <span class="swm-toast" id="swm_toast" aria-live="polite"></span>
+    </div>
+
+    <div class="swm-list-wrap">
+        <div class="swm-list-head">
+            <span class="swm-col-drag"></span>
+            <span class="swm-col-kw">검색어</span>
+            <span class="swm-col-hit">조회</span>
+            <span class="swm-col-vis">노출</span>
+            <span class="swm-col-act">관리</span>
+        </div>
+        <ul class="swm-list" id="swm_list">
+            <li class="swm-empty">불러오는 중…</li>
+        </ul>
+    </div>
+    <div id="swm_ready_msg" class="swm-empty swm-empty--err" style="display:none;"></div>
+</div>
+
+<div class="swm-modal" id="swm_modal" aria-hidden="true">
+    <div class="swm-modal__backdrop" data-close="1"></div>
+    <div class="swm-modal__panel" role="dialog" aria-modal="true" aria-labelledby="swm_modal_title">
+        <div class="swm-modal__head">
+            <h3 id="swm_modal_title">검색어 수정</h3>
+            <button type="button" class="swm-modal__x" data-close="1" aria-label="닫기">&times;</button>
+        </div>
+        <input type="hidden" id="swm_id" value="" />
+        <label class="swm-label" for="swm_keyword">검색어</label>
+        <input type="text" id="swm_keyword" class="frm_input" maxlength="100" />
+        <label class="swm-label" for="swm_hit">조회수</label>
+        <input type="number" id="swm_hit" class="frm_input" min="0" value="0" />
+        <label class="swm-check" for="swm_active">
+            <input type="checkbox" id="swm_active" class="swm-ck" checked="checked" />
+            <span class="swm-ck-ui" aria-hidden="true"></span>
+            <span class="swm-ck-text">유저몰에 노출</span>
+        </label>
+        <div class="swm-modal__btns">
+            <button type="button" class="btn_medium green" id="swm_btn_save">저장</button>
+            <button type="button" class="btn_medium bx-white" data-close="1">취소</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.swm-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.swm-head h1{margin:0 0 4px;font-size:1.35rem;}
+.swm-desc{margin:0;color:#64748b;font-size:.9rem;max-width:640px;line-height:1.5;}
+.swm-link{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;
+  background:#fff;border:1px solid #e2e8f0;color:#334155;font-weight:600;text-decoration:none;font-size:.86rem;
+}
+.swm-link:hover{border-color:#c34444;color:#c34444;}
+.swm-stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+.swm-stat{
+  min-width:110px;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.swm-stat__n{font-size:1.25rem;font-weight:800;color:#0f172a;line-height:1.1;}
+.swm-stat__l{font-size:.75rem;color:#94a3b8;font-weight:600;}
+.swm-composer{
+  background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px;
+}
+.swm-composer__row{display:flex;gap:8px;align-items:center;}
+.swm-composer__input{flex:1;min-width:0;height:40px !important;font-size:15px !important;}
+.swm-composer__hint{margin:8px 0 0;font-size:.8rem;color:#94a3b8;}
+.swm-btn-primary,
+.s_wrap.swm .swm-btn-primary,
+#wrapper .swm .swm-btn-primary{
+  background:#c34444 !important;border:1px solid #c34444 !important;color:#fff !important;
+  box-shadow:none !important;margin-left:0 !important;height:40px !important;padding:0 16px !important;
+  font-weight:700 !important;border-radius:8px !important;
+}
+.swm-btn-primary:hover,
+.s_wrap.swm .swm-btn-primary:hover{background:#a83232 !important;border-color:#a83232 !important;color:#fff !important;}
+.swm-preview{
+  background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);
+  border:1px dashed #cbd5e1;border-radius:12px;padding:12px 14px;margin-bottom:12px;
+}
+.swm-preview__label{font-size:.78rem;font-weight:700;color:#64748b;margin-bottom:8px;}
+.swm-preview__label span{font-weight:500;color:#94a3b8;}
+.swm-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;}
+.swm-chip{
+  display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;
+  background:#fff;border:1px solid #e2e8f0;color:#334155;font-size:.8rem;font-weight:600;
+}
+.swm-chip--empty{color:#94a3b8;border-style:dashed;background:transparent;}
+.swm-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;}
+.swm-tabs{display:inline-flex;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:3px;gap:2px;}
+.swm-tab{
+  border:0;background:transparent;padding:6px 12px;border-radius:8px;font-size:.8rem;font-weight:700;
+  color:#64748b;cursor:pointer;
+}
+.swm-tab.is-on{background:#c34444;color:#fff;}
+.swm-filter{width:200px;max-width:100%;height:34px !important;}
+.swm-toast{margin-left:auto;font-size:.82rem;font-weight:600;color:#047857;min-height:1.2em;opacity:0;transition:opacity .2s;}
+.swm-toast.is-show{opacity:1;}
+.swm-toast.is-err{color:#b91c1c;}
+.swm-list-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;}
+.swm-list-head,.swm-row{
+  display:grid;grid-template-columns:36px minmax(0,1fr) 88px 100px 140px;
+  align-items:center;gap:8px;padding:0 12px;
+}
+.swm-list-head{
+  height:42px;background:#f8fafc;border-bottom:1px solid #e2e8f0;
+  font-size:.75rem;font-weight:700;color:#64748b;text-transform:none;
+}
+.swm-list{list-style:none;margin:0;padding:0;}
+.swm-row{
+  min-height:56px;border-bottom:1px solid #f1f5f9;background:#fff;
+  transition:background .12s,box-shadow .12s;
+}
+.swm-row:last-child{border-bottom:0;}
+.swm-row.is-dragging{opacity:.55;background:#fff7ed;}
+.swm-row.is-dragover{box-shadow:inset 0 2px 0 #c34444;}
+.swm-handle{
+  width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:6px;color:#94a3b8;cursor:grab;user-select:none;font-size:14px;
+}
+.swm-handle:active{cursor:grabbing;}
+.swm-handle:hover{background:#f1f5f9;color:#475569;}
+.swm-kw{font-weight:700;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.swm-kw-meta{display:block;font-size:.72rem;color:#94a3b8;font-weight:500;margin-top:2px;}
+.swm-hit{font-variant-numeric:tabular-nums;color:#475569;font-weight:600;font-size:.88rem;}
+.swm-vis-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
+  border:1px solid #e2e8f0;background:#f8fafc;font-size:.75rem;font-weight:700;cursor:pointer;color:#64748b;
+}
+.swm-vis-btn.is-on{background:#ecfdf5;border-color:#a7f3d0;color:#047857;}
+.swm-actions{display:flex;gap:4px;justify-content:flex-end;}
+.swm-actions .btn_small,
+.s_wrap.swm .swm-actions .btn_small,
+#wrapper .swm .swm-actions .btn_small{
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  height:28px !important;min-height:28px !important;padding:0 8px !important;margin:0 !important;
+  font-size:11px !important;font-weight:600 !important;border-radius:4px !important;
+  box-shadow:none !important;filter:none !important;background-image:none !important;
+}
+.swm-actions .btn_small.bx-white{background:#fff !important;border:1px solid #cbd5e1 !important;color:#334155 !important;}
+.swm-actions .btn_small.red{background:#ef4836 !important;border:1px solid #ef4836 !important;color:#fff !important;}
+.swm-empty{text-align:center;padding:40px 12px;color:#94a3b8;list-style:none;}
+.swm-empty--err{background:#fef2f2;color:#b91c1c;border-radius:8px;border:1px solid #fecaca;margin-top:12px;}
+.swm-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;}
+.swm-modal.is-open{display:flex;}
+.swm-modal__backdrop{position:absolute;inset:0;background:rgba(15,23,42,.45);}
+.swm-modal__panel{position:relative;width:100%;max-width:420px;background:#fff;border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(15,23,42,.25);}
+.swm-modal__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.swm-modal__head h3{margin:0;font-size:1.05rem;}
+.swm-modal__x{border:0;background:transparent;font-size:1.5rem;line-height:1;cursor:pointer;color:#64748b;}
+.swm-label{display:block;margin:10px 0 4px;font-size:.8rem;font-weight:600;color:#475569;}
+.swm-modal__btns{display:flex;gap:8px;margin-top:14px;}
+.swm-check{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0;font-size:.88rem;color:#475569;cursor:pointer;user-select:none;}
+.swm-ck{position:absolute;opacity:0;width:0;height:0;margin:0;pointer-events:none;}
+.swm-ck-ui{
+  position:relative;width:18px;height:18px;flex:0 0 18px;
+  border:1.5px solid #94a3b8;background:#fff;box-sizing:border-box;
+}
+.swm-ck-ui::after{
+  content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);
+}
+.swm-ck:checked + .swm-ck-ui{background:#c34444;border-color:#c34444;}
+.swm-ck:checked + .swm-ck-ui::after{transform:rotate(45deg) scale(1);}
+.swm-ck-text{font-weight:600;line-height:1;}
+@@media(max-width:720px){
+  .swm-list-head,.swm-row{grid-template-columns:28px minmax(0,1fr) 70px;grid-template-rows:auto auto;}
+  .swm-col-hit,.swm-col-vis,.swm-hit,.swm-vis-wrap{display:none;}
+  .swm-col-act,.swm-actions{grid-column:1 / -1;justify-content:flex-start;padding-bottom:8px;}
+  .swm-filter{width:100%;}
+}
+</style>
+
 <script>
-jQuery(function($){
-    $.datepicker.regional["ko"] = {
-        closeText: "닫기",
-        prevText: "이전달",
-        nextText: "다음달",
-        currentText: "오늘",
-        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
-        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
-        dayNames: ["일","월","화","수","목","금","토"],
-        dayNamesShort: ["일","월","화","수","목","금","토"],
-        dayNamesMin: ["일","월","화","수","목","금","토"],
-        weekHeader: "Wk",
-        dateFormat: "yymmdd",
-        firstDay: 0,
-        isRTL: false,
-        showMonthAfterYear: true,
-        yearSuffix: ""
-    };
-	$.datepicker.setDefaults($.datepicker.regional["ko"]);
-});
-</script>
-<h2>기본검색</h2>
-<form name="fsearch" id="fsearch" method="get">
-<input type="hidden" name="code" value="popular_list">
-<div class="tbl_frm01">
-	<table>
-	<colgroup>
-		<col class="w100">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row">검색어</th>
-		<td>
-			<select name="sfl">
-				<option value="pp_word">검색어</option>
-				<option value="pp_ip">IP</option>
-			</select>
-			<input type="text" name="stx" value="" class="frm_input" size="30">
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">기간검색</th>
-		<td>
-			<label for="fr_date" class="sound_only">시작일</label>
-<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
- ~ 
-<label for="to_date" class="sound_only">종료일</label>
-<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
-<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>
-	</tr>
-	</tbody>
-	</table>
-</div>
-<div class="btn_confirm">
-	<input type="submit" value="검색" class="btn_medium">
-	<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
-</div>
-</form>
+(function ($) {
+    var listUrl = '@Url.Action("AdminKeywordListJson", "AdminShop")';
+    var saveUrl = '@Url.Action("AdminKeywordSaveAjax", "AdminShop")';
+    var delUrl = '@Url.Action("AdminKeywordDeleteAjax", "AdminShop")';
+    var reorderUrl = '@Url.Action("AdminKeywordReorderAjax", "AdminShop")';
+    var activeUrl = '@Url.Action("AdminKeywordActiveAjax", "AdminShop")';
+    var items = [];
+    var filterMode = 'all';
+    var dragId = null;
+    var toastTimer = null;
 
-<form name="fpopularlist" id="fpopularlist" method="post" action="admin/goods/goods_popular_list_delete.php" onsubmit="return fpopularlist_submit(this);">
-<input type="hidden" name="q1" value="code=popular_list">
-<input type="hidden" name="page" value="1">
-
-<div class="local_ov mart30">
-	전체 : <b class="fc_red">1,269</b> 건 조회
-</div>
-<div class="local_frm01">
-	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
-<div class="tbl_head01">
-	<table>
-	<colgroup>
-		<col class="w50">
-		<col class="w60">
-		<col>
-		<col class="w100">
-		<col class="w120">
-	</colgroup>
-	<thead>
-	<tr>
-		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
-		<th scope="col">번호</th>
-		<th scope="col"><a href="admin/goods.php?code=popular_list&amp;page=&amp;filed=pp_word&amp;orderby=asc">검색어</a></th>
-		<th scope="col"><a href="admin/goods.php?code=popular_list&amp;page=&amp;filed=pp_date&amp;orderby=asc">등록일</a></th>
-		<th scope="col">등록IP</th>
-	</tr>
-	</thead>
-	<tbody class="list">
-	<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[0]" value="2289">
-			<input type="checkbox" name="chk[]" value="0">
-		</td>
-		<td>1269</td>
-		<td class="tal">??</td>
-		<td>2026-01-15</td>
-		<td class="tal">188.143.244.149</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[1]" value="2288">
-			<input type="checkbox" name="chk[]" value="1">
-		</td>
-		<td>1268</td>
-		<td class="tal">여성</td>
-		<td>2026-01-15</td>
-		<td class="tal">188.143.244.149</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[2]" value="2287">
-			<input type="checkbox" name="chk[]" value="2">
-		</td>
-		<td>1267</td>
-		<td class="tal">원피스</td>
-		<td>2026-01-15</td>
-		<td class="tal">188.143.244.149</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[3]" value="2286">
-			<input type="checkbox" name="chk[]" value="3">
-		</td>
-		<td>1266</td>
-		<td class="tal">마스크</td>
-		<td>2026-01-15</td>
-		<td class="tal">188.143.244.149</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[4]" value="2285">
-			<input type="checkbox" name="chk[]" value="4">
-		</td>
-		<td>1265</td>
-		<td class="tal">admin</td>
-		<td>2026-01-15</td>
-		<td class="tal">188.143.244.149</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[5]" value="2284">
-			<input type="checkbox" name="chk[]" value="5">
-		</td>
-		<td>1264</td>
-		<td class="tal">?????????????F70</td>
-		<td>2026-01-15</td>
-		<td class="tal">188.143.244.149</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[6]" value="2283">
-			<input type="checkbox" name="chk[]" value="6">
-		</td>
-		<td>1263</td>
-		<td class="tal">????????</td>
-		<td>2026-01-15</td>
-		<td class="tal">188.143.244.149</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[7]" value="2282">
-			<input type="checkbox" name="chk[]" value="7">
-		</td>
-		<td>1262</td>
-		<td class="tal">???</td>
-		<td>2026-01-15</td>
-		<td class="tal">188.143.244.149</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[8]" value="2281">
-			<input type="checkbox" name="chk[]" value="8">
-		</td>
-		<td>1261</td>
-		<td class="tal">zak"zak</td>
-		<td>2026-01-15</td>
-		<td class="tal">196.118.44.12</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[9]" value="2280">
-			<input type="checkbox" name="chk[]" value="9">
-		</td>
-		<td>1260</td>
-		<td class="tal">admin</td>
-		<td>2026-01-15</td>
-		<td class="tal">114.111.32.207</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[10]" value="2279">
-			<input type="checkbox" name="chk[]" value="10">
-		</td>
-		<td>1259</td>
-		<td class="tal">????????</td>
-		<td>2026-01-14</td>
-		<td class="tal">116.179.32.200</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[11]" value="2278">
-			<input type="checkbox" name="chk[]" value="11">
-		</td>
-		<td>1258</td>
-		<td class="tal">?????????????F70</td>
-		<td>2026-01-13</td>
-		<td class="tal">192.36.226.103</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[12]" value="2277">
-			<input type="checkbox" name="chk[]" value="12">
-		</td>
-		<td>1257</td>
-		<td class="tal">???</td>
-		<td>2026-01-13</td>
-		<td class="tal">13.212.18.138</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[13]" value="2276">
-			<input type="checkbox" name="chk[]" value="13">
-		</td>
-		<td>1256</td>
-		<td class="tal">긴 검색어 테스트 중</td>
-		<td>2026-01-13</td>
-		<td class="tal">13.212.18.138</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[14]" value="2275">
-			<input type="checkbox" name="chk[]" value="14">
-		</td>
-		<td>1255</td>
-		<td class="tal">????????</td>
-		<td>2026-01-13</td>
-		<td class="tal">13.212.18.138</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[15]" value="2274">
-			<input type="checkbox" name="chk[]" value="15">
-		</td>
-		<td>1254</td>
-		<td class="tal">플라워 프린팅 플라운스 원피스 F70</td>
-		<td>2026-01-13</td>
-		<td class="tal">13.212.18.138</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[16]" value="2273">
-			<input type="checkbox" name="chk[]" value="16">
-		</td>
-		<td>1253</td>
-		<td class="tal">여성</td>
-		<td>2026-01-13</td>
-		<td class="tal">13.212.18.138</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[17]" value="2272">
-			<input type="checkbox" name="chk[]" value="17">
-		</td>
-		<td>1252</td>
-		<td class="tal">admin</td>
-		<td>2026-01-13</td>
-		<td class="tal">13.212.18.138</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[18]" value="2271">
-			<input type="checkbox" name="chk[]" value="18">
-		</td>
-		<td>1251</td>
-		<td class="tal">원피스</td>
-		<td>2026-01-13</td>
-		<td class="tal">13.212.18.138</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[19]" value="2270">
-			<input type="checkbox" name="chk[]" value="19">
-		</td>
-		<td>1250</td>
-		<td class="tal">??</td>
-		<td>2026-01-13</td>
-		<td class="tal">13.212.18.138</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[20]" value="2269">
-			<input type="checkbox" name="chk[]" value="20">
-		</td>
-		<td>1249</td>
-		<td class="tal">마스크</td>
-		<td>2026-01-13</td>
-		<td class="tal">13.212.18.138</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[21]" value="2268">
-			<input type="checkbox" name="chk[]" value="21">
-		</td>
-		<td>1248</td>
-		<td class="tal">?????????????F70</td>
-		<td>2026-01-13</td>
-		<td class="tal">13.212.18.138</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[22]" value="2267">
-			<input type="checkbox" name="chk[]" value="22">
-		</td>
-		<td>1247</td>
-		<td class="tal">??</td>
-		<td>2026-01-12</td>
-		<td class="tal">91.98.176.89</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[23]" value="2266">
-			<input type="checkbox" name="chk[]" value="23">
-		</td>
-		<td>1246</td>
-		<td class="tal">?????????????F70</td>
-		<td>2026-01-12</td>
-		<td class="tal">91.98.176.11</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[24]" value="2265">
-			<input type="checkbox" name="chk[]" value="24">
-		</td>
-		<td>1245</td>
-		<td class="tal">admin</td>
-		<td>2026-01-12</td>
-		<td class="tal">157.90.70.224</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[25]" value="2264">
-			<input type="checkbox" name="chk[]" value="25">
-		</td>
-		<td>1244</td>
-		<td class="tal">??</td>
-		<td>2026-01-12</td>
-		<td class="tal">46.62.245.140</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[26]" value="2263">
-			<input type="checkbox" name="chk[]" value="26">
-		</td>
-		<td>1243</td>
-		<td class="tal">????????</td>
-		<td>2026-01-11</td>
-		<td class="tal">91.98.178.154</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[27]" value="2262">
-			<input type="checkbox" name="chk[]" value="27">
-		</td>
-		<td>1242</td>
-		<td class="tal">???</td>
-		<td>2026-01-11</td>
-		<td class="tal">142.132.252.61</td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="pp_id[28]" value="2261">
-			<input type="checkbox" name="chk[]" value="28">
-		</td>
-		<td>1241</td>
-		<td class="tal">?????????????F70</td>
-		<td>2026-01-11</td>
-		<td class="tal">192.71.2.99</td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="pp_id[29]" value="2260">
-			<input type="checkbox" name="chk[]" value="29">
-		</td>
-		<td>1240</td>
-		<td class="tal">?????????????F70</td>
-		<td>2026-01-11</td>
-		<td class="tal">192.71.2.171</td>
-	</tr>
-		</tbody>
-	</table>
-</div>
-<div class="local_frm02">
-	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
-</form>
-
-<nav class="pg_wrap"><span class="pg"><span class="pg_start">처음</span>
-<span class="pg_prev">이전</span>
-<span class="sound_only">열린</span><strong class="pg_current">1</strong><span class="sound_only">페이지</span>
-<a href="admin/goods.php?code=popular_list&amp;page=2" class="pg_page">2<span class="sound_only">페이지</span></a>
-<a href="admin/goods.php?code=popular_list&amp;page=3" class="pg_page">3<span class="sound_only">페이지</span></a>
-<a href="admin/goods.php?code=popular_list&amp;page=4" class="pg_page">4<span class="sound_only">페이지</span></a>
-<a href="admin/goods.php?code=popular_list&amp;page=5" class="pg_page">5<span class="sound_only">페이지</span></a>
-<a href="admin/goods.php?code=popular_list&amp;page=6" class="pg_page">6<span class="sound_only">페이지</span></a>
-<a href="admin/goods.php?code=popular_list&amp;page=7" class="pg_page">7<span class="sound_only">페이지</span></a>
-<a href="admin/goods.php?code=popular_list&amp;page=8" class="pg_page">8<span class="sound_only">페이지</span></a>
-<a href="admin/goods.php?code=popular_list&amp;page=9" class="pg_page">9<span class="sound_only">페이지</span></a>
-<a href="admin/goods.php?code=popular_list&amp;page=10" class="pg_page">10<span class="sound_only">페이지</span></a>
-<a href="admin/goods.php?code=popular_list&amp;page=11" class="pg_page pg_next">다음</a>
-<a href="admin/goods.php?code=popular_list&amp;page=43" class="pg_page pg_end">맨끝</a>
-</span></nav>
-<script>
-function fpopularlist_submit(f)
-{
-    if(!is_checked("chk[]")) {
-        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
-        return false;
+    function esc(s) { return $('<div/>').text(s == null ? '' : String(s)).html(); }
+    function toast(msg, isErr) {
+        var $t = $('#swm_toast').text(msg || '').toggleClass('is-err', !!isErr).addClass('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $t.removeClass('is-show'); }, 2200);
     }
-
-    if(document.pressed == "선택삭제") {
-        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
-            return false;
+    function openModal(item) {
+        if (!item) return;
+        $('#swm_id').val(item.id);
+        $('#swm_keyword').val(item.keyword || '');
+        $('#swm_hit').val(item.hit_count || 0);
+        $('#swm_active').prop('checked', !!item.is_active);
+        $('#swm_modal_title').text('검색어 수정 #' + item.id);
+        $('#swm_modal').addClass('is-open').attr('aria-hidden', 'false');
+        $('#swm_keyword').focus().select();
+    }
+    function closeModal() {
+        $('#swm_modal').removeClass('is-open').attr('aria-hidden', 'true');
+    }
+    function updateStats(list) {
+        var total = list.length;
+        var on = 0, hits = 0;
+        list.forEach(function (x) {
+            if (x.is_active) on++;
+            hits += (x.hit_count || 0);
+        });
+        $('#swm_stat_total').text(total);
+        $('#swm_stat_on').text(on);
+        $('#swm_stat_hits').text(hits.toLocaleString());
+    }
+    function renderChips(list) {
+        var active = list.filter(function (x) { return !!x.is_active; });
+        if (!active.length) {
+            $('#swm_chips').html('<span class="swm-chip swm-chip--empty">노출 중인 검색어가 없습니다</span>');
+            return;
         }
+        $('#swm_chips').html(active.map(function (x) {
+            return '<span class="swm-chip">' + esc(x.keyword) + '</span>';
+        }).join(''));
+    }
+    function visibleItems() {
+        var q = $.trim($('#swm_filter').val() || '').toLowerCase();
+        return items.filter(function (x) {
+            if (filterMode === 'on' && !x.is_active) return false;
+            if (filterMode === 'off' && x.is_active) return false;
+            if (q && String(x.keyword || '').toLowerCase().indexOf(q) < 0) return false;
+            return true;
+        });
+    }
+    function render() {
+        updateStats(items);
+        renderChips(items);
+        var list = visibleItems();
+        if (!list.length) {
+            $('#swm_list').html('<li class="swm-empty">' + (items.length ? '조건에 맞는 검색어가 없습니다.' : '검색어를 위에 추가해 보세요.') + '</li>');
+            return;
+        }
+        var html = '';
+        list.forEach(function (k, idx) {
+            html += '<li class="swm-row" draggable="true" data-id="' + k.id + '">' +
+                '<span class="swm-handle" title="드래그하여 순서 변경"><i class="fa fa-bars"></i></span>' +
+                '<div><div class="swm-kw" title="' + esc(k.keyword) + '">' + esc(k.keyword) + '</div>' +
+                '<span class="swm-kw-meta">#' + k.id + ' · 순서 ' + (k.sort_order || (idx + 1)) + '</span></div>' +
+                '<div class="swm-hit">' + (k.hit_count || 0).toLocaleString() + '</div>' +
+                '<div class="swm-vis-wrap"><button type="button" class="swm-vis-btn' + (k.is_active ? ' is-on' : '') + '" data-id="' + k.id + '" data-on="' + (k.is_active ? '0' : '1') + '">' +
+                '<i class="fa ' + (k.is_active ? 'fa-eye' : 'fa-eye-slash') + '"></i>' + (k.is_active ? '노출' : '숨김') + '</button></div>' +
+                '<div class="swm-actions">' +
+                '<button type="button" class="btn_small bx-white swm-edit">수정</button>' +
+                '<button type="button" class="btn_small red swm-del">삭제</button>' +
+                '</div></li>';
+        });
+        $('#swm_list').html(html);
+    }
+    function applyItems(list) {
+        items = list || [];
+        render();
+    }
+    function loadList() {
+        $.getJSON(listUrl).done(function (r) {
+            if (r && r.ready === false) {
+                $('#swm_ready_msg').show().text('shop_popular_keyword 테이블이 없습니다.');
+            } else {
+                $('#swm_ready_msg').hide();
+            }
+            if (!r || !r.ok) {
+                $('#swm_list').html('<li class="swm-empty">' + esc((r && r.message) || '실패') + '</li>');
+                return;
+            }
+            applyItems(r.items);
+        });
+    }
+    function quickAdd() {
+        var keyword = $.trim($('#swm_quick').val());
+        if (!keyword) { $('#swm_quick').focus(); toast('검색어를 입력해 주세요.', true); return; }
+        var dup = items.some(function (x) { return String(x.keyword || '').toLowerCase() === keyword.toLowerCase(); });
+        if (dup) { toast('이미 등록된 검색어입니다.', true); $('#swm_quick').select(); return; }
+        var $btn = $('#swm_btn_add').prop('disabled', true);
+        $.post(saveUrl, { keyword: keyword, hitCount: 0, isActive: 'true' }).done(function (r) {
+            if (!r || !r.ok) { toast((r && r.message) || '추가 실패', true); return; }
+            $('#swm_quick').val('');
+            applyItems(r.items);
+            toast('추가되었습니다.');
+            $('#swm_quick').focus();
+        }).fail(function () {
+            toast('추가 중 오류가 발생했습니다.', true);
+        }).always(function () {
+            $btn.prop('disabled', false);
+        });
+    }
+    function persistOrder() {
+        // Keep filtered view order only when showing all without text filter
+        if (filterMode !== 'all' || $.trim($('#swm_filter').val())) {
+            toast('전체 목록에서만 순서 저장이 가능합니다.', true);
+            loadList();
+            return;
+        }
+        var ids = [];
+        $('#swm_list .swm-row').each(function () { ids.push($(this).data('id')); });
+        $.post(reorderUrl, { ids: ids.join(',') }).done(function (r) {
+            if (!r || !r.ok) { toast((r && r.message) || '순서 저장 실패', true); loadList(); return; }
+            applyItems(r.items);
+            toast('순서가 저장되었습니다.');
+        }).fail(function () {
+            toast('순서 저장 중 오류', true);
+            loadList();
+        });
     }
 
-    return true;
-}
+    $('#swm_btn_add').on('click', quickAdd);
+    $('#swm_quick').on('keydown', function (e) {
+        if (e.keyCode === 13) { e.preventDefault(); quickAdd(); }
+    });
+    $('.swm-tab').on('click', function () {
+        $('.swm-tab').removeClass('is-on');
+        $(this).addClass('is-on');
+        filterMode = $(this).data('filter');
+        render();
+    });
+    $('#swm_filter').on('input', function () { render(); });
+    $(document).on('click', '[data-close]', closeModal);
+    $(document).on('keydown', function (e) {
+        if (e.keyCode === 27 && $('#swm_modal').hasClass('is-open')) closeModal();
+    });
+    $(document).on('click', '.swm-edit', function () {
+        var id = $(this).closest('.swm-row').data('id');
+        var k = items.filter(function (x) { return x.id == id; })[0];
+        openModal(k);
+    });
+    $(document).on('click', '.swm-del', function () {
+        var id = $(this).closest('.swm-row').data('id');
+        if (!confirm('검색어 #' + id + ' 를 삭제할까요?')) return;
+        $.post(delUrl, { id: id }).done(function (r) {
+            if (!r || !r.ok) { toast((r && r.message) || '삭제 실패', true); return; }
+            applyItems(r.items);
+            toast('삭제되었습니다.');
+        });
+    });
+    $(document).on('click', '.swm-vis-btn', function () {
+        var id = $(this).data('id');
+        var active = String($(this).data('on'));
+        $.post(activeUrl, { id: id, active: active }).done(function (r) {
+            if (!r || !r.ok) { toast((r && r.message) || '실패', true); return; }
+            applyItems(r.items);
+            toast(active === '1' ? '노출로 변경' : '숨김으로 변경');
+        });
+    });
+    $('#swm_btn_save').on('click', function () {
+        var keyword = $.trim($('#swm_keyword').val());
+        if (!keyword) { toast('검색어를 입력해 주세요.', true); return; }
+        $.post(saveUrl, {
+            id: $('#swm_id').val(),
+            keyword: keyword,
+            hitCount: parseInt($('#swm_hit').val(), 10) || 0,
+            isActive: $('#swm_active').is(':checked') ? 'true' : 'false'
+        }).done(function (r) {
+            if (!r || !r.ok) { toast((r && r.message) || '저장 실패', true); return; }
+            closeModal();
+            applyItems(r.items);
+            toast('저장되었습니다.');
+        });
+    });
 
-$(function(){
-	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
-	$("#fr_date, #to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99", maxDate: "+0d" });
-});
+    // Drag & drop reorder
+    $(document).on('dragstart', '.swm-row', function (e) {
+        if (filterMode !== 'all' || $.trim($('#swm_filter').val())) {
+            e.preventDefault();
+            toast('전체 보기에서만 드래그 정렬이 됩니다.', true);
+            return;
+        }
+        dragId = $(this).data('id');
+        $(this).addClass('is-dragging');
+        try { e.originalEvent.dataTransfer.setData('text/plain', String(dragId)); e.originalEvent.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+    });
+    $(document).on('dragend', '.swm-row', function () {
+        $(this).removeClass('is-dragging');
+        $('.swm-row').removeClass('is-dragover');
+        dragId = null;
+    });
+    $(document).on('dragover', '.swm-row', function (e) {
+        e.preventDefault();
+        $('.swm-row').removeClass('is-dragover');
+        $(this).addClass('is-dragover');
+    });
+    $(document).on('drop', '.swm-row', function (e) {
+        e.preventDefault();
+        $('.swm-row').removeClass('is-dragover');
+        var targetId = $(this).data('id');
+        if (!dragId || dragId == targetId) return;
+        var from = -1, to = -1;
+        items.forEach(function (x, i) {
+            if (x.id == dragId) from = i;
+            if (x.id == targetId) to = i;
+        });
+        if (from < 0 || to < 0) return;
+        var moved = items.splice(from, 1)[0];
+        items.splice(to, 0, moved);
+        render();
+        persistOrder();
+    });
+
+    loadList();
+})(jQuery);
 </script>
-</div>

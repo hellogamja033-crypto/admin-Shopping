@@ -1,73 +1,27 @@
 @{
-    ViewBag.Title = "업소 관리";
-    ViewBag.pTitle = "업소 관리";
-    ViewBag.pageTitle = "업소 관리";
+    ViewBag.Title = "엑셀 배송일괄처리";
+    ViewBag.pTitle = "엑셀 배송일괄처리";
+    ViewBag.pageTitle = "엑셀 배송일괄처리";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+    var exportUrl = Url.Action("AdminOrderDeliveryExport", "AdminShop", new { status = "ready" });
+    var importUrl = Url.Action("AdminOrderTrackingImportAjax", "AdminShop");
 }
-<div class="s_wrap">
-	<h1>엑셀 배송일괄처리</h1>
-	
-<form name="forderdelivery" id="forderdelivery" method="post" onsubmit="return forderdelivery_submit(this);" enctype="MULTIPART/FORM-DATA">
-
-<div class="tbl_frm02">
-	<table>
-	<colgroup>
-		<col class="w180">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row">엑셀배송처리</th>
-		<td><a href="admin/order/order_delivery_excel.php" class="btn_small bx-blue"><i class="fa fa-download"></i> 배송준비 주문내역 다운로드</a></td>
-	</tr>
-	<tr>
-		<th scope="row">파일 업로드</th>
-		<td><input type="file" name="excelfile"></td>
-	</tr>
-	</tbody>
-	</table>
+<div class="s_wrap om" style="max-width:800px">
+    <h1>엑셀 배송일괄처리</h1>
+    <p style="color:#666">배송준비 주문을 CSV로 내려받은 뒤, 운송장 번호를 채워 업로드하면 배송중으로 전환됩니다.</p>
+    <p><strong>CSV 형식:</strong> <code>order_no,courier_name,tracking_no</code></p>
+    <p style="margin:16px 0">
+        <a class="btn_medium green" href="@exportUrl">배송준비 CSV 다운로드</a>
+    </p>
+    <textarea id="ox_csv" class="frm_input" style="width:100%;height:220px;padding:10px" placeholder="order_no,courier_name,tracking_no&#10;G2026...,CJ대한통운,1234567890"></textarea>
+    <p style="margin-top:12px">
+        <button type="button" class="btn_medium" id="ox_import">운송장 일괄반영</button>
+    </p>
 </div>
-
-<div class="btn_confirm">
-	<input type="submit" value="배송정보 등록" class="btn_large">
-</div>
-</form>
-
-<div class="information">
-	<h4>도움말</h4>
-	<div class="content">
-		<div class="desc02">
-			<p>ㆍ엑셀자료는 1회 업로드당 최대 1,000건까지 이므로 1,000건씩 나누어 업로드 하시기 바랍니다.</p>
-			<p>ㆍ형식은 <strong>배송처리용 엑셀파일</strong>을 다운로드하여 배송 정보를 입력하시면 됩니다.</p>
-			<p>ㆍ수정 완료 후 엑셀파일을 업로드하시면 배송정보가 일괄등록됩니다.</p>
-			<p>ㆍ엑셀파일을 저장하실 때는 <strong>Excel 97 - 2003 통합문서 (*.xls)</strong> 로 저장하셔야 합니다.</p>
-			<p>ㆍ주문상태가 배송준비인 주문에 한해 엑셀파일이 생성됩니다.</p>
-			<p>ㆍ배송회사명은 <a href="admin/config.php?code=baesong"><strong>환경설정 &gt; 배송/교환/반품 설정</strong></a>에 등록된 배송업체명과 반드시 일치해야 합니다.</p>
-			<p>ㆍ엑셀데이터는 2번째 라인부터 저장되므로 타이틀은 지우시면 안됩니다.</p>
-		</div>
-	 </div>
-</div>
-
 <script>
-function forderdelivery_submit(f)
-{
-    if(!f.excelfile.value) {
-        alert('(*.xls) 파일을 업로드해주십시오.');
-        return false;
-    }
-	
-	if(!f.excelfile.value.match(/\.(xls)$/i) && f.excelfile.value) {
-        alert('(*.xls) 파일만 등록 가능합니다.');
-        return false;
-    }
-
-	if(!confirm("배송정보를 등록 하시겠습니까?"))
-		return false;
-	
-	f.action = tb_admin_url+"/order.php?code=delivery_update";
-	return true;
-}
+$("#ox_import").on("click", function () {
+    $.post("@importUrl", { csv: $("#ox_csv").val() }).done(function (res) {
+        alert((res && res.message) || "완료");
+    });
+});
 </script>
-</div>

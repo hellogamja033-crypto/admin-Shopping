@@ -1,0 +1,325 @@
+@{
+    ViewBag.Title = "상담 관리";
+    ViewBag.pTitle = "상담 관리";
+    ViewBag.pageTitle = "상담 관리";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var type = (Request["type"] ?? "all").Trim().ToLowerInvariant();
+}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<div class="s_wrap ctq">
+    <div class="ctq-head">
+        <div>
+            <h1>상담 관리</h1>
+            <p class="ctq-desc">유저몰에서 접수된 B2B·제작·설치 상담을 처리합니다. 실측·견적 상태도 여기서 바꿉니다.</p>
+        </div>
+        <div class="ctq-stat" id="cs_waiting">접수대기 0</div>
+    </div>
+    <div class="ctq-toolbar">
+        <div class="ctq-tabs" id="cs_types">
+            <a class="ctq-tab @(type=="all"?"is-on":"")" href="@Url.Action("Index","Consult_Management", new { page="Consult_List" })">전체</a>
+            <a class="ctq-tab @(type=="b2b"?"is-on":"")" href="@Url.Action("Index","Consult_Management", new { page="Consult_List", type="b2b" })">B2B 견적</a>
+            <a class="ctq-tab @(type=="special"?"is-on":"")" href="@Url.Action("Index","Consult_Management", new { page="Consult_List", type="special" })">특수단가</a>
+            <a class="ctq-tab @(type=="custom"?"is-on":"")" href="@Url.Action("Index","Consult_Management", new { page="Consult_List", type="custom" })">제작/디자인</a>
+            <a class="ctq-tab @(type=="install"?"is-on":"")" href="@Url.Action("Index","Consult_Management", new { page="Consult_List", type="install" })">설치환경</a>
+            <a class="ctq-tab @(type=="measure"?"is-on":"")" href="@Url.Action("Index","Consult_Management", new { page="Consult_List", type="measure" })">실측</a>
+            <a class="ctq-tab @(type=="quote"?"is-on":"")" href="@Url.Action("Index","Consult_Management", new { page="Consult_List", type="quote" })">견적서</a>
+        </div>
+        <div class="ctq-tabs">
+            <button type="button" class="ctq-tab is-on" data-st="open">처리중</button>
+            <button type="button" class="ctq-tab" data-st="all">전체상태</button>
+            <button type="button" class="ctq-tab" data-st="waiting">접수대기</button>
+            <button type="button" class="ctq-tab" data-st="progress">진행중</button>
+            <button type="button" class="ctq-tab" data-st="done">완료</button>
+        </div>
+        <input type="search" id="cs_q" class="frm_input ctq-search" placeholder="제목·고객·전화 검색" />
+        <button type="button" class="btn_medium ctq-btn" id="cs_search">검색</button>
+        <button type="button" class="btn_medium green" id="cs_new">신규 등록</button>
+        <span class="ctq-count" id="cs_count"></span>
+    </div>
+    <div class="ctq-table-wrap">
+        <table class="ctq-table">
+            <thead>
+                <tr>
+                    <th style="width:50px;">ID</th>
+                    <th style="width:120px;">분류</th>
+                    <th>제목 / 고객</th>
+                    <th style="width:90px;">실측</th>
+                    <th style="width:90px;">견적</th>
+                    <th style="width:80px;">상태</th>
+                    <th style="width:120px;">접수일</th>
+                    <th style="width:130px;">관리</th>
+                </tr>
+            </thead>
+            <tbody id="cs_tbody"><tr><td colspan="8" class="ctq-empty">불러오는 중…</td></tr></tbody>
+        </table>
+    </div>
+</div>
+<div class="ctq-modal" id="cs_modal" aria-hidden="true">
+    <div class="ctq-modal__bd" data-close="1"></div>
+    <div class="ctq-modal__panel cs-modal__panel">
+        <div class="cs-modal__head">
+            <div class="cs-modal__head-text">
+                <h3 id="cs_modal_title">상담 처리</h3>
+                <p class="cs-modal__meta" id="cs_meta"></p>
+            </div>
+            <button type="button" class="ctq-x" data-close="1" aria-label="닫기">&times;</button>
+        </div>
+        <input type="hidden" id="cs_id" />
+        <div class="cs-modal__body">
+            <section class="cs-modal__section">
+                <h4 class="cs-modal__section-title">처리 상태</h4>
+                <div class="cs-modal__grid cs-modal__grid--2">
+                    <div class="cs-field">
+                        <label class="ctq-label" for="cs_type">분류</label>
+                        <select id="cs_type" class="frm_input">
+                            <option value="b2b">대량 구매 및 B2B 견적</option>
+                            <option value="special">특수단가 및 세금계산서</option>
+                            <option value="custom">주문 제작/디자인</option>
+                            <option value="install">설치 환경 사전 문의</option>
+                            <option value="measure">현장 실측 요청</option>
+                            <option value="quote">견적서 발행 요청</option>
+                        </select>
+                    </div>
+                    <div class="cs-field">
+                        <label class="ctq-label" for="cs_status">상태</label>
+                        <select id="cs_status" class="frm_input">
+                            <option value="waiting">접수대기</option>
+                            <option value="progress">진행중</option>
+                            <option value="done">완료</option>
+                            <option value="closed">종료</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+            <section class="cs-modal__section">
+                <h4 class="cs-modal__section-title">고객 정보</h4>
+                <div class="cs-modal__grid cs-modal__grid--3">
+                    <div class="cs-field">
+                        <label class="ctq-label" for="cs_name">이름</label>
+                        <input type="text" id="cs_name" class="frm_input" placeholder="고객명" />
+                    </div>
+                    <div class="cs-field">
+                        <label class="ctq-label" for="cs_phone">연락처</label>
+                        <input type="text" id="cs_phone" class="frm_input" placeholder="전화번호" />
+                    </div>
+                    <div class="cs-field">
+                        <label class="ctq-label" for="cs_company">회사</label>
+                        <input type="text" id="cs_company" class="frm_input" placeholder="상호·회사명" />
+                    </div>
+                </div>
+                <div class="cs-field cs-field--mt">
+                    <label class="ctq-label" for="cs_addr">현장 주소 (지도)</label>
+                    <div style="display:flex;gap:8px;">
+                        <input type="text" id="cs_addr" class="frm_input" style="flex:1;" placeholder="설치·실측 현장 주소" />
+                        <button type="button" class="btn_medium bx-white" id="cs_addr_btn" style="flex:none;margin:0;">주소 검색</button>
+                    </div>
+                    <div id="cs_map" style="height:180px;margin-top:8px;border:1px solid #e2e8f0;border-radius:10px;background:#f1f5f9;"></div>
+                </div>
+            </section>
+            <section class="cs-modal__section">
+                <h4 class="cs-modal__section-title">문의 내용</h4>
+                <div class="cs-field">
+                    <label class="ctq-label" for="cs_subject">제목</label>
+                    <input type="text" id="cs_subject" class="frm_input" maxlength="200" placeholder="문의 제목" />
+                </div>
+                <div class="cs-field cs-field--mt">
+                    <label class="ctq-label" for="cs_body">내용</label>
+                    <textarea id="cs_body" class="frm_input ctq-ta cs-ta-read" rows="4" placeholder="고객이 작성한 문의 내용"></textarea>
+                </div>
+            </section>
+            <section class="cs-modal__section cs-modal__section--answer">
+                <h4 class="cs-modal__section-title">답변</h4>
+                <div class="cs-field">
+                    <label class="ctq-label" for="cs_answer">고객 답변</label>
+                    <textarea id="cs_answer" class="frm_input ctq-ta" rows="5" placeholder="고객에게 전달할 답변을 입력하세요"></textarea>
+                </div>
+            </section>
+            <section class="cs-modal__section cs-modal__section--ops">
+                <h4 class="cs-modal__section-title">실측 · 견적</h4>
+                <div class="cs-modal__grid cs-modal__grid--3">
+                    <div class="cs-field">
+                        <label class="ctq-label" for="cs_measure">실측</label>
+                        <select id="cs_measure" class="frm_input">
+                            <option value="none">해당없음</option>
+                            <option value="pending">실측 대기</option>
+                            <option value="done">실측 완료</option>
+                        </select>
+                    </div>
+                    <div class="cs-field">
+                        <label class="ctq-label" for="cs_quote">견적서</label>
+                        <select id="cs_quote" class="frm_input">
+                            <option value="none">해당없음</option>
+                            <option value="pending">발행 대기</option>
+                            <option value="issued">발행 완료</option>
+                        </select>
+                    </div>
+                    <div class="cs-field">
+                        <label class="ctq-label" for="cs_amount">견적 금액</label>
+                        <div class="cs-amount-wrap">
+                            <input type="number" id="cs_amount" class="frm_input" min="0" step="1000" placeholder="0" />
+                            <span class="cs-amount-unit">원</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="cs-modal__section cs-modal__section--memo">
+                <h4 class="cs-modal__section-title">내부 메모</h4>
+                <div class="cs-field">
+                    <label class="ctq-label" for="cs_memo">관리 메모</label>
+                    <input type="text" id="cs_memo" class="frm_input" maxlength="1000" placeholder="내부 참고용 메모 (고객에게 노출되지 않음)" />
+                </div>
+            </section>
+        </div>
+        <div class="cs-modal__foot">
+            <button type="button" class="btn_medium green" id="cs_save">저장</button>
+            <button type="button" class="btn_medium bx-white" data-close="1">취소</button>
+        </div>
+    </div>
+</div>
+<style>
+.ctq-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.ctq-head h1{margin:0 0 4px;font-size:1.35rem;}
+.ctq-desc{margin:0;color:#64748b;font-size:.9rem;}
+.ctq-stat{padding:10px 14px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;font-weight:800;font-size:.9rem;}
+.ctq-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;}
+.ctq-tabs{display:inline-flex;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:3px;gap:2px;}
+.ctq-tab{border:0;background:transparent;padding:6px 12px;border-radius:8px;font-size:.8rem;font-weight:700;color:#64748b;cursor:pointer;text-decoration:none;display:inline-block;}
+.ctq-tab.is-on{background:#c34444;color:#fff;}
+.ctq-search{flex:1;min-width:160px;max-width:220px;}
+.ctq-btn,.s_wrap.ctq .ctq-btn{background:#c34444 !important;border:1px solid #c34444 !important;color:#fff !important;margin:0 !important;}
+.ctq-count{margin-left:auto;color:#94a3b8;font-size:.85rem;}
+.ctq-table-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:auto;}
+.ctq-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.86rem;}
+.ctq-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:left;}
+.ctq-table td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+.ctq-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+.ctq-empty{text-align:center;padding:36px;color:#94a3b8;}
+.ctq-badge{display:inline-flex;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:700;}
+.ctq-badge.waiting,.ctq-badge.pending{background:#fff7ed;color:#c2410c;}
+.ctq-badge.progress{background:#eff6ff;color:#1d4ed8;}
+.ctq-badge.done,.ctq-badge.issued{background:#ecfdf5;color:#047857;}
+.ctq-badge.closed,.ctq-badge.none{background:#f1f5f9;color:#64748b;}
+.ctq-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;}
+.ctq-modal.is-open{display:flex;}
+.ctq-modal__bd{position:absolute;inset:0;background:rgba(15,23,42,.45);}
+.ctq-modal__panel{position:relative;width:100%;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(15,23,42,.25);}
+.ctq-x{border:0;background:transparent;font-size:1.5rem;cursor:pointer;color:#64748b;line-height:1;padding:4px;}
+.ctq-label{display:block;margin:0 0 6px;font-size:.78rem;font-weight:600;color:#475569;}
+.ctq-ta{min-height:88px;resize:vertical;line-height:1.5;}
+.cs-modal__panel{max-width:720px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;}
+.cs-modal__head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid #e2e8f0;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);}
+.cs-modal__head h3{margin:0;font-size:1.15rem;font-weight:800;color:#0f172a;}
+.cs-modal__meta{margin:6px 0 0;font-size:.82rem;color:#64748b;line-height:1.45;}
+.cs-modal__body{flex:1;overflow:auto;padding:16px 20px 8px;}
+.cs-modal__section{padding:14px 16px;margin-bottom:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;}
+.cs-modal__section:last-child{margin-bottom:0;}
+.cs-modal__section-title{margin:0 0 12px;font-size:.82rem;font-weight:800;color:#334155;display:flex;align-items:center;gap:8px;}
+.cs-modal__section-title::before{content:'';display:block;width:4px;height:14px;border-radius:2px;background:#c34444;flex-shrink:0;}
+.cs-modal__section--answer{background:#fffbeb;border-color:#fde68a;}
+.cs-modal__section--answer .cs-modal__section-title::before{background:#d97706;}
+.cs-modal__section--ops{background:#f0f9ff;border-color:#bae6fd;}
+.cs-modal__section--ops .cs-modal__section-title::before{background:#0284c7;}
+.cs-modal__section--memo{background:#f8fafc;}
+.cs-modal__grid{display:grid;gap:12px;}
+.cs-modal__grid--2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.cs-modal__grid--3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.cs-field .frm_input{width:100%;box-sizing:border-box;}
+.cs-field--mt{margin-top:12px;}
+.cs-ta-read{background:#f8fafc;color:#334155;}
+.cs-amount-wrap{display:flex;align-items:center;gap:6px;}
+.cs-amount-wrap .frm_input{flex:1;min-width:0;}
+.cs-amount-unit{font-size:.82rem;font-weight:700;color:#64748b;white-space:nowrap;}
+.cs-modal__foot{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid #e2e8f0;background:#f8fafc;}
+.cs-modal__foot .btn_medium{margin:0 !important;}
+@@media (max-width:640px){
+    .cs-modal__grid--2,.cs-modal__grid--3{grid-template-columns:1fr;}
+    .cs-modal__head,.cs-modal__body,.cs-modal__foot{padding-left:14px;padding-right:14px;}
+}
+</style>
+<script>
+(function($){
+    var listUrl='@Url.Action("ConsultListJson","AdminShop")';
+    var saveUrl='@Url.Action("ConsultSaveAjax","AdminShop")';
+    var delUrl='@Url.Action("ConsultDeleteAjax","AdminShop")';
+    var type=@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(type));
+    var items=[], statusFilter='open';
+    function esc(s){return $('<div/>').text(s==null?'':String(s)).html();}
+    function fmtDate(v){
+        if(!v) return '-';
+        var d=null,s=String(v),m=/\/Date\((-?\d+)/.exec(s);
+        if(m){d=new Date(Number(m[1]));} else d=new Date(s.replace(' ','T'));
+        if(!d||isNaN(d.getTime()))return '-';
+        function p(n){return n<10?'0'+n:String(n);}
+        return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+    }
+    function stLab(st){return st==='waiting'?'접수대기':(st==='progress'?'진행중':(st==='done'?'완료':'종료'));}
+    function msLab(v){return v==='pending'?'실측대기':(v==='done'?'실측완료':'-');}
+    function qsLab(v){return v==='pending'?'발행대기':(v==='issued'?'발행완료':'-');}
+    function apply(r){
+        items=r.items||[];
+        $('#cs_count').text(items.length+'건');
+        $('#cs_waiting').text('접수대기 '+((r.counts&&r.counts.waiting)||0));
+        if(!items.length){$('#cs_tbody').html('<tr><td colspan="8" class="ctq-empty">상담이 없습니다.</td></tr>');return;}
+        var h='';
+        items.forEach(function(x){
+            h+='<tr data-id="'+x.id+'"><td>'+x.id+'</td><td>'+esc(x.type_label||x.consult_type)+'</td>'+
+                '<td><div class="ctq-sub">'+esc(x.subject)+'</div><div style="color:#64748b;font-size:12px;">'+esc((x.name||x.nickname||'')+(x.phone?' · '+x.phone:''))+'</div></td>'+
+                '<td><span class="ctq-badge '+(x.measure_status||'none')+'">'+msLab(x.measure_status)+'</span></td>'+
+                '<td><span class="ctq-badge '+(x.quote_status||'none')+'">'+qsLab(x.quote_status)+'</span></td>'+
+                '<td><span class="ctq-badge '+(x.status||'')+'">'+stLab(x.status)+'</span></td>'+
+                '<td>'+fmtDate(x.created_at)+'</td>'+
+                '<td><button type="button" class="btn_small bx-white cs-edit">처리</button> <button type="button" class="btn_small red cs-del">삭제</button></td></tr>';
+        });
+        $('#cs_tbody').html(h);
+    }
+    function load(){$.getJSON(listUrl,{type:type,status:statusFilter,q:$('#cs_q').val()}).done(function(r){if(!r||!r.ok){$('#cs_tbody').html('<tr><td colspan="8" class="ctq-empty">실패</td></tr>');return;}apply(r);});}
+    $('.ctq-toolbar .ctq-tabs').eq(1).on('click','.ctq-tab',function(){$('.ctq-toolbar .ctq-tabs').eq(1).find('.ctq-tab').removeClass('is-on');$(this).addClass('is-on');statusFilter=$(this).data('st');load();});
+    $('#cs_search').on('click',load);
+    $('#cs_q').on('keydown',function(e){if(e.keyCode===13)load();});
+    function openModal(x){
+        $('#cs_id').val(x?x.id:'');
+        $('#cs_modal_title').text(x?'상담 처리 #'+x.id:'새 상담 등록');
+        if(x){
+            var who=(x.login_id||x.nickname)?'회원 '+(x.login_id||x.nickname):'비회원';
+            $('#cs_meta').text(who+' · 접수 '+fmtDate(x.created_at)+(x.type_label?' · '+x.type_label:''));
+        } else {
+            $('#cs_meta').text('관리자에서 직접 등록하는 상담입니다.');
+        }
+        $('#cs_type').val(x&&x.consult_type?x.consult_type:'b2b');
+        $('#cs_status').val(x&&x.status?x.status:'waiting');
+        $('#cs_name').val(x?x.name:''); $('#cs_phone').val(x?x.phone:''); $('#cs_company').val(x?x.company:'');
+        $('#cs_addr').val(x?x.site_address:''); $('#cs_subject').val(x?x.subject:''); $('#cs_body').val(x?x.body:'');
+        $('#cs_answer').val(x?x.answer:''); $('#cs_measure').val(x&&x.measure_status?x.measure_status:'none');
+        $('#cs_quote').val(x&&x.quote_status?x.quote_status:'none'); $('#cs_amount').val(x?x.quote_amount:''); $('#cs_memo').val(x?x.admin_memo:'');
+        $('#cs_modal').addClass('is-open').attr('aria-hidden','false');
+        ensureCsMap();
+        setTimeout(function(){ if(x&&x.site_address) geocodeCs(x.site_address); else if(csMap){ csMap.setView([37.5665,126.978],12); if(csMarker){csMap.removeLayer(csMarker);csMarker=null;} } }, 80);
+        if(x&&x.answer){$('#cs_answer').focus();} else if(x){$('#cs_body').focus();} else {$('#cs_name').focus();}
+    }
+    var csMap=null, csMarker=null;
+    function ensureCsMap(){ if(csMap) return; csMap=L.map('cs_map').setView([37.5665,126.978],12); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OSM'}).addTo(csMap); }
+    function setCsMap(lat,lng){ ensureCsMap(); setTimeout(function(){csMap.invalidateSize();},120); csMap.setView([lat,lng],16); if(csMarker) csMap.removeLayer(csMarker); csMarker=L.marker([lat,lng]).addTo(csMap); }
+    function geocodeCs(addr){ if(!addr) return; $.getJSON('https://nominatim.openstreetmap.org/search',{format:'json',q:addr,limit:1}).done(function(rows){ if(rows&&rows[0]) setCsMap(parseFloat(rows[0].lat),parseFloat(rows[0].lon)); }); }
+    $('#cs_addr_btn').on('click',function(){ new daum.Postcode({ oncomplete:function(data){ var addr=(data.roadAddress||data.jibunAddress||''); if(data.buildingName) addr+=' '+data.buildingName; $('#cs_addr').val(addr); geocodeCs(addr); } }).open(); });
+    $('#cs_addr').on('change',function(){ geocodeCs($(this).val()); });
+    $('#cs_new').on('click',function(){openModal(null);});
+    $(document).on('click','[data-close]',function(){$('#cs_modal').removeClass('is-open').attr('aria-hidden','true');});
+    $(document).on('click','.cs-edit',function(){var id=$(this).closest('tr').data('id'); openModal(items.filter(function(i){return i.id==id;})[0]);});
+    $(document).on('click','.cs-del',function(){
+        var id=$(this).closest('tr').data('id'); if(!confirm('상담 #'+id+' 삭제?'))return;
+        $.post(delUrl,{id:id,listType:type,listStatus:statusFilter,q:$('#cs_q').val()}).done(function(r){if(r&&r.ok)apply(r);else alert((r&&r.message)||'실패');});
+    });
+    $('#cs_save').on('click',function(){
+        $.post(saveUrl,{
+            id:$('#cs_id').val(), consultType:$('#cs_type').val(), name:$('#cs_name').val(), phone:$('#cs_phone').val(),
+            company:$('#cs_company').val(), subject:$('#cs_subject').val(), body:$('#cs_body').val(), answer:$('#cs_answer').val(),
+            status:$('#cs_status').val(), measureStatus:$('#cs_measure').val(), quoteStatus:$('#cs_quote').val(),
+            quoteAmount:$('#cs_amount').val(), siteAddress:$('#cs_addr').val(), adminMemo:$('#cs_memo').val(),
+            listType:type, listStatus:statusFilter, q:$('#cs_q').val()
+        }).done(function(r){if(!r||!r.ok){alert((r&&r.message)||'실패');return;}$('#cs_modal').removeClass('is-open').attr('aria-hidden','true');apply(r);});
+    });
+    load();
+})(jQuery);
+</script>

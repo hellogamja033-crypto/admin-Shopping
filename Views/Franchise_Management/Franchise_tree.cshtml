@@ -1,26 +1,77 @@
 @{
-    ViewBag.Title = "업소 관리";
-    ViewBag.pTitle = "업소 관리";
-    ViewBag.pageTitle = "업소 관리";
+    ViewBag.Title = "가맹점 트리구조";
+    ViewBag.pTitle = "가맹점 트리구조";
+    ViewBag.pageTitle = "가맹점 트리구조";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
 }
-<div class="s_wrap">
-	<h1>가맹점 트리구조</h1>
-<div class="information mart30">
-	<h4>트리 보기</h4>
-	<div class="content">
-<table style="width:100%;border:1px solid #d5d5d5;">
-<tbody><tr>
-	<td style="padding:10px;">
-		<div style="overflow-x:auto;">
-			<table class="wfull">
-			<tbody><tr name="admin" style="display:block;"><td nowrap="" height="17"> <img src="./가맹점트리구조_files/guir.gif" width="15" height="15" align="absmiddle">&nbsp;<a href="javascript:win_open(&#39;pop_memberform.php?mb_id=admin&#39;,&#39;pop_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);"><font color="blue">(3)</font>&nbsp;관리자&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;admin&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;<font color="ed8e06">관리자</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;휴대폰:<font color="#939393">010-0000-0000</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;가입:<font color="#939393">2020-10-04</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;로그인수:<font color="#939393">1798</font></a></td></tr><tr name="admin"><td nowrap="" height="17"><img id="test1_img" align="absbottom" src="./가맹점트리구조_files/minus2.gif">&nbsp; <img src="./가맹점트리구조_files/man.gif" width="15" height="15" align="absmiddle">&nbsp;<a href="javascript:win_open(&#39;pop_memberform.php?mb_id=test1&#39;,&#39;pop_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);"><font color="blue">(1)</font>&nbsp;한글만&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;test1&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;<font color="ed8e06">가맹점</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;휴대폰:<font color="#939393">010-1111-1111</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;가입:<font color="#939393">2020-10-04</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;로그인수:<font color="#939393">988</font></a></td></tr><tr name="test1" style="display:block;"><td nowrap="" height="17"><img align="absbottom" src="./가맹점트리구조_files/line.gif">&nbsp;<img align="absbottom" src="./가맹점트리구조_files/join1.gif">&nbsp; <img src="./가맹점트리구조_files/man.gif" width="15" height="15" align="absmiddle">&nbsp;<a href="javascript:win_open(&#39;pop_memberform.php?mb_id=test3&#39;,&#39;pop_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);"><font color="red">(0)</font>&nbsp;세글만&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;test3&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;<font color="ed8e06">일반회원</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;휴대폰:<font color="#939393">010-3333-3333</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;가입:<font color="#939393">2020-10-04</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;로그인수:<font color="#939393">71</font></a></td></tr><tr name="test2"><td nowrap="" height="17"><img align="absbottom" src="./가맹점트리구조_files/join2.gif">&nbsp; <img src="./가맹점트리구조_files/man.gif" width="15" height="15" align="absmiddle">&nbsp;<a href="javascript:win_open(&#39;pop_memberform.php?mb_id=test2&#39;,&#39;pop_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);"><font color="red">(0)</font>&nbsp;두글만&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;test2&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;<font color="ed8e06">일반회원</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;휴대폰:<font color="#939393">010-2222-2222</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;가입:<font color="#939393">2020-10-04</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;로그인수:<font color="#939393">842</font></a></td></tr><tr name="test2"><td nowrap="" height="17"><img align="absbottom" src="./가맹점트리구조_files/join1.gif">&nbsp; <img src="./가맹점트리구조_files/guir.gif" width="15" height="15" align="absmiddle">&nbsp;<a href="javascript:win_open(&#39;pop_memberform.php?mb_id=submall&#39;,&#39;pop_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);"><font color="red">(0)</font>&nbsp;가맹점몰&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;submall&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;<font color="ed8e06">가맹점</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;휴대폰:<font color="#939393">010-3026-3093</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;가입:<font color="#939393">2024-12-16</font>&nbsp;&nbsp;<img src="./가맹점트리구조_files/tree_line.gif" align="absmiddle">&nbsp;&nbsp;로그인수:<font color="#939393">19</font></a></td></tr>			</tbody></table>
-		</div>
-	</td>
-</tr>
-</tbody></table>
-	</div>
+<div class="s_wrap frmng">
+    <div class="fr-head">
+        <div>
+            <h1>가맹점 트리구조</h1>
+            <p class="fr-desc">추천인 관계를 트리로 확인합니다. 하위가 많은 가맹점이 위에 펼쳐집니다.</p>
+        </div>
+        <button type="button" class="btn_medium fr-btn" id="fr_reload"><i class="fa fa-sync"></i> 새로고침</button>
+    </div>
+    <div class="fr-tree-wrap" id="fr_tree"><div class="fr-empty">불러오는 중…</div></div>
 </div>
-</div>
+<style>
+.fr-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.fr-head h1{margin:0 0 4px;font-size:1.35rem;}
+.fr-desc{margin:0;color:#64748b;font-size:.9rem;}
+.fr-btn{background:#c34444!important;border-color:#c34444!important;color:#fff!important;}
+.fr-tree-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;min-height:280px;}
+.fr-empty{text-align:center;padding:40px;color:#94a3b8;}
+.fr-tree{list-style:none;margin:0;padding:0;}
+.fr-tree ul{list-style:none;margin:8px 0 8px 22px;padding:0 0 0 14px;border-left:2px solid #fecaca;}
+.fr-node{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:4px 0;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;}
+.fr-node:hover{border-color:#fca5a5;background:#fff;}
+.fr-node__name{font-weight:700;color:#0f172a;}
+.fr-node__id{font-size:.78rem;color:#94a3b8;}
+.fr-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.7rem;font-weight:700;}
+.fr-badge--fr{background:#fee2e2;color:#b91c1c;}
+.fr-badge--br{background:#e0e7ff;color:#3730a3;}
+.fr-badge--off{background:#f1f5f9;color:#64748b;}
+</style>
+<script>
+(function ($) {
+    var url = '@Url.Action("AdminFranchiseTreeJson", "AdminShop")';
+    function esc(s) { return $('<div/>').text(s == null ? '' : String(s)).html(); }
+    function build(nodes, parentId) {
+        var kids = nodes.filter(function (n) {
+            if (parentId == null) return n.parent_id == null || n.parent_id === 0;
+            return String(n.parent_id) === String(parentId);
+        });
+        if (!kids.length) return '';
+        var h = '<ul class="fr-tree">';
+        kids.forEach(function (n) {
+            var lv = n.level_code === 'branch' ? '<span class="fr-badge fr-badge--br">지점</span>' : '<span class="fr-badge fr-badge--fr">가맹</span>';
+            var st = n.status === 'active' ? '' : '<span class="fr-badge fr-badge--off">' + esc(n.status) + '</span>';
+            h += '<li><div class="fr-node"><span class="fr-node__name">' + esc(n.name) + '</span>' +
+                '<span class="fr-node__id">' + esc(n.login_id) + '</span>' + lv + st + '</div>' +
+                build(nodes, n.id) + '</li>';
+        });
+        h += '</ul>';
+        return h;
+    }
+    function load() {
+        $.getJSON(url).done(function (r) {
+            var items = (r && r.items) || [];
+            if (!items.length) { $('#fr_tree').html('<div class="fr-empty">가맹점이 없습니다.</div>'); return; }
+            // roots + orphans (parent missing)
+            var ids = {};
+            items.forEach(function (n) { ids[n.id] = true; });
+            var html = build(items, null);
+            var orphans = items.filter(function (n) { return n.parent_id && !ids[n.parent_id]; });
+            if (orphans.length) {
+                html += '<div style="margin-top:16px;font-size:.85rem;color:#64748b;">상위 미연결</div>';
+                orphans.forEach(function (n) {
+                    html += '<div class="fr-node"><span class="fr-node__name">' + esc(n.name) + '</span><span class="fr-node__id">' + esc(n.login_id) + '</span></div>';
+                });
+            }
+            $('#fr_tree').html(html || '<div class="fr-empty">표시할 트리가 없습니다.</div>');
+        });
+    }
+    $('#fr_reload').on('click', load);
+    load();
+})(jQuery);
+</script>

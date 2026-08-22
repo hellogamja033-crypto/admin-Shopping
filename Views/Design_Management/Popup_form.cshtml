@@ -1,0 +1,451 @@
+@using AdminPanel.Common
+@{
+    ViewBag.Title = "팝업 편집";
+    ViewBag.pTitle = "팝업 편집";
+    ViewBag.pageTitle = "팝업 편집";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var ready = ViewBag.PopupReady as bool? ?? false;
+    var p = ViewBag.PopupEdit as ShopPopupAdminHelper.PopupRow;
+    var isEdit = p != null && p.id > 0;
+    var saveUrl = Url.Action("PopupSaveAjax", "AdminShop");
+    var listUrl = Url.Action("Index", "Design_Management", new { page = "Popup_mng" });
+    var previewUrl = (isEdit && !string.IsNullOrWhiteSpace(p.image_path)) ? ShopMediaHelper.ToAdminPreviewUrl(p.image_path) : "";
+    Func<DateTime?, string> localDt = d => d.HasValue ? d.Value.ToString("yyyy-MM-ddTHH:mm") : "";
+    var ov = isEdit ? p.overlay_opacity : 0.35m;
+    var ovStr = ov.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    Func<string, string, string> normHex = (v, fb) =>
+    {
+        var s = (v ?? "").Trim();
+        if (s.Length == 7 && s[0] == '#') return s;
+        if (s.Length == 4 && s[0] == '#')
+            return "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+        return fb;
+    };
+    var initBg = normHex(isEdit ? p.bg_color : null, "#1f1f1f");
+    var initTc = normHex(isEdit ? p.text_color : null, "#ffffff");
+    var initAlign = isEdit && !string.IsNullOrWhiteSpace(p.text_align) ? p.text_align : "center";
+    var initVAlign = isEdit && !string.IsNullOrWhiteSpace(p.text_valign) ? p.text_valign : "center";
+    if (initAlign != "left" && initAlign != "right") { initAlign = "center"; }
+    if (initVAlign != "top" && initVAlign != "bottom") { initVAlign = "center"; }
+}
+<style>
+.pm{max-width:1280px}
+.pm-grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:18px;align-items:start}
+.pm-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px 18px}
+.pm-card h4{margin:0 0 12px;font-size:15px}
+.pm-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.pm-form table,
+.page-content .pm-form table{
+  border-collapse:collapse !important;
+  border-spacing:0 !important;
+  margin:0 !important;
+}
+.pm-form table th{width:120px;white-space:nowrap;vertical-align:middle}
+.pm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pm-row .frm_input{height:34px}
+.pm-row label.pm-lab{font-size:13px;color:#475569;white-space:nowrap;margin:0;}
+.pm-color{display:inline-flex;align-items:center;gap:6px;}
+.pm-color input[type="color"]{
+  -webkit-appearance:none;appearance:none;
+  width:42px;height:34px;padding:0;border:1px solid #d1d5db;border-radius:6px;
+  cursor:pointer;background:#fff;flex:0 0 42px;
+}
+.pm-color input[type="color"]::-webkit-color-swatch-wrapper{padding:3px;}
+.pm-color input[type="color"]::-webkit-color-swatch{border:0;border-radius:4px;}
+.pm-color input[type="text"]{width:92px;}
+.pm-range{width:160px;vertical-align:middle}
+.pm-hint{display:block;margin-top:4px;color:#6b7280;font-size:12px}
+.pm-preview-stage{
+  position:relative;height:560px;border-radius:10px;overflow:hidden;
+  background:
+    linear-gradient(45deg,#ececec 25%,transparent 25%) 0 0/16px 16px,
+    linear-gradient(-45deg,#ececec 25%,transparent 25%) 0 8px/16px 16px,
+    #d1d5db;
+}
+.pm-preview-stage:before{
+  content:"미리보기";position:absolute;top:10px;left:12px;z-index:2;
+  font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:999px
+}
+.pm-preview-box{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.28);
+  background:#1f1f1f;color:#fff;cursor:nwse-resize
+}
+.pm-preview-box .pm-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.pm-preview-box .pm-ov{position:absolute;inset:0}
+.pm-preview-box .pm-inner{
+  position:relative;z-index:1;height:100%;padding:28px 22px 18px;
+  display:flex;flex-direction:column;justify-content:center;box-sizing:border-box
+}
+.pm-preview-box .pm-title{margin:0 0 10px;font-size:22px;font-weight:800;line-height:1.3;word-break:keep-all;color:inherit !important}
+.pm-preview-box .pm-body{margin:0;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:keep-all;opacity:.95;color:inherit !important}
+.pm-preview-box .pm-x{
+  position:absolute;top:8px;right:10px;z-index:3;width:28px;height:28px;border:0;border-radius:50%;
+  background:rgba(0,0,0,.35);color:#fff;cursor:default
+}
+.pm-resize{
+  position:absolute;right:6px;bottom:6px;z-index:4;width:14px;height:14px;
+  border-right:3px solid rgba(255,255,255,.85);border-bottom:3px solid rgba(255,255,255,.85)
+}
+@@media (max-width:1100px){.pm-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="s_wrap pm">
+    <div class="pm-head">
+        <h1>@(isEdit ? ("팝업 수정 #" + p.id) : "새 팝업 등록")</h1>
+        <a class="btn_medium grey" href="@listUrl">목록으로</a>
+    </div>
+
+    @if (TempData["PopupMessage"] != null)
+    {
+        <script>alert(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(TempData["PopupMessage"])));</script>
+    }
+    @if (!ready)
+    {
+        <div class="tbl_frm01"><p class="fc_red">팝업 테이블을 준비하지 못했습니다. DB 연결을 확인해 주세요.</p></div>
+    }
+    else if (Request["id"] != null && !isEdit)
+    {
+        <div class="tbl_frm01"><p class="fc_red">팝업을 찾을 수 없습니다.</p><p><a href="@listUrl">목록으로</a></p></div>
+    }
+    else
+    {
+        <div class="pm-grid">
+            <div class="pm-card">
+                <h4 id="pm_form_title">@(isEdit ? "팝업 수정" : "새 팝업 등록")</h4>
+                <form id="pm_form" class="tbl_frm01 pm-form" enctype="multipart/form-data">
+                    <input type="hidden" name="id" id="pm_id" value="@(isEdit ? p.id.ToString() : "")" />
+                    <input type="hidden" name="clearImage" id="pm_clear_image" value="0" />
+                    <table>
+                        <tbody>
+                            <tr>
+                                <th>제목</th>
+                                <td><input type="text" name="title" id="pm_title" class="frm_input" maxlength="200" style="width:90%;" placeholder="팝업 제목" value="@(isEdit ? p.title : "")" /></td>
+                            </tr>
+                            <tr>
+                                <th>문구</th>
+                                <td>
+                                    <textarea name="bodyText" id="pm_body" class="frm_textbox" style="width:90%;height:90px;" placeholder="팝업에 보여줄 문구">@(isEdit ? p.body_text : "")</textarea>
+                                    <span class="pm-hint">줄바꿈이 그대로 표시됩니다.</span>
+                                    <div class="pm-row" style="margin-top:10px;">
+                                        <label class="pm-lab" for="pm_tc">글자색</label>
+                                        <span class="pm-color">
+                                            <input type="color" id="pm_tc" value="@initTc" />
+                                            <input type="text" id="pm_tc_hex" name="textColor" class="frm_input" maxlength="7" value="@initTc" />
+                                        </span>
+                                        <label class="pm-lab" for="pm_align">정렬</label>
+                                        <select id="pm_align" name="textAlign" class="frm_input">
+                                            <option value="center" @(initAlign == "center" ? "selected" : null)>가운데</option>
+                                            <option value="left" @(initAlign == "left" ? "selected" : null)>왼쪽</option>
+                                            <option value="right" @(initAlign == "right" ? "selected" : null)>오른쪽</option>
+                                        </select>
+                                        <label class="pm-lab" for="pm_valign">문구 위치</label>
+                                        <select id="pm_valign" name="textVAlign" class="frm_input">
+                                            <option value="top" @(initVAlign == "top" ? "selected" : null)>상단</option>
+                                            <option value="center" @(initVAlign == "center" ? "selected" : null)>가운데</option>
+                                            <option value="bottom" @(initVAlign == "bottom" ? "selected" : null)>하단</option>
+                                        </select>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>배경 이미지</th>
+                                <td>
+                                    <div class="gm-file">
+                                        <input type="file" class="gm-file__input" name="imageFile" id="pm_image" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                                        <label for="pm_image" class="gm-file__btn"><i class="fas fa-cloud-upload-alt"></i> 이미지 선택</label>
+                                        <span class="gm-file__name" data-for="pm_image">@(string.IsNullOrEmpty(previewUrl) ? "선택된 파일 없음" : "기존 이미지 유지")</span>
+                                        <button type="button" class="btn_small" id="pm_img_clear">이미지 제거</button>
+                                    </div>
+                                    <span class="pm-hint">이미지가 배경으로 깔리고, 위에 문구가 올라갑니다.</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>색상</th>
+                                <td>
+                                    <div class="pm-row">
+                                        <label class="pm-lab" for="pm_bg">배경</label>
+                                        <span class="pm-color">
+                                            <input type="color" id="pm_bg" value="@initBg" />
+                                            <input type="text" id="pm_bg_hex" name="bgColor" class="frm_input" maxlength="7" value="@initBg" />
+                                        </span>
+                                        <label>이미지 위 어둡기</label>
+                                        <input type="range" id="pm_ov" name="overlayOpacity" class="pm-range" min="0" max="0.8" step="0.05" value="@ovStr" />
+                                        <span id="pm_ov_val">@ovStr</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>크기</th>
+                                <td>
+                                    <div class="pm-row">
+                                        <label>가로</label>
+                                        <input type="range" id="pm_w_range" class="pm-range" min="220" max="900" value="@(isEdit ? p.width_px : 420)" />
+                                        <input type="number" name="widthPx" id="pm_w" class="frm_input" value="@(isEdit ? p.width_px : 420)" min="220" max="900" style="width:80px;" />
+                                        <span>px</span>
+                                        <label>세로</label>
+                                        <input type="range" id="pm_h_range" class="pm-range" min="220" max="800" value="@(isEdit ? p.height_px : 520)" />
+                                        <input type="number" name="heightPx" id="pm_h" class="frm_input" value="@(isEdit ? p.height_px : 520)" min="220" max="800" style="width:80px;" />
+                                        <span>px</span>
+                                    </div>
+                                    <span class="pm-hint">미리보기 오른쪽 아래 모서리를 드래그해서도 조절할 수 있습니다.</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>위치</th>
+                                <td>
+                                    <div class="pm-row">
+                                        <select id="pm_pos_mode" name="positionMode" class="frm_input">
+                                            <option value="center" @(isEdit && p.position_mode == "custom" ? "" : "selected=\"selected\"")>화면 가운데</option>
+                                            <option value="custom" @(isEdit && p.position_mode == "custom" ? "selected=\"selected\"" : "")>직접 지정</option>
+                                        </select>
+                                        <label>X</label>
+                                        <input type="number" name="posX" id="pm_x" class="frm_input" value="@(isEdit ? p.pos_x : 80)" min="0" max="2000" style="width:80px;" />
+                                        <label>Y</label>
+                                        <input type="number" name="posY" id="pm_y" class="frm_input" value="@(isEdit ? p.pos_y : 80)" min="0" max="1600" style="width:80px;" />
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>링크</th>
+                                <td><input type="text" name="linkUrl" id="pm_link" class="frm_input" maxlength="500" style="width:90%;" placeholder="/category/fashion 또는 https://..." value="@(isEdit ? p.link_url : "")" /></td>
+                            </tr>
+                            <tr>
+                                <th>노출</th>
+                                <td>
+                                    <div class="pm-row">
+                                        <select name="device" id="pm_device" class="frm_input">
+                                            <option value="all" @(isEdit && p.device != "pc" && p.device != "mobile" ? "selected=\"selected\"" : (!isEdit ? "selected=\"selected\"" : ""))>PC + 모바일</option>
+                                            <option value="pc" @(isEdit && p.device == "pc" ? "selected=\"selected\"" : "")>PC만</option>
+                                            <option value="mobile" @(isEdit && p.device == "mobile" ? "selected=\"selected\"" : "")>모바일만</option>
+                                        </select>
+                                        <label>정렬순서</label>
+                                        <input type="number" name="sortOrder" id="pm_sort" class="frm_input" value="@(isEdit ? p.sort_order : 0)" style="width:70px;" />
+                                        <div class="icheck-primary icheck-inline"><input type="checkbox" name="isActive" id="pm_active" value="true" @(isEdit ? (p.is_active ? "checked=\"checked\"" : "") : "checked=\"checked\"") /><label for="pm_active">사용함</label></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>기간</th>
+                                <td>
+                                    <div class="pm-row">
+                                        <input type="datetime-local" name="startAt" id="pm_start" class="frm_input" value="@(isEdit ? localDt(p.start_at) : "")" />
+                                        <span>~</span>
+                                        <input type="datetime-local" name="endAt" id="pm_end" class="frm_input" value="@(isEdit ? localDt(p.end_at) : "")" />
+                                    </div>
+                                    <span class="pm-hint">비우면 상시 노출. 종료가 시작과 같으면 상시로 저장됩니다.</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>다시보지않기</th>
+                                <td>
+                                    <div class="pm-row">
+                                        <input type="number" name="hideHours" id="pm_hide" class="frm_input" value="@(isEdit ? p.hide_hours : 24)" min="0" max="720" style="width:80px;" />
+                                        <span>시간 (0이면 버튼 숨김)</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="btn_confirm" style="text-align:center;margin-top:14px;">
+                        <button type="button" class="btn_medium green" id="pm_save">저장 · 유저몰 반영</button>
+                        <a class="btn_medium grey" href="@listUrl" style="margin-left:6px;">취소</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="pm-card">
+                <h4>실시간 미리보기</h4>
+                <div class="pm-preview-stage" id="pm_stage">
+                    <div class="pm-preview-box" id="pm_box">
+                        <div class="pm-bg" id="pm_box_bg"></div>
+                        <div class="pm-ov" id="pm_box_ov"></div>
+                        <button type="button" class="pm-x" tabindex="-1">×</button>
+                        <div class="pm-inner" id="pm_box_inner">
+                            <h3 class="pm-title" id="pm_box_title">팝업 제목</h3>
+                            <p class="pm-body" id="pm_box_body">문구를 입력하면 여기에 보여집니다.</p>
+                        </div>
+                        <span class="pm-resize" id="pm_resize"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+(function () {
+    var saveUrl = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(saveUrl));
+    var listUrl = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(listUrl));
+    var currentImage = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(previewUrl));
+    var localPreview = '';
+    if (!document.getElementById('pm_form')) return;
+
+    function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+    function num(id, d) { var n = parseInt(val(id), 10); return isNaN(n) ? d : n; }
+    function normalizeHex(v, fallback) {
+        v = (v || '').trim();
+        if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
+        if (/^#[0-9a-f]{3}$/i.test(v)) return ('#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]).toLowerCase();
+        if (/^[0-9a-f]{6}$/i.test(v)) return ('#' + v).toLowerCase();
+        return fallback;
+    }
+    function bindColorPair(pickerId, hexId, fallback) {
+        var picker = document.getElementById(pickerId);
+        var hex = document.getElementById(hexId);
+        function apply(v) {
+            v = normalizeHex(v, fallback);
+            if (picker) picker.value = v;
+            if (hex) hex.value = v;
+            updatePreview();
+        }
+        if (picker) {
+            picker.addEventListener('input', function () { apply(picker.value); });
+            picker.addEventListener('change', function () { apply(picker.value); });
+        }
+        if (hex) {
+            hex.addEventListener('input', function () { apply(hex.value); });
+            hex.addEventListener('change', function () { apply(hex.value); });
+        }
+        apply((hex && hex.value) || (picker && picker.value) || fallback);
+    }
+
+    function syncSizeInputs(w, h) {
+        document.getElementById('pm_w').value = w;
+        document.getElementById('pm_h').value = h;
+        document.getElementById('pm_w_range').value = w;
+        document.getElementById('pm_h_range').value = h;
+    }
+
+    function updatePreview() {
+        var box = document.getElementById('pm_box');
+        if (!box) return;
+        var w = Math.max(220, Math.min(900, num('pm_w', 420)));
+        var h = Math.max(220, Math.min(800, num('pm_h', 520)));
+        box.style.width = w + 'px';
+        box.style.height = h + 'px';
+        var bg = normalizeHex(val('pm_bg_hex') || val('pm_bg'), '#1f1f1f');
+        var tc = normalizeHex(val('pm_tc_hex') || val('pm_tc'), '#ffffff');
+        box.style.background = bg;
+        box.style.color = tc;
+        var titleEl = document.getElementById('pm_box_title');
+        var bodyEl = document.getElementById('pm_box_body');
+        var inner = document.getElementById('pm_box_inner');
+        if (titleEl) titleEl.style.color = tc;
+        if (bodyEl) bodyEl.style.color = tc;
+        if (inner) inner.style.color = tc;
+        box.style.textAlign = val('pm_align') || 'center';
+        var vAlign = val('pm_valign') || 'center';
+        inner.style.justifyContent = vAlign === 'top' ? 'flex-start' : (vAlign === 'bottom' ? 'flex-end' : 'center');
+        inner.style.paddingTop = vAlign === 'top' ? '42px' : '28px';
+        inner.style.paddingBottom = vAlign === 'bottom' ? '28px' : '18px';
+        var mode = val('pm_pos_mode');
+        if (mode === 'custom') {
+            box.style.left = num('pm_x', 80) + 'px';
+            box.style.top = num('pm_y', 80) + 'px';
+            box.style.transform = 'none';
+        } else {
+            box.style.left = '50%';
+            box.style.top = '50%';
+            box.style.transform = 'translate(-50%,-50%)';
+        }
+        var ov = parseFloat(val('pm_ov'));
+        if (isNaN(ov)) ov = 0.35;
+        document.getElementById('pm_ov_val').textContent = ov.toFixed(2);
+        document.getElementById('pm_box_ov').style.background = 'rgba(0,0,0,' + ov + ')';
+        var src = localPreview || currentImage;
+        var bgEl = document.getElementById('pm_box_bg');
+        if (src) {
+            bgEl.style.backgroundImage = 'url(' + src + ')';
+        } else {
+            bgEl.style.backgroundImage = 'none';
+        }
+        document.getElementById('pm_box_title').textContent = val('pm_title') || '팝업 제목';
+        document.getElementById('pm_box_body').textContent = val('pm_body') || '문구를 입력하면 여기에 보여집니다.';
+    }
+
+    ['pm_title','pm_body','pm_align','pm_valign','pm_ov','pm_w','pm_h','pm_w_range','pm_h_range','pm_pos_mode','pm_x','pm_y'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', function () {
+            if (id === 'pm_w_range') document.getElementById('pm_w').value = el.value;
+            if (id === 'pm_h_range') document.getElementById('pm_h').value = el.value;
+            if (id === 'pm_w') document.getElementById('pm_w_range').value = el.value;
+            if (id === 'pm_h') document.getElementById('pm_h_range').value = el.value;
+            updatePreview();
+        });
+        el.addEventListener('change', updatePreview);
+    });
+    bindColorPair('pm_bg', 'pm_bg_hex', '#1f1f1f');
+    bindColorPair('pm_tc', 'pm_tc_hex', '#ffffff');
+
+    var img = document.getElementById('pm_image');
+    if (img) {
+        img.addEventListener('change', function () {
+            var nameEl = document.querySelector('.gm-file__name[data-for="pm_image"]');
+            if (!img.files || !img.files[0]) {
+                if (nameEl) nameEl.textContent = '선택된 파일 없음';
+                localPreview = '';
+                updatePreview();
+                return;
+            }
+            if (nameEl) nameEl.textContent = img.files[0].name;
+            localPreview = URL.createObjectURL(img.files[0]);
+            document.getElementById('pm_clear_image').value = '0';
+            updatePreview();
+        });
+    }
+    document.getElementById('pm_img_clear') && document.getElementById('pm_img_clear').addEventListener('click', function () {
+        document.getElementById('pm_image').value = '';
+        var nameEl = document.querySelector('.gm-file__name[data-for="pm_image"]');
+        if (nameEl) nameEl.textContent = '선택된 파일 없음';
+        localPreview = '';
+        currentImage = '';
+        document.getElementById('pm_clear_image').value = '1';
+        updatePreview();
+    });
+
+    (function enableResize() {
+        var handle = document.getElementById('pm_resize');
+        var box = document.getElementById('pm_box');
+        if (!handle || !box) return;
+        var dragging = false, sx = 0, sy = 0, sw = 0, sh = 0;
+        handle.addEventListener('mousedown', function (e) {
+            e.preventDefault();
+            dragging = true;
+            sx = e.clientX; sy = e.clientY;
+            sw = box.offsetWidth; sh = box.offsetHeight;
+        });
+        document.addEventListener('mousemove', function (e) {
+            if (!dragging) return;
+            var w = Math.max(220, Math.min(900, sw + (e.clientX - sx)));
+            var h = Math.max(220, Math.min(800, sh + (e.clientY - sy)));
+            syncSizeInputs(w, h);
+            updatePreview();
+        });
+        document.addEventListener('mouseup', function () { dragging = false; });
+    })();
+
+    document.getElementById('pm_save') && document.getElementById('pm_save').addEventListener('click', function () {
+        var btn = document.getElementById('pm_save');
+        var fd = new FormData(document.getElementById('pm_form'));
+        fd.set('isActive', document.getElementById('pm_active').checked ? 'true' : 'false');
+        fd.set('overlayOpacity', document.getElementById('pm_ov').value);
+        btn.disabled = true;
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', saveUrl, true);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            btn.disabled = false;
+            try {
+                var res = JSON.parse(xhr.responseText);
+                alert(res.message || (res.ok ? '저장됨' : '실패'));
+                if (res.ok) location.href = listUrl;
+            } catch (e) { alert('응답 오류'); }
+        };
+        xhr.send(fd);
+    });
+
+    updatePreview();
+})();
+</script>

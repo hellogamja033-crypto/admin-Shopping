@@ -1,0 +1,100 @@
+@{
+    ViewBag.Title = "납기 일정";
+    ViewBag.pTitle = "납기 일정";
+    ViewBag.pageTitle = "납기 일정";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="s_wrap ctq">
+    <div class="ctq-head">
+        <div>
+            <h1>납기 일정</h1>
+            <p class="ctq-desc">주문·상품별 납기일을 등록하고 진행 상태를 관리합니다.</p>
+        </div>
+        <button type="button" class="btn_medium green" id="ds_new">납기 등록</button>
+    </div>
+    <div class="ctq-table-wrap">
+        <table class="ctq-table">
+            <thead>
+                <tr>
+                    <th style="width:50px;">ID</th>
+                    <th>제목</th>
+                    <th style="width:90px;">주문ID</th>
+                    <th style="width:140px;">상품</th>
+                    <th style="width:110px;">고객</th>
+                    <th>현장</th>
+                    <th style="width:130px;">납기일</th>
+                    <th style="width:80px;">상태</th>
+                    <th style="width:120px;">관리</th>
+                </tr>
+            </thead>
+            <tbody id="ds_tbody"><tr><td colspan="9" class="ctq-empty">불러오는 중…</td></tr></tbody>
+        </table>
+    </div>
+</div>
+<div class="ctq-modal" id="ds_modal"><div class="ctq-modal__bd" data-close="1"></div><div class="ctq-modal__panel" style="max-width:580px;">
+    <div class="ctq-modal__head"><h3 id="ds_title">납기 등록</h3><button type="button" class="ctq-x" data-close="1">&times;</button></div>
+    <input type="hidden" id="ds_id" />
+    <label class="ctq-label">제목</label><input type="text" id="ds_name" class="frm_input" placeholder="예: OO점 LED 납품" />
+    <div style="display:flex;gap:8px;">
+        <div style="flex:1;"><label class="ctq-label">주문 ID</label><input type="number" id="ds_order" class="frm_input" /></div>
+        <div style="flex:1;"><label class="ctq-label">납기일</label><input type="datetime-local" id="ds_due" class="frm_input" /></div>
+    </div>
+    <label class="ctq-label">상품명</label><input type="text" id="ds_product" class="frm_input" />
+    <label class="ctq-label">고객명</label><input type="text" id="ds_customer" class="frm_input" />
+    <label class="ctq-label">현장 주소</label><input type="text" id="ds_addr" class="frm_input" />
+    <label class="ctq-label">상태</label>
+    <select id="ds_status" class="frm_input">
+        <option value="planned">예정</option>
+        <option value="shipping">배송중</option>
+        <option value="done">완료</option>
+        <option value="delay">지연</option>
+        <option value="cancel">취소</option>
+    </select>
+    <label class="ctq-label">메모</label><textarea id="ds_memo" class="frm_input ctq-ta" rows="3"></textarea>
+    <div class="ctq-modal__btns"><button type="button" class="btn_medium green" id="ds_save">저장</button><button type="button" class="btn_medium bx-white" data-close="1">취소</button></div>
+</div></div>
+<style>
+.ctq-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.ctq-head h1{margin:0 0 4px;font-size:1.35rem;} .ctq-desc{margin:0;color:#64748b;font-size:.9rem;}
+.ctq-table-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:auto;}
+.ctq-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.86rem;}
+.ctq-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:left;}
+.ctq-table td{padding:10px 8px;border-bottom:1px solid #f1f5f9;} .ctq-empty{text-align:center;padding:36px;color:#94a3b8;}
+.ctq-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;}
+.ctq-modal.is-open{display:flex;} .ctq-modal__bd{position:absolute;inset:0;background:rgba(15,23,42,.45);}
+.ctq-modal__panel{position:relative;width:100%;max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:18px;}
+.ctq-modal__head{display:flex;justify-content:space-between;align-items:center;} .ctq-x{border:0;background:transparent;font-size:1.5rem;cursor:pointer;}
+.ctq-label{display:block;margin:10px 0 4px;font-size:.8rem;font-weight:600;color:#475569;} .ctq-ta{min-height:70px;resize:vertical;}
+.ctq-modal__btns{display:flex;gap:8px;margin-top:14px;}
+</style>
+<script>
+(function($){
+    var listUrl='@Url.Action("DeliveryScheduleListJson","AdminShop")';
+    var saveUrl='@Url.Action("DeliveryScheduleSaveAjax","AdminShop")';
+    var delUrl='@Url.Action("DeliveryScheduleDeleteAjax","AdminShop")';
+    var items=[];
+    function esc(s){return $('<div/>').text(s==null?'':String(s)).html();}
+    function toDate(v){ if(!v) return null; var s=String(v),m=/\/Date\((-?\d+)/.exec(s),d; if(m)d=new Date(Number(m[1])); else d=new Date(s.replace(' ','T')); return (!d||isNaN(d.getTime()))?null:d; }
+    function fmt(v){ var d=toDate(v); if(!d) return '-'; function p(n){return n<10?'0'+n:String(n);} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+    function toLocal(v){ var d=toDate(v); if(!d) return ''; function p(n){return n<10?'0'+n:String(n);} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
+    function stLab(s){return s==='shipping'?'배송중':(s==='done'?'완료':(s==='delay'?'지연':(s==='cancel'?'취소':'예정')));}
+    function render(){
+        if(!items.length){$('#ds_tbody').html('<tr><td colspan="9" class="ctq-empty">납기 일정이 없습니다.</td></tr>');return;}
+        $('#ds_tbody').html(items.map(function(x){
+            return '<tr data-id="'+x.id+'"><td>'+x.id+'</td><td>'+esc(x.title)+'</td><td>'+(x.order_id||'-')+'</td><td>'+esc(x.product_name)+'</td><td>'+esc(x.customer_name)+'</td><td>'+esc(x.site_address)+'</td><td>'+fmt(x.due_at)+'</td><td>'+stLab(x.status)+'</td>'+
+                '<td><button type="button" class="btn_small bx-white ds-edit">수정</button> <button type="button" class="btn_small red ds-del">삭제</button></td></tr>';
+        }).join(''));
+    }
+    function load(){ $.getJSON(listUrl).done(function(r){ if(!r||!r.ok) return; items=r.items||[]; render(); }); }
+    $(document).on('click','[data-close]',function(){$('#ds_modal').removeClass('is-open');});
+    $('#ds_new').on('click',function(){ $('#ds_id').val(''); $('#ds_title').text('납기 등록'); $('#ds_name,#ds_order,#ds_product,#ds_customer,#ds_addr,#ds_memo,#ds_due').val(''); $('#ds_status').val('planned'); $('#ds_modal').addClass('is-open'); });
+    $(document).on('click','.ds-edit',function(){ var id=$(this).closest('tr').data('id'); var x=items.filter(function(i){return i.id==id;})[0]; if(!x)return;
+        $('#ds_id').val(x.id); $('#ds_title').text('납기 수정'); $('#ds_name').val(x.title); $('#ds_order').val(x.order_id||''); $('#ds_product').val(x.product_name); $('#ds_customer').val(x.customer_name); $('#ds_addr').val(x.site_address); $('#ds_due').val(toLocal(x.due_at)); $('#ds_status').val(x.status||'planned'); $('#ds_memo').val(x.memo); $('#ds_modal').addClass('is-open'); });
+    $(document).on('click','.ds-del',function(){ var id=$(this).closest('tr').data('id'); if(!confirm('삭제?'))return; $.post(delUrl,{id:id}).done(function(r){alert((r&&r.message)||''); load();}); });
+    $('#ds_save').on('click',function(){
+        $.post(saveUrl,{id:$('#ds_id').val(),title:$('#ds_name').val(),orderId:$('#ds_order').val(),productName:$('#ds_product').val(),customerName:$('#ds_customer').val(),siteAddress:$('#ds_addr').val(),dueAt:$('#ds_due').val(),status:$('#ds_status').val(),memo:$('#ds_memo').val()})
+            .done(function(r){ if(!r||!r.ok){alert((r&&r.message)||'실패');return;} $('#ds_modal').removeClass('is-open'); load(); });
+    });
+    load();
+})(jQuery);
+</script>

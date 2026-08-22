@@ -35,8 +35,8 @@
     <title>감자 쇼핑몰 관리자</title>
     <meta content="" name="description">
     <meta content="" name="author">
-    <link rel="shortcut icon" href="@Url.Content("~/assets/img/gamja-logo.png")" />
-    <link rel="icon" href="@Url.Content("~/assets/img/gamja-logo.png")" type="image/png" />
+    <link rel="shortcut icon" href="@Url.Content("~/assets/img/favicon.png")?v=20260818xmas5" />
+    <link rel="icon" href="@Url.Content("~/assets/img/favicon.png")?v=20260818xmas5" type="image/png" />
 
     <!-- 본문 폰트: ~/assets/font/SCDream4 (reset.css / admin.css) -->
 
@@ -54,10 +54,10 @@
 
     <!-- Styles (쇼핑몰 관리 마크업용 admin.css 포함) -->
     <link href="@Url.Content("~/assets/css/all.min.css")" rel="stylesheet">
-    <link href="@Url.Content("~/assets/css/app.css")" rel="stylesheet">
-    <link href="@Url.Content("~/assets/css/admin.css")" rel="stylesheet" />
-    <link href="@Url.Content("~/assets/css/gamja-admin-theme.css")?v=20260811a" rel="stylesheet" />
-    <link href="@Url.Content("~/assets/css/icheck-bootstrap.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/app.css")?v=20260812q" rel="stylesheet">
+    <link href="@Url.Content("~/assets/css/admin.css")?v=20260819btn" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/icheck-bootstrap.min.css")?v=20260812q" rel="stylesheet" />
+    <link href="@Url.Content("~/assets/css/gamja-admin-theme.css")?v=20260819ux" rel="stylesheet" />
 
     <!-- 쇼핑몰 관리(데모프랜) 페이지용 스크립트 — assets 기준 절대 경로 -->
     <script src="@Url.Content("~/assets/js/jquery-1.8.3.min.js")"></script>
@@ -66,10 +66,26 @@
     <script src="@Url.Content("~/assets/swalAlert2/sweetalert2.js")"></script>
     <script src="@Url.Content("~/assets/js/swal-alert-bridge.js")"></script>
     <script type="text/javascript" src="@Url.Content("~/assets/js/app.js")"></script>
+    <script>
+      /* app.js 가 jQuery 를 교체한 뒤에도 401(세션만료) → 로그인 이동 */
+      (function ($) {
+        if (!$ || !$.fn) return;
+        $(document).ajaxError(function (_e, xhr) {
+          if (!xhr || xhr.status !== 401) return;
+          var redirect = '/Auth/Login';
+          try {
+            var data = xhr.responseJSON || (xhr.responseText ? JSON.parse(xhr.responseText) : null);
+            if (data && data.redirect) redirect = data.redirect;
+          } catch (ex) { }
+          if (window.location.pathname.toLowerCase().indexOf('/auth/login') >= 0) return;
+          window.location.href = redirect + (redirect.indexOf('?') >= 0 ? '&' : '?') + 'returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search);
+        });
+      })(window.jQuery || window.$);
+    </script>
     @* app.js 가 window.jQuery 를 덮어쓰므로, jQuery UI 는 반드시 그 이후에 로드 *@
     <script src="@Url.Content("~/assets/plugins/jquery-ui-1.12.1/jquery-ui.min.js")"></script>
     <script src="@Url.Content("~/assets/js/admin.js")"></script>
-    <script src="@Url.Content("~/assets/js/icheck-bootstrap-init.js")"></script>
+    <script src="@Url.Content("~/assets/js/icheck-bootstrap-init.js")?v=20260812c"></script>
 
 </head>
 <body>
@@ -77,7 +93,7 @@
       <div class="header-brand-group d-flex align-items-center">
       <h1 class="brand-lockup mb-0 px-3">
                     <a class="brand-lockup__link" href="@Url.Action("DashboardInfo", "Shop")" title="대시보드">
-                        <img class="brand-lockup__banner" src="@Url.Content("~/assets/img/gamja-admin-wordmark.png")" alt="감자쇼핑몰관리자" />
+                        <img class="brand-lockup__banner" src="@Url.Content("~/assets/img/gamja-header-logo.png")?v=20260818xmas5" alt="감자쇼핑몰 관리자" />
                     </a>
                 </h1>
         <div id="toggle-sidebar">
@@ -95,6 +111,7 @@
           <a class="header-stat header-stat--warn" href="@Url.Action("Index", "Order_Management", new { page = "Order_Refund" })">반품 <span class="header-stat-badge is-zero" id="dashboard_return_request_count">0</span></a>
           <a class="header-stat header-stat--warn" href="@Url.Action("Index", "Order_Management", new { page = "Order_BeforeWithdraw" })">환불 <span class="header-stat-badge is-zero" id="dashboard_refund_request_count">0</span></a>
           <a class="header-stat" href="@Url.Action("Index", "Customer_Support", new { page = "TAQ" })">1:1 <span class="header-stat-badge is-zero" id="dashboard_cs_one_to_one_count">0</span></a>
+          <a class="header-stat header-stat--warn" href="@Url.Action("Index", "Consult_Management", new { page = "Chat" })">채팅 <span class="header-stat-badge is-zero" id="dashboard_chat_count">0</span></a>
         </div>
         <div class="me-2">
             <a class="d-block font_12 px-3 py-1 text-white pointer" data-bs-toggle="dropdown" aria-expanded="false">
@@ -114,7 +131,7 @@
                 </div>
                 <hr>
                 <div class="dropdown-item">
-                    <a href="/admin/password">비밀번호</a>
+                    <a href="@Url.Action("ChangePassword", "Auth")">비밀번호</a>
                 </div>
                 <div class="dropdown-item">
                     <a href="@Url.Action("LogOff", "Auth")">로그아웃</a>
@@ -130,6 +147,9 @@
                <div class="sidebar-content hover-scroll-overlay-y">
                    <div class="sidebar-item sidebar-menu">
                        <ul>
+                           <li class="sidebar-dropdown text-white" id="menu_group_overview">
+                               <a href="@Url.Action("DashboardInfo", "Shop")"><i class="fas fa-chart-pie me-2"></i><span class="menu-text">대시보드</span></a>
+                           </li>
                            <li class="sidebar-dropdown text-white" id="menu_group_design_management">
                                <a href="@Url.Action("Index", "Design_Management", new { page = "Logo_mng" })"><i class="fas fa-palette me-2"></i><span class="menu-text">디자인관리</span></a>
                                <div class="sidebar-submenu">
@@ -150,8 +170,53 @@
                                    </ul>
                                </div>
                            </li>
-                           <li class="sidebar-dropdown text-white" id="menu_group_overview">
-                               <a href="@Url.Action("DashboardInfo", "Shop")"><i class="fas fa-chart-pie me-2"></i><span class="menu-text">전체현황</span></a>
+<li class="sidebar-dropdown text-white" id="menu_group_consult_management">
+                               <a href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List" })"><i class="fas fa-comments me-2"></i><span class="menu-text">상담</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List" })">상담 전체</a></li>
+                                       <li><a href="@Url.Action("Index", "Consult_Management", new { page = "Chat" })">실시간 채팅</a></li>
+                                       <li><a href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "b2b" })">B2B 견적 문의</a></li>
+                                       <li><a href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "special" })">특수단가·세금계산서</a></li>
+                                       <li><a href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "custom" })">제작/디자인 요청</a></li>
+                                       <li><a href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "install" })">설치환경 문의</a></li>
+                                       <li><a href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "measure" })">실측 진행</a></li>
+                                       <li><a href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "quote" })">견적서 발행</a></li>
+                                   </ul>
+                               </div>
+                           </li>
+<li class="sidebar-dropdown text-white" id="menu_group_order_management">
+                               <a href="@Url.Action("Index", "Order_Management", new { page = "Order_List" })"><i class="fas fa-shopping-cart me-2"></i><span class="menu-text">주문</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_List" })">주문리스트(전체)</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_ChargeReq" })">입금대기</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Charge_Done" })">입금완료</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Ready" })">배송준비</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Ordering" })">배송중</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Done" })">배송완료</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_CancelCharge" })">취소 관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_BeforeWithdraw" })">환불 관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_AfterChange" })">교환 관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Refund" })">반품 관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Excel" })">엑셀 배송일괄</a></li>
+                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "AdminMemo" })">관리자메모</a></li>
+                                   </ul>
+                               </div>
+                           </li>
+<li class="sidebar-dropdown text-white" id="menu_group_work_management">
+                               <a href="@Url.Action("Index", "Work_Management", new { page = "Work_List" })"><i class="fas fa-wrench me-2"></i><span class="menu-text">공사</span></a>
+                               <div class="sidebar-submenu">
+                                   <ul>
+                                       <li><a href="@Url.Action("Index", "Work_Management", new { page = "Work_List" })">일정 전체</a></li>
+                                       <li><a href="@Url.Action("Index", "Work_Management", new { page = "Work_List", type = "construct" })">공사 진행 일정</a></li>
+                                       <li><a href="@Url.Action("Index", "Work_Management", new { page = "Work_List", type = "as" })">AS 일정</a></li>
+                                       <li><a href="@Url.Action("Index", "Work_Management", new { page = "Work_List", type = "manager" })">담당자 방문</a></li>
+                                       <li><a href="@Url.Action("Index", "Work_Management", new { page = "Work_List", type = "worker" })">시공자 방문</a></li>
+                                       <li><a href="@Url.Action("Index", "Work_Management", new { page = "Rental_List" })">임대 품목/일정</a></li>
+                                       <li><a href="@Url.Action("Index", "Work_Management", new { page = "Delivery_Schedule" })">납기 일정</a></li>
+                                   </ul>
+                               </div>
                            </li>
 <li class="sidebar-dropdown text-white" id="menu_group_member_management">
                                <a href="#"><i class="fas fa-user me-2"></i><span class="menu-text">회원관리</span></a>
@@ -181,52 +246,20 @@
                                <a href="#"><i class="fas fa-box-open me-2"></i><span class="menu-text">상품관리</span></a>
                                <div class="sidebar-submenu">
                                    <ul>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "AllProudctMng" })">AllProudctMng</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "RegisterProduct" })">RegisterProduct</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "AllProudctMng" })">전체 상품관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "RegisterProduct" })">상품 등록</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductLeftMng" })">재고 관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductViewArray" })">진열 관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductOptionMng" })">옵션·재고</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "BrandMng" })">브랜드 관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductReview" })">상품 후기</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "SearchingWordMng" })">검색어 관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "SearchingWordList" })">검색어 순위</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductExcelRegister" })">엑셀(CSV) 등록</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductExcelChange" })">엑셀(CSV) 수정</a></li>
                                        <li><a href="@Url.Action("Index", "Product_Management", new { page = "ChannelProductMng" })">채널 상품 관리</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "BeforeMng" })">BeforeMng</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "BrandMng" })">BrandMng</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "CuponO" })">CuponO</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "CuponP" })">CuponP</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "Fiancise_ShopMng" })">Fiancise_ShopMng</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "OptionExcel" })">OptionExcel</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "PriceEquals" })">PriceEquals</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductAskMng" })">ProductAskMng</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductDetailC" })">ProductDetailC</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductExcelChange" })">ProductExcelChange</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductExcelRegister" })">ProductExcelRegister</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductLeftMng" })">ProductLeftMng</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductOptionMng" })">ProductOptionMng</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductReview" })">ProductReview</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductViewArray" })">ProductViewArray</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "Provider_thinkShop" })">Provider_thinkShop</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "SearchingWordList" })">SearchingWordList</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "SearchingWordMng" })">SearchingWordMng</a></li>
-                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "WaitingShopMng" })">WaitingShopMng</a></li>
-                                   </ul>
-                               </div>
-                           </li>
-<li class="sidebar-dropdown text-white" id="menu_group_order_management">
-                               <a href="#"><i class="fas fa-shopping-cart me-2"></i><span class="menu-text">주문관리</span></a>
-                               <div class="sidebar-submenu">
-                                   <ul>
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_List" })">Order_List</a></li>
-
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Ready" })">Order_Ready</a></li>
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Refund" })">Order_Refund</a></li>
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Ordering" })">Ordering</a></li>
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_AfterChange" })">Order_AfterChange</a></li>
-
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Done" })">Order_Done</a></li>
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_BeforeWithdraw" })">Order_BeforeWithdraw</a></li>
-
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Charge_Done" })">Order_Charge_Done</a></li>
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_ChargeReq" })">Order_ChargeReq</a></li>
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_CancelCharge" })">Order_CancelCharge</a></li>
-
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "Order_Excel" })">Order_Excel</a></li>
-                                       <li><a href="@Url.Action("Index", "Order_Management", new { page = "AdminMemo" })">AdminMemo</a></li>
-
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "PriceEquals" })">가격비교·채널 안내</a></li>
+                                       <li><a href="@Url.Action("Index", "Product_Management", new { page = "ProductAskMng" })">상품 문의</a></li>
                                    </ul>
                                </div>
                            </li>
@@ -234,10 +267,10 @@
                                <a href="#"><i class="fas fa-headset me-2"></i><span class="menu-text">고객지원</span></a>
                                <div class="sidebar-submenu">
                                    <ul>
-                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "DIS_User" })">DIS_User</a></li>
-                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "FAQ_fen" })">FAQ_fen</a></li>
-                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "FAQ_mng" })">FAQ_mng</a></li>
-                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "TAQ" })">TAQ</a></li>
+                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "DIS_User" })">회원 탈퇴내역</a></li>
+                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "FAQ_fen" })">FAQ 분류</a></li>
+                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "FAQ_mng" })">FAQ 관리</a></li>
+                                       <li><a href="@Url.Action("Index", "Customer_Support", new { page = "TAQ" })">1:1 상담문의</a></li>
                                    </ul>
                                </div>
                            </li>
@@ -245,16 +278,16 @@
                                <a href="#"><i class="fas fa-store me-2"></i><span class="menu-text">가맹점관리</span></a>
                                <div class="sidebar-submenu">
                                    <ul>
-                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_List" })">Franchise_List</a></li>
-                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_parent_log" })">Franchise_parent_log</a></li>
-                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_detail" })">Franchise_profit_detail</a></li>
-                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_list" })">Franchise_profit_list</a></li>
-                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_policy" })">Franchise_profit_policy</a></li>
-                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_req" })">Franchise_profit_req</a></li>
-                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_register_req" })">Franchise_register_req</a></li>
-                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_setting" })">Franchise_setting</a></li>
-                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_SS" })">Franchise_SS</a></li>
-                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_tree" })">Franchise_tree</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_List" })">가맹점 전체목록</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_register_req" })">가맹점 신규신청</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_tree" })">가맹점 트리구조</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_setting" })">가맹점 환경설정</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_policy" })">가맹점 수수료정책</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_list" })">가맹점 수수료내역</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_detail" })">가맹점 수수료보기</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_profit_req" })">가맹점 수수료정산요청</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_parent_log" })">추천인변경 로그</a></li>
+                                       <li><a href="@Url.Action("Index", "Franchise_Management", new { page = "Franchise_SS" })">가맹점 주문통계</a></li>
                                    </ul>
                                </div>
                            </li>
@@ -267,7 +300,7 @@
               @RenderBody()
            </div>
            <footer id="ft" class="layout-page-footer border-top bg-white text-center small text-secondary py-3 px-3 mt-2">
-               <p class="mb-0">Copyright © 행복을 주는 쇼핑몰!. All rights reserved.</p>
+               <p class="mb-0">Copyright © 감자마을. All rights reserved.</p>
            </footer>
        </div>
             </div>
@@ -798,7 +831,6 @@
                         "member_monthlylogin": "member_monthlylogin",
                         "member_logindayily": "member_logindayily",
                         "상담문의": "TAQ",
-                        "쿠폰관리(온라인)": "CuponO",
                         "주문관리(전체)": "Order_List",
                         "전체상품관리": "AllProudctMng",
                         "카테고리관리": "Category_Management"
@@ -836,6 +868,12 @@
                 "ABanner_mng": "통합 배너관리",
                 "EachPage_mng": "개별 페이지관리",
                 "Popup_mng": "팝업 관리",
+                "Popup_form": "팝업 편집",
+                "Consult_List": "상담 전체",
+                "Chat": "실시간 채팅",
+                "Work_List": "공사 관리",
+                "Rental_List": "임대 품목/일정",
+                "Delivery_Schedule": "납기 일정",
 
                 // Franchise_Management
                 "Franchise_List": "가맹점 전체목록",
@@ -861,43 +899,36 @@
 
                 // Order_Management
                 "AdminMemo": "관리자메모",
-                "Order_AfterChange": "배송후 교환",
-                "Order_BeforeWithdraw": "입금전 취소",
-                "Order_CancelCharge": "취소/교환/반품/환불 관리",
+                "Order_AfterChange": "교환 관리",
+                "Order_BeforeWithdraw": "환불 관리",
+                "Order_CancelCharge": "취소 관리",
                 "Order_Charge_Done": "입금완료",
                 "Order_ChargeReq": "입금대기",
                 "Order_Done": "배송완료",
-                "Order_Excel": "엑셀 배송일괄처리",
+                "Order_Excel": "엑셀 배송일괄",
                 "Order_List": "주문리스트(전체)",
                 "Order_Ready": "배송준비",
-                "Order_Refund": "배송전 환불",
+                "Order_Refund": "반품 관리",
                 "Ordering": "배송중",
 
                 // Product_Management
                 "AllProudctMng": "전체 상품관리",
-                "BeforeMng": "공급사 보류상품",
                 "BrandMng": "브랜드 관리",
-                "CuponO": "쿠폰관리 (온라인)",
-                "CuponP": "쿠폰관리 (인쇄용)",
-                "Fiancise_ShopMng": "가맹점 상품관리",
-                "OptionExcel": "옵션 엑셀일괄등록",
-                "PriceEquals": "가격비교사이트 연동",
-                "ProductAskMng": "상품 문의관리",
+                "PriceEquals": "가격비교·채널 안내",
+                "ProductAskMng": "상품 문의",
                 "ProductDetailC": "상품정보수정",
-                "ProductExcelChange": "상품 엑셀일괄수정",
-                "ProductExcelRegister": "상품 엑셀일괄등록",
-                "ProductLeftMng": "상품 재고관리",
-                "ProductOptionMng": "상품 옵션재고관리",
-                "ProductReview": "상품 후기관리",
-                "ProductViewArray": "상품 진열관리",
-                "Provider_thinkShop": "공급사 대기상품",
+                "ProductExcelChange": "엑셀(CSV) 수정",
+                "ProductExcelRegister": "엑셀(CSV) 등록",
+                "ProductLeftMng": "재고 관리",
+                "ProductOptionMng": "옵션·재고",
+                "ProductReview": "상품 후기",
+                "ProductViewArray": "진열 관리",
                 "RegisterProduct": "상품 등록",
                 "ChannelProductMng": "채널 상품 관리",
                 "ChannelSettings": "채널 연동 설정",
                 "AISettings": "AI 설정",
-                "SearchingWordList": "상품 검색어순위",
-                "SearchingWordMng": "상품 검색어관리",
-                "WaitingShopMng": "공급사 신규신청"
+                "SearchingWordList": "검색어 순위",
+                "SearchingWordMng": "검색어 관리"
             };
 
             $("#sidebar .sidebar-submenu a").each(function () {
@@ -909,21 +940,48 @@
                 }
             });
 
-            // 현재 URL에 맞는 메뉴 선택 표시
+            // 현재 URL에 맞는 메뉴 선택 표시 (경로+쿼리 정확히 일치하는 항목 1개만)
             (function highlightCurrentMenu() {
-                var path = (window.location.pathname || "").replace(/\/+$/, "").toLowerCase();
-                if (!path) return;
+                function menuKey(href) {
+                    try {
+                        var u = new URL(href, window.location.origin);
+                        var path = u.pathname.replace(/\/+$/, "").toLowerCase();
+                        var sp = new URLSearchParams(u.search);
+                        var keys = Array.from(sp.keys()).sort();
+                        var qs = keys.map(function (k) { return k.toLowerCase() + "=" + (sp.get(k) || "").toLowerCase(); }).join("&");
+                        return path + (qs ? "?" + qs : "");
+                    } catch (e) { return ""; }
+                }
+                var currentKey = menuKey(window.location.href);
+                if (!currentKey) return;
+
+                $("#sidebar .sidebar-submenu li").removeClass("active");
+                $("#sidebar .sidebar-dropdown").removeClass("active");
+
+                var $hit = null;
                 $("#sidebar .sidebar-submenu a").each(function () {
-                    var href = $(this).attr("href") || "";
-                    var absPath = "";
-                    try { absPath = new URL(href, window.location.origin).pathname.replace(/\/+$/, "").toLowerCase(); }
-                    catch (e) { return; }
-                    if (!absPath) return;
-                    if (path === absPath || path.indexOf(absPath + "/") === 0) {
-                        $(this).closest("li").addClass("active");
-                        var $dd = $(this).closest(".sidebar-dropdown");
-                        $dd.addClass("active");
-                        $dd.children(".sidebar-submenu").show();
+                    var key = menuKey($(this).attr("href") || "");
+                    if (key && key === currentKey) {
+                        $hit = $(this);
+                        return false;
+                    }
+                });
+
+                if ($hit && $hit.length) {
+                    $hit.closest("li").addClass("active");
+                    var $dd = $hit.closest(".sidebar-dropdown");
+                    $dd.addClass("active");
+                    $dd.children(".sidebar-submenu").show();
+                    return;
+                }
+
+                // 서브메뉴 없는 단일 링크 (대시보드 등)
+                $("#sidebar > .sidebar-content .sidebar-menu > .sidebar-dropdown > a").each(function () {
+                    var $a = $(this);
+                    if ($a.siblings(".sidebar-submenu").length) return;
+                    var key = menuKey($a.attr("href") || "");
+                    if (key && key === currentKey) {
+                        $a.closest(".sidebar-dropdown").addClass("active");
                     }
                 });
             })();
@@ -1320,6 +1378,40 @@
                 heading.parentNode.replaceChild(h1, heading);
             });
 
+            function setBadge(id, n) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                var v = Number(n || 0);
+                el.textContent = String(v);
+                var link = el.closest && el.closest('.header-stat');
+                if (v > 0) {
+                    el.classList.remove('is-zero');
+                    if (link) {
+                        link.classList.add('has-count');
+                        link.classList.remove('is-count-zero');
+                    }
+                } else {
+                    el.classList.add('is-zero');
+                    if (link) {
+                        link.classList.add('is-count-zero');
+                        link.classList.remove('has-count');
+                    }
+                }
+            }
+            if (window.jQuery) {
+                jQuery.getJSON('@Url.Action("AdminOrderCountsJson", "AdminShop")').done(function (res) {
+                    if (!res || !res.ok) return;
+                    setBadge('dashboard_order_request_count', res.order_request);
+                    setBadge('dashboard_deposit_request_count', res.deposit_request);
+                    setBadge('dashboard_shipping_count', res.shipping);
+                    setBadge('dashboard_cancel_request_count', res.cancel_req);
+                    setBadge('dashboard_exchange_request_count', res.exchange_total);
+                    setBadge('dashboard_return_request_count', res.return_total);
+                    setBadge('dashboard_refund_request_count', res.refund_req);
+                    setBadge('dashboard_cs_one_to_one_count', res.inquiry_waiting);
+                    setBadge('dashboard_chat_count', res.chat_unread);
+                });
+            }
         });
     </script>
     <style>

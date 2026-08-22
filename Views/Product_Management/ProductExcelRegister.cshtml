@@ -1,68 +1,101 @@
 @{
-    ViewBag.Title = "업소 관리";
-    ViewBag.pTitle = "업소 관리";
-    ViewBag.pageTitle = "업소 관리";
+    ViewBag.Title = "상품 엑셀(CSV) 등록";
+    ViewBag.pTitle = "상품 엑셀(CSV) 등록";
+    ViewBag.pageTitle = "상품 엑셀(CSV) 등록";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+    var exportUrl = Url.Action("AdminProductCsvExport", "AdminShop");
+    var changeUrl = Url.Action("Index", "Product_Management", new { page = "ProductExcelChange" });
 }
-<div class="s_wrap">
-	<h1>상품 엑셀일괄등록</h1>
-	
-<form name="fitemexcel" id="fitemexcel" method="post" onsubmit="return fitemexcel_submit(this);" enctype="MULTIPART/FORM-DATA">
+<div class="s_wrap pex">
+    <div class="pex-head">
+        <div>
+            <h1>상품 CSV 등록</h1>
+            <p class="pex-desc">CSV 텍스트를 붙여넣거나 파일을 읽어 상품을 일괄 등록합니다.</p>
+        </div>
+        <div class="pex-head-actions">
+            <a class="pex-link" href="@changeUrl">CSV 수정 →</a>
+            <a class="btn_medium bx-white" href="@exportUrl"><i class="fa fa-download"></i> 템플릿/내보내기</a>
+        </div>
+    </div>
 
-<div class="tbl_frm02">
-	<table>
-	<colgroup>
-		<col class="w180">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row">샘플파일 다운</th>
-		<td><a href="lib/Excel/itemexcel.xls" class="btn_small bx-blue"><i class="fa fa-download"></i> 샘플파일 다운로드</a></td>
-	</tr>
-	<tr>
-		<th scope="row">파일 업로드</th>
-		<td><input type="file" name="excelfile"></td>
-	</tr>
-	</tbody>
-	</table>
+    <div class="pex-tips">
+        <span>id 없으면 신규 등록</span>
+        <span>UTF-8 CSV 권장</span>
+        <span>첫 행 = 헤더</span>
+    </div>
+
+    <div class="pex-card">
+        <h2 class="pex-card__title">컬럼 안내</h2>
+        <ul class="pex-cols">
+            <li><code>id</code> — 선택. 있으면 수정, 없으면 신규</li>
+            <li><code>name</code> — 상품명 (필수)</li>
+            <li><code>category_id</code> — 카테고리 ID (필수)</li>
+            <li><code>sale_price</code> — 판매가</li>
+            <li><code>list_price</code> — 정가</li>
+            <li><code>stock</code> — 재고</li>
+            <li><code>is_active</code> — 진열 (true/false 또는 1/0)</li>
+        </ul>
+        <pre class="pex-sample">id,name,category_id,sale_price,list_price,stock,is_active
+,유기농 현미 4kg,1,18900,22000,50,true</pre>
+    </div>
+
+    <div class="pex-card">
+        <div class="pex-toolbar">
+            <label class="btn_small bx-white" for="pex_file"><i class="fa fa-folder-open"></i> CSV 파일 불러오기</label>
+            <input type="file" id="pex_file" accept=".csv,text/csv,text/plain" style="display:none;" />
+            <button type="button" class="btn_medium green" id="pex_btn_import"><i class="fa fa-upload"></i> 가져오기</button>
+        </div>
+        <label class="pex-label" for="pex_text">CSV 내용</label>
+        <textarea id="pex_text" class="frm_input pex-textarea" rows="14" placeholder="CSV를 붙여넣으세요…"></textarea>
+        <p class="pex-hint" id="pex_msg"></p>
+    </div>
 </div>
 
-<div class="btn_confirm">
-	<input type="submit" value="상품 일괄등록" class="btn_large">
-</div>
-</form>
-
-<div class="information">
-	<h4>도움말</h4>
-	<div class="content">
-		<div class="desc02">
-			<p>ㆍ엑셀자료는 1회 업로드당 최대 1,000건까지 이므로 1,000건씩 나누어 업로드 하시기 바랍니다.</p>
-			<p>ㆍ엑셀파일을 저장하실 때는 <strong>Excel 97 - 2003 통합문서 (*.xls)</strong>로 저장하셔야 합니다.</p>
-			<p>ㆍ엑셀데이터는 4번째 라인부터 저장되므로 샘플파일 설명글과 타이틀은 지우시면 안됩니다.</p>
-		</div>
-	 </div>
-</div>
+<style>
+.pex-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.pex-head h1{margin:0 0 4px;font-size:1.35rem;}
+.pex-desc{margin:0;color:#64748b;font-size:.9rem;max-width:520px;}
+.pex-head-actions{display:flex;align-items:center;gap:10px;}
+.pex-link{color:#0f766e;font-weight:600;text-decoration:none;font-size:.9rem;}
+.pex-tips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.pex-tips span{background:#ecfdf5;color:#047857;border-radius:999px;padding:4px 10px;font-size:.78rem;}
+.pex-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:14px;}
+.pex-card__title{margin:0 0 10px;font-size:1rem;}
+.pex-cols{margin:0;padding-left:18px;color:#475569;font-size:.88rem;line-height:1.7;}
+.pex-cols code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.8rem;}
+.pex-sample{margin:12px 0 0;padding:12px;background:#0f172a;color:#e2e8f0;border-radius:8px;font-size:.8rem;overflow:auto;}
+.pex-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+.pex-label{display:block;margin-bottom:6px;font-size:.82rem;font-weight:600;color:#334155;}
+.pex-textarea{width:100%;min-height:220px;font-family:Consolas,monospace;font-size:.85rem;resize:vertical;}
+.pex-hint{margin:8px 0 0;font-size:.85rem;color:#64748b;}
+.pex-hint.is-ok{color:#047857;}
+.pex-hint.is-err{color:#b91c1c;}
+</style>
 
 <script>
-function fitemexcel_submit(f)
-{
-    if(!f.excelfile.value) {
-        alert('(*.xls) 파일을 업로드해주십시오.');
-        return false;
-    }
-	
-	if(!f.excelfile.value.match(/\.(xls)$/i) && f.excelfile.value) {
-        alert('(*.xls) 파일만 등록 가능합니다.');
-        return false;
-    }
-
-	if(!confirm("상품 일괄등록을 진행하시겠습니까?"))
-		return false;
-	
-	f.action = tb_admin_url+"/goods.php?code=xls_reg_update";
-	return true;
-}
-</script></div>
+(function ($) {
+    var importUrl = '@Url.Action("AdminProductCsvImportAjax", "AdminShop")';
+    $('#pex_file').on('change', function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            $('#pex_text').val(e.target.result || '');
+            $('#pex_msg').removeClass('is-ok is-err').text(f.name + ' 불러옴');
+        };
+        reader.readAsText(f);
+    });
+    $('#pex_btn_import').on('click', function () {
+        var csvText = $('#pex_text').val();
+        if (!$.trim(csvText)) { alert('CSV 내용을 입력해 주세요.'); return; }
+        $('#pex_msg').removeClass('is-ok is-err').text('가져오는 중…');
+        $.post(importUrl, { csvText: csvText }).done(function (r) {
+            var msg = (r && r.message) || (r && r.ok ? '완료' : '실패');
+            $('#pex_msg').toggleClass('is-ok', !!(r && r.ok)).toggleClass('is-err', !(r && r.ok)).text(msg);
+            alert(msg);
+        }).fail(function () {
+            $('#pex_msg').addClass('is-err').text('요청 실패');
+        });
+    });
+})(jQuery);
+</script>

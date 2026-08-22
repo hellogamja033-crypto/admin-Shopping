@@ -1,307 +1,244 @@
 @{
-    ViewBag.Title = "업소 관리";
-    ViewBag.pTitle = "업소 관리";
-    ViewBag.pageTitle = "업소 관리";
+    ViewBag.Title = "가맹점 전체목록";
+    ViewBag.pTitle = "가맹점 전체목록";
+    ViewBag.pageTitle = "가맹점 전체목록";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
 }
-<div class="s_wrap">
-	<h1>가맹점 전체목록</h1>
+<div class="s_wrap frmng">
+    <div class="fr-head">
+        <div>
+            <h1>가맹점 전체목록</h1>
+            <p class="fr-desc">가맹점·지점을 검색하고 등록·수정·상태 변경을 한 화면에서 처리합니다.</p>
+        </div>
+        <button type="button" class="btn_medium fr-btn" id="fr_add"><i class="fa fa-plus"></i> 가맹점 등록</button>
+    </div>
+    <div class="fr-toolbar">
+        <input type="search" id="fr_q" class="frm_input fr-search" placeholder="아이디·이름·전화·도메인" />
+        <select id="fr_status" class="frm_input fr-select">
+            <option value="">상태 전체</option>
+            <option value="active">활성</option>
+            <option value="suspended">정지</option>
+            <option value="pending">대기</option>
+        </select>
+        <select id="fr_level" class="frm_input fr-select">
+            <option value="">등급 전체</option>
+            <option value="franchise">가맹점</option>
+            <option value="branch">지점</option>
+        </select>
+        <button type="button" class="btn_medium fr-btn" id="fr_search">검색</button>
+        <span class="fr-count" id="fr_count"></span>
+    </div>
+    <div class="fr-table-wrap">
+        <table class="fr-table">
+            <thead>
+                <tr>
+                    <th class="col-num" style="width:56px;">ID</th>
+                    <th>가맹점</th>
+                    <th style="width:90px;">등급</th>
+                    <th>추천인</th>
+                    <th style="width:110px;">연락처</th>
+                    <th style="width:90px;">적립수수료</th>
+                    <th style="width:80px;">상태</th>
+                    <th style="width:160px;">관리</th>
+                </tr>
+            </thead>
+            <tbody id="fr_tbody"><tr><td colspan="8" class="fr-empty">불러오는 중…</td></tr></tbody>
+        </table>
+    </div>
+</div>
+<div class="fr-modal" id="fr_modal" aria-hidden="true">
+    <div class="fr-modal__bd" data-close="1"></div>
+    <div class="fr-modal__panel">
+        <h3 id="fr_modal_title">가맹점 등록</h3>
+        <input type="hidden" id="fr_id" />
+        <div class="fr-grid">
+            <div><label class="fr-label">아이디 *</label><input id="fr_login" class="frm_input" maxlength="80" /></div>
+            <div><label class="fr-label">가맹점명 *</label><input id="fr_name" class="frm_input" maxlength="100" /></div>
+            <div><label class="fr-label">전화</label><input id="fr_phone" class="frm_input" maxlength="40" /></div>
+            <div><label class="fr-label">이메일</label><input id="fr_email" class="frm_input" maxlength="120" /></div>
+            <div><label class="fr-label">도메인</label><input id="fr_domain" class="frm_input" maxlength="200" /></div>
+            <div><label class="fr-label">추천인(상위)</label><select id="fr_parent" class="frm_input"><option value="">없음</option></select></div>
+            <div><label class="fr-label">등급</label>
+                <select id="fr_level_edit" class="frm_input"><option value="franchise">가맹점</option><option value="branch">지점</option></select>
+            </div>
+            <div><label class="fr-label">상태</label>
+                <select id="fr_status_edit" class="frm_input"><option value="active">활성</option><option value="suspended">정지</option><option value="pending">대기</option></select>
+            </div>
+            <div><label class="fr-label">수수료율(%)</label><input type="number" id="fr_rate" class="frm_input" min="0" max="100" step="0.1" placeholder="기본정책 사용" /></div>
+            <div><label class="fr-label">만료일</label><input type="date" id="fr_expire" class="frm_input" /></div>
+            <div><label class="fr-label">은행</label><input id="fr_bank" class="frm_input" maxlength="80" /></div>
+            <div><label class="fr-label">계좌</label><input id="fr_account" class="frm_input" maxlength="80" /></div>
+            <div class="fr-span2"><label class="fr-label">예금주</label><input id="fr_holder" class="frm_input" maxlength="80" /></div>
+            <div class="fr-span2"><label class="fr-label">메모</label><input id="fr_memo" class="frm_input" maxlength="500" /></div>
+        </div>
+        <div class="fr-modal__btns">
+            <button type="button" class="btn_medium fr-btn" id="fr_save">저장</button>
+            <button type="button" class="btn_medium bx-white" data-close="1">취소</button>
+        </div>
+    </div>
+</div>
+<style>
+.fr-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.fr-head h1{margin:0 0 4px;font-size:1.35rem;}
+.fr-desc{margin:0;color:#64748b;font-size:.9rem;max-width:560px;}
+.fr-btn,.s_wrap.frmng .fr-btn{background:#c34444!important;border-color:#c34444!important;color:#fff!important;}
+.fr-btn:hover{background:#a83232!important;border-color:#a83232!important;}
+.fr-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;}
+.fr-search{flex:1;min-width:160px;max-width:280px;}
+.fr-select{width:auto;min-width:110px;}
+.fr-count{margin-left:auto;color:#94a3b8;font-size:.85rem;}
+.fr-table-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:auto;}
+.fr-table{width:100%;border-collapse:collapse;font-size:.86rem;}
+.fr-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:left;}
+.fr-table th.col-num,.fr-table td.col-num{text-align:center!important;}
+.fr-table td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+.fr-empty{text-align:center;padding:36px 12px;color:#94a3b8;}
+.fr-name{font-weight:600;color:#0f172a;}
+.fr-sub{display:block;font-size:.78rem;color:#94a3b8;margin-top:2px;}
+.fr-badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:700;}
+.fr-badge--fr{background:#fee2e2;color:#b91c1c;}
+.fr-badge--br{background:#e0e7ff;color:#3730a3;}
+.fr-badge--on{background:#ecfdf5;color:#047857;}
+.fr-badge--off{background:#f1f5f9;color:#64748b;}
+.fr-badge--wait{background:#fef3c7;color:#b45309;}
+.fr-actions{display:flex;gap:4px;flex-wrap:wrap;}
+.fr-modal{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:16px;}
+.fr-modal.is-on{display:flex;}
+.fr-modal__bd{position:absolute;inset:0;background:rgba(15,23,42,.45);}
+.fr-modal__panel{position:relative;background:#fff;border-radius:14px;padding:20px;width:100%;max-width:720px;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(15,23,42,.2);}
+.fr-modal__panel h3{margin:0 0 14px;font-size:1.1rem;}
+.fr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;}
+.fr-span2{grid-column:1/-1;}
+.fr-label{display:block;font-size:.8rem;color:#64748b;margin-bottom:4px;}
+.fr-modal__btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+@@media(max-width:700px){.fr-grid{grid-template-columns:1fr;}}
+</style>
 <script>
-jQuery(function($){
-    $.datepicker.regional["ko"] = {
-        closeText: "닫기",
-        prevText: "이전달",
-        nextText: "다음달",
-        currentText: "오늘",
-        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
-        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
-        dayNames: ["일","월","화","수","목","금","토"],
-        dayNamesShort: ["일","월","화","수","목","금","토"],
-        dayNamesMin: ["일","월","화","수","목","금","토"],
-        weekHeader: "Wk",
-        dateFormat: "yymmdd",
-        firstDay: 0,
-        isRTL: false,
-        showMonthAfterYear: true,
-        yearSuffix: ""
-    };
-	$.datepicker.setDefaults($.datepicker.regional["ko"]);
-});
-</script>
-<form name="fsearch" id="fsearch" method="get">
-<input type="hidden" name="code" value="plist">
-<div class="information">
-	<h4>검색</h4>
-	<div class="content">
-		<div class="tbl_frm01 mart10">
-	<table>
-	<colgroup>
-		<col class="w100">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row">검색어</th>
-		<td>
-			<select name="sfl">
-				<option value="id">아이디</option>
-				<option value="name">회원명</option>
-				<option value="homepage">도메인</option>
-			</select>
-			<input type="text" name="stx" value="" class="frm_input" size="30">
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">만료일</th>
-		<td>
-			<label for="fr_date" class="sound_only">시작일</label>
-<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
- ~ 
-<label for="to_date" class="sound_only">종료일</label>
-<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
-<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>
-	</tr>
-	<tr>
-		<th scope="row">레벨검색</th>
-		<td>
-			<label><input type="radio" name="sst" value="" checked="checked"> 전체</label>
-<label><input type="radio" name="sst" value="6"> 가맹점</label>
-<label><input type="radio" name="sst" value="5"> 지점</label>
-		</td>
-	</tr>
-	</tbody>
-	</table>
-</div>
-		<div class="btn_confirm">
-			<input type="submit" value="검색" class="btn_medium">
-			<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
-		</div>
-	</div>
-</div>
-</form>
-
-<form name="fplist" id="fplist" method="post" action="admin/partner/pt_plistupdate.php" onsubmit="return fplist_submit(this);">
-<input type="hidden" name="q1" value="code=plist">
-<input type="hidden" name="page" value="1">
-<div class="information mart30">
-	<h4>가맹점 전체목록</h4>
-	<div class="content">
-<div class="local_ov mart30">
-	전체 : <b class="fc_red">2</b> 명 조회
-	<strong class="ov_a">총 수수료잔액 : 113,485원 </strong>
-</div>
-
-<div class="tbl_head02">
-	<table id="partner_list" class="tablef">
-	<colgroup>
-		<col class="w50">
-		<col class="w130">
-		<col class="w130">
-		<col class="w130">
-		<col class="w80">
-		<col class="w80">
-		<col class="w80">
-		<col>
-		<col>
-		<col class="w90">
-		<col class="w90">
-		<col class="w90">
-		<col class="w60">
-		<col class="w60">
-		<col class="w60">
-		<col class="w60">
-		<col class="w80">
-	</colgroup>
-	<thead>
-	<tr>
-		<th scope="col" rowspan="2"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
-		<th scope="col" rowspan="2"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=name&amp;orderby=asc">회원명</a></th>
-		<th scope="col" rowspan="2"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=id&amp;orderby=asc">아이디</a></th>
-		<th scope="col" rowspan="2"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=grade&amp;orderby=asc">레벨</a></th>
-		<th scope="col" rowspan="2"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=term_date&amp;orderby=asc">만료일</a></th>
-		<th scope="col" colspan="2">스킨</th>
-		<th scope="col" rowspan="2">도메인</th>
-		<th scope="col" rowspan="2">서브도메인</th>
-		<th scope="col" colspan="3">수수료집계</th>
-		<th scope="col" colspan="4">접속자집계</th>
-		<th scope="col" rowspan="2">카테고리</th>
-	</tr>
-	<tr class="rows">
-		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=theme&amp;orderby=asc">PC</a></th>
-		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=mobile_theme&amp;orderby=asc">모바일</a></th>
-		<th scope="col" class="th_bg2"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=pay&amp;orderby=asc">현재잔액</a></th>
-		<th scope="col" class="th_bg2">총적립액</th>
-		<th scope="col" class="th_bg2">총차감액</th>
-		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=vi_today&amp;orderby=asc">오늘</a></th>
-		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=vi_yesterday&amp;orderby=asc">어제</a></th>
-		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=vi_max&amp;orderby=asc">최대</a></th>
-		<th scope="col" class="th_bg"><a href="admin/partner.php?code=plist&amp;page=&amp;filed=vi_sum&amp;orderby=asc">전체</a></th>
-	</tr>
-	</thead>
-	<tbody class="list">
-	<tr class="list0">
-		<td>
-			<input type="hidden" name="mb_id[0]" value="submall">
-			<label for="chk_0" class="sound_only">submall 님</label>
-			<input type="checkbox" name="chk[]" value="0" id="chk_0">
-		</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">가맹점몰</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=submall" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=submall&amp;name=%EA%B0%80%EB%A7%B9%EC%A0%90%EB%AA%B0&amp;email=2NWdkZ2d0JOpxKbUx66a12PJ1M8=" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01030263093" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=submall" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=submall&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=submall" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=submall&name=%EA%B0%80%EB%A7%B9%EC%A0%90%EB%AA%B0&email=2NWdkZ2d0JOpxKbUx66a12PJ1M8=" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01030263093" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=submall" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=submall&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">submall</td>
-		<td>가맹점</td>
-		<td class="txt_expired">무제한</td>
-		<td>basic</td>
-		<td>basic</td>
-		<td class="tal"></td>
-		<td class="tal"><a href="http://submall.demofran.com/" target="_blank">submall.demofran.com</a></td>
-		<td class="tar">15</td>
-		<td class="tar">15</td>
-		<td class="tar">0</td>
-		<td class="tar">1</td>
-		<td class="tar">0</td>
-		<td class="tar">2</td>
-		<td class="tar">15</td>
-		<td><a href="admin/partner/pt_category.php?mb_id=submall" onclick="win_open(this,&#39;pop_category&#39;,&#39;900&#39;,&#39;687&#39;,&#39;yes&#39;);return false;" class="btn_small bx-white">카테고리</a></td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="mb_id[1]" value="test1">
-			<label for="chk_1" class="sound_only">test1 님</label>
-			<input type="checkbox" name="chk[]" value="1" id="chk_1">
-		</td>
-		<td class="tal"><span class="sv_wrap">
-<a href="javascript:void(0);" class="sv_member">한글만</a>
-<span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,&#39;win_member&#39;,&#39;1200&#39;,&#39;600&#39;,&#39;yes&#39;);return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&amp;name=%ED%95%9C%EA%B8%80%EB%A7%8C&amp;email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,&#39;win_email&#39;,&#39;650&#39;,&#39;580&#39;,&#39;no&#39;); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,&#39;win_sms&#39;,&#39;400&#39;,&#39;400&#39;,&#39;no&#39;); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&amp;lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-
-<noscript class="sv_nojs"><span class="sv">
-<a href="admin/pop_memberform.php?mb_id=test1" onclick="win_open(this,'win_member','1200','600','yes');return false;">회원정보수정</a>
-<a href="admin/formmail.php?mb_id=test1&name=%ED%95%9C%EA%B8%80%EB%A7%8C&email=2cqjpGJxyZ+YzNKUyaei" onclick="win_open(this,'win_email','650','580','no'); return false;">메일보내기</a>
-<a href="admin/sms/sms_user.php?ph=01011111111" onclick="win_open(this,'win_sms','400','400','no'); return false;">SMS보내기</a>
-<a href="admin/admin_ss_login.php?mb_id=test1" target="_blank">쇼핑몰로그인</a>
-<a href="admin/admin_ss_login.php?mb_id=test1&lg_type=P" target="_blank">가맹점로그인</a>
-</span>
-</noscript></span></td>
-		<td class="tal">test1</td>
-		<td>가맹점</td>
-		<td class="txt_expired">무제한</td>
-		<td>basic</td>
-		<td>basic</td>
-		<td class="tal"></td>
-		<td class="tal"><a href="http://test1.demofran.com/" target="_blank">test1.demofran.com</a></td>
-		<td class="tar">113,470</td>
-		<td class="tar">113,470</td>
-		<td class="tar">0</td>
-		<td class="tar">1</td>
-		<td class="tar">0</td>
-		<td class="tar">39</td>
-		<td class="tar">1,158</td>
-		<td><a href="admin/partner/pt_category.php?mb_id=test1" onclick="win_open(this,&#39;pop_category&#39;,&#39;900&#39;,&#39;687&#39;,&#39;yes&#39;);return false;" class="btn_small bx-white">카테고리</a></td>
-	</tr>
-		</tbody>
-	</table>
-</div>
-	</div>
-</div>
-</form>
-
-<div class="information mart30">
-	<h4>개별회원 수수료 증감 설정</h4>
-	<div class="content">
-<form name="fplist2" id="fplist2" method="post" action="admin/partner/pt_ppayupdate.php" autocomplete="off">
-<input type="hidden" name="q1" value="code=plist">
-<input type="hidden" name="page" value="1">
-<input type="hidden" name="token" value="">
-<div class="tbl_frm01">
-	<table>
-	<colgroup>
-		<col class="w120">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row"><label for="mb_id">회원아이디</label></th>
-		<td><input type="text" name="mb_id" value="" id="mb_id" required="" class="required frm_input" style="background-position: right top; background-repeat: no-repeat;"></td>
-	</tr>
-	<tr>
-		<th scope="row"><label for="pp_content">수수료내용</label></th>
-		<td><input type="text" name="pp_content" id="pp_content" required="" class="required frm_input" size="60" style="background-position: right top; background-repeat: no-repeat;"></td>
-	</tr>
-	<tr>
-		<th scope="row"><label for="pp_pay">수수료금액</label></th>
-		<td><input type="text" name="pp_pay" id="pp_pay" required="" class="required frm_input" size="10" style="background-position: right top; background-repeat: no-repeat;"> 원</td>
-	</tr>
-	</tbody>
-	</table>
-</div>
-
-<div class="btn_confirm">
-	<input type="submit" value="수수료적용" class="btn_large red">
-</div>
-</form>
-	</div>
-</div>
-
-<div class="information">
-	<h4>도움말</h4>
-	<div class="content">
-		<div class="desc02">
-			<p>ㆍ수수료를 적립할 경우 양수만 입력하시기 바랍니다. 예) 3000</p>
-			<p>ㆍ수수료를 차감할 경우 음수도 포함해 입력하시기 바랍니다. 예) -3000</p>
-			<p class="fc_red">ㆍ수수료 차감액이 현재 잔액보다 클경우 차감되지 않습니다.</p>
-		</div>
-	</div>
-</div>
-
-<script>
-function fplist_submit(f)
-{
-    if(!is_checked("chk[]")) {
-        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
-        return false;
+(function ($) {
+    var listUrl = '@Url.Action("AdminFranchiseListJson", "AdminShop")';
+    var saveUrl = '@Url.Action("AdminFranchiseSaveAjax", "AdminShop")';
+    var statusUrl = '@Url.Action("AdminFranchiseStatusAjax", "AdminShop")';
+    var delUrl = '@Url.Action("AdminFranchiseDeleteAjax", "AdminShop")';
+    var allItems = [];
+    function esc(s) { return $('<div/>').text(s == null ? '' : String(s)).html(); }
+    function money(n) { return (Number(n) || 0).toLocaleString() + '원'; }
+    function levelLabel(c) { return c === 'branch' ? '지점' : '가맹점'; }
+    function statusBadge(s) {
+        if (s === 'active') return '<span class="fr-badge fr-badge--on">활성</span>';
+        if (s === 'pending') return '<span class="fr-badge fr-badge--wait">대기</span>';
+        return '<span class="fr-badge fr-badge--off">정지</span>';
     }
-
-    if(document.pressed == "기간연장") {
-        if(f.expire_date.value == 0) {
-			alert('연장하실 기간을 선택하세요.');
-			f.expire_date.focus();
-			return false;
-		}
-
-        if(!confirm("선택한 자료를 기간연장 하시겠습니까?")) {
-            return false;
+    function fillParents(excludeId) {
+        var $sel = $('#fr_parent').empty().append('<option value="">없음</option>');
+        allItems.forEach(function (x) {
+            if (excludeId && String(x.id) === String(excludeId)) return;
+            $sel.append('<option value="' + x.id + '">' + esc(x.name) + ' (' + esc(x.login_id) + ')</option>');
+        });
+    }
+    function openModal(row) {
+        fillParents(row && row.id);
+        $('#fr_id').val(row ? row.id : '');
+        $('#fr_modal_title').text(row ? '가맹점 수정' : '가맹점 등록');
+        $('#fr_login').val(row ? row.login_id : '').prop('readonly', !!row);
+        $('#fr_name').val(row ? row.name : '');
+        $('#fr_phone').val(row ? (row.phone || '') : '');
+        $('#fr_email').val(row ? (row.email || '') : '');
+        $('#fr_domain').val(row ? (row.domain || '') : '');
+        $('#fr_parent').val(row && row.parent_id ? String(row.parent_id) : '');
+        $('#fr_level_edit').val(row ? (row.level_code || 'franchise') : 'franchise');
+        $('#fr_status_edit').val(row ? (row.status || 'active') : 'active');
+        $('#fr_rate').val(row && row.commission_rate != null ? row.commission_rate : '');
+        $('#fr_expire').val(row && row.expire_at ? String(row.expire_at).substring(0, 10) : '');
+        $('#fr_bank').val(row ? (row.bank_name || '') : '');
+        $('#fr_account').val(row ? (row.bank_account || '') : '');
+        $('#fr_holder').val(row ? (row.bank_holder || '') : '');
+        $('#fr_memo').val(row ? (row.memo || '') : '');
+        $('#fr_modal').addClass('is-on').attr('aria-hidden', 'false');
+    }
+    function closeModal() { $('#fr_modal').removeClass('is-on').attr('aria-hidden', 'true'); }
+    function render(items) {
+        allItems = items || [];
+        $('#fr_count').text('총 ' + allItems.length + '건');
+        if (!allItems.length) {
+            $('#fr_tbody').html('<tr><td colspan="8" class="fr-empty">가맹점이 없습니다.</td></tr>');
+            return;
         }
+        var h = '';
+        allItems.forEach(function (x) {
+            h += '<tr data-id="' + x.id + '">' +
+                '<td class="col-num">' + x.id + '</td>' +
+                '<td><span class="fr-name">' + esc(x.name) + '</span><span class="fr-sub">' + esc(x.login_id) + (x.domain ? ' · ' + esc(x.domain) : '') + '</span></td>' +
+                '<td><span class="fr-badge ' + (x.level_code === 'branch' ? 'fr-badge--br' : 'fr-badge--fr') + '">' + levelLabel(x.level_code) + '</span></td>' +
+                '<td>' + esc(x.parent_name || '-') + '</td>' +
+                '<td>' + esc(x.phone || '-') + '</td>' +
+                '<td>' + money(x.accrued) + '</td>' +
+                '<td>' + statusBadge(x.status) + '</td>' +
+                '<td><div class="fr-actions">' +
+                '<button type="button" class="btn_small fr-edit">수정</button>' +
+                '<button type="button" class="btn_small fr-toggle">' + (x.status === 'active' ? '정지' : '활성') + '</button>' +
+                '<button type="button" class="btn_small fr-del">삭제</button>' +
+                '</div></td></tr>';
+        });
+        $('#fr_tbody').html(h);
     }
-
-    return true;
-}
-
-$(function(){
-	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
-	$("#fr_date, #to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99" });
-});
+    function load() {
+        $.getJSON(listUrl, { q: $('#fr_q').val(), status: $('#fr_status').val(), level: $('#fr_level').val() })
+            .done(function (r) {
+                if (!r || !r.ok) { $('#fr_tbody').html('<tr><td colspan="8" class="fr-empty">' + esc((r && r.message) || '실패') + '</td></tr>'); return; }
+                render(r.items || []);
+            })
+            .fail(function () { $('#fr_tbody').html('<tr><td colspan="8" class="fr-empty">요청 실패</td></tr>'); });
+    }
+    $('#fr_search').on('click', load);
+    $('#fr_q').on('keydown', function (e) { if (e.keyCode === 13) { e.preventDefault(); load(); } });
+    $('#fr_add').on('click', function () { openModal(null); });
+    $(document).on('click', '[data-close]', closeModal);
+    $(document).on('click', '.fr-edit', function () {
+        var id = $(this).closest('tr').data('id');
+        var row = allItems.filter(function (x) { return String(x.id) === String(id); })[0];
+        if (row) openModal(row);
+    });
+    $(document).on('click', '.fr-toggle', function () {
+        var id = $(this).closest('tr').data('id');
+        var row = allItems.filter(function (x) { return String(x.id) === String(id); })[0];
+        if (!row) return;
+        var next = row.status === 'active' ? 'suspended' : 'active';
+        $.post(statusUrl, { id: id, status: next }).done(function (r) {
+            if (!r || !r.ok) { alert((r && r.message) || '실패'); return; }
+            render(r.items || []);
+        });
+    });
+    $(document).on('click', '.fr-del', function () {
+        var id = $(this).closest('tr').data('id');
+        if (!confirm('삭제하시겠습니까?')) return;
+        $.post(delUrl, { id: id }).done(function (r) {
+            if (!r || !r.ok) { alert((r && r.message) || '실패'); return; }
+            render(r.items || []);
+        });
+    });
+    $('#fr_save').on('click', function () {
+        $.post(saveUrl, {
+            id: $('#fr_id').val() || null,
+            loginId: $('#fr_login').val(),
+            name: $('#fr_name').val(),
+            phone: $('#fr_phone').val(),
+            email: $('#fr_email').val(),
+            domain: $('#fr_domain').val(),
+            parentId: $('#fr_parent').val() || null,
+            levelCode: $('#fr_level_edit').val(),
+            status: $('#fr_status_edit').val(),
+            commissionRate: $('#fr_rate').val() || null,
+            expireAt: $('#fr_expire').val() || null,
+            bankName: $('#fr_bank').val(),
+            bankAccount: $('#fr_account').val(),
+            bankHolder: $('#fr_holder').val(),
+            memo: $('#fr_memo').val()
+        }).done(function (r) {
+            if (!r || !r.ok) { alert((r && r.message) || '실패'); return; }
+            closeModal();
+            render(r.items || []);
+        });
+    });
+    load();
+})(jQuery);
 </script>
-</div>

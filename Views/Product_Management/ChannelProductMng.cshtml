@@ -18,6 +18,9 @@
     <p class="local_desc02">네이버·카카오 동기화 상태를 확인하고 재전송·일시중지·연동해제를 할 수 있습니다.
         <a href="@Url.Action("Index", "Settings", new { page = "ChannelSettings" })">채널 연동 설정</a>
     </p>
+<style>
+.s_wrap table th.col-num,.s_wrap table td.col-num{text-align:center !important;vertical-align:middle !important;}
+</style>
 
     @if (!ready)
     {
@@ -35,7 +38,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th style="width:70px;">상품ID</th>
+                        <th class="col-num" style="width:70px;">상품ID</th>
                         <th>상품명</th>
                         <th style="width:80px;">채널</th>
                         <th style="width:160px;">외부ID</th>
@@ -55,7 +58,7 @@
                         foreach (var r in rows)
                         {
                             <tr data-pid="@r.product_id" data-ch="@r.channel">
-                                <td>@r.product_id</td>
+                                <td class="col-num">@r.product_id</td>
                                 <td>@(string.IsNullOrWhiteSpace(r.product_name) ? "-" : r.product_name)</td>
                                 <td>@(r.channel == "naver" ? "네이버" : r.channel == "kakao" ? "카카오" : r.channel)</td>
                                 <td><code>@(string.IsNullOrWhiteSpace(r.external_product_id) ? "-" : r.external_product_id)</code></td>

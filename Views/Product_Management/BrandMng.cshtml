@@ -1,247 +1,324 @@
 @{
-    ViewBag.Title = "업소 관리";
-    ViewBag.pTitle = "업소 관리";
-    ViewBag.pageTitle = "업소 관리";
+    ViewBag.Title = "브랜드 관리";
+    ViewBag.pTitle = "브랜드 관리";
+    ViewBag.pageTitle = "브랜드 관리";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
 }
-<div class="s_wrap">
-	<h1>브랜드 관리</h1>
-	
-<h2>브랜드 등록</h2>
-<form name="fbrandlist2" id="fbrandlist2" action="admin/goods/goods_brand_form_update.php" method="post" enctype="MULTIPART/FORM-DATA">
-<input type="hidden" name="q1" value="code=brand_list">
-<input type="hidden" name="page" value="1">
-<div class="tbl_frm01">
-	<table>
-	<colgroup>
-		<col class="w100">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row">브랜드명 (KOR)</th>
-		<td>
-			<input type="text" name="br_name" required="" class="required frm_input w200" style="background-position: right top; background-repeat: no-repeat;">
-			<span class="fc_197">예시) 아르마니 익스체인지</span>
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">브랜드명 (ENG)</th>
-		<td>
-			<input type="text" name="br_name_eng" class="frm_input w200">
-			<span class="fc_197">예시) Armani Exchange</span>
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">브랜드로고</th>
-		<td>
-			<input type="file" name="br_logo" id="br_logo">
-			<span class="fc_197">사이즈(128픽셀 * 40픽셀)</span>
-		</td>
-	</tr>
-	</tbody>
-	</table>
-</div>
-<div class="btn_confirm">
-	<input type="submit" value="추가" class="btn_medium green">
-</div>
-</form>
+<div class="s_wrap brm">
+    <div class="brm-head">
+        <div>
+            <h1>브랜드 관리</h1>
+            <p class="brm-desc">로고 · 회사명 · 설명을 등록하고, 유저몰 브랜드 영역에 노출/숨김을 설정합니다.</p>
+        </div>
+        <button type="button" class="btn_medium green" id="brm_btn_new">+ 브랜드 추가</button>
+    </div>
 
-<h2>기본검색</h2>
-<form name="fsearch" id="fsearch" method="get">
-<input type="hidden" name="code" value="brand_list">
-<div class="tbl_frm01">
-	<table>
-	<colgroup>
-		<col class="w100">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row">검색어</th>
-		<td>
-			<select name="sfl">
-				<option value="br_name">브랜드명 (KOR)</option>
-				<option value="br_name_eng">브랜드명 (ENG)</option>
-				<option value="mb_id">회원ID</option>
-			</select>
-			<input type="text" name="stx" value="" class="frm_input" size="30">
-		</td>
-	</tr>
-	</tbody>
-	</table>
-</div>
-<div class="btn_confirm">
-	<input type="submit" value="검색" class="btn_medium">
-	<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
-</div>
-</form>
+    <div class="brm-tips">
+        <span>유저몰 메인 「브랜드 상품」 노출</span>
+        <span>노출 OFF = 숨김</span>
+        <span>로고 PNG/JPG 권장</span>
+    </div>
 
-<form name="fbrandlist" id="fbrandlist" method="post" action="admin/goods/goods_brand_list_update.php" onsubmit="return fbrandlist_submit(this);">
-<input type="hidden" name="q1" value="code=brand_list">
-<input type="hidden" name="page" value="1">
-
-<div class="local_ov mart30">
-	전체 : <b class="fc_red">8</b> 건 조회
+    <div class="brm-layout">
+        <div class="brm-main">
+            <div class="brm-table-wrap">
+                <table class="brm-table">
+                    <thead>
+                        <tr>
+                            <th style="width:56px;">로고</th>
+                            <th>회사명</th>
+                            <th>설명</th>
+                            <th style="width:90px;">유저몰</th>
+                            <th style="width:168px;">관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="brm_tbody">
+                        <tr><td colspan="5" class="brm-empty">불러오는 중…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <aside class="brm-side">
+            <div class="brm-panel">
+                <h3 id="brm_form_title">새 브랜드</h3>
+                <input type="hidden" id="brm_id" value="" />
+                <label class="brm-label" for="brm_name">회사명 / 브랜드명 <em>*</em></label>
+                <input type="text" id="brm_name" class="frm_input" maxlength="120" placeholder="예: SINGER" />
+                <label class="brm-label" for="brm_slug">URL slug <small>(선택)</small></label>
+                <input type="text" id="brm_slug" class="frm_input" maxlength="80" placeholder="비우면 자동" />
+                <label class="brm-label" for="brm_desc">설명</label>
+                <textarea id="brm_desc" class="frm_input" rows="3" maxlength="500" placeholder="예: WORLD No.1 SINCE 1851"></textarea>
+                <label class="brm-check" for="brm_active">
+                    <input type="checkbox" id="brm_active" class="brm-ck" checked="checked" />
+                    <span class="brm-ck-ui" aria-hidden="true"></span>
+                    <span class="brm-ck-text">유저몰에 표시</span>
+                </label>
+                <label class="brm-label" for="brm_logo">브랜드 로고</label>
+                <input type="file" id="brm_logo" class="frm_input" accept=".png,.jpg,.jpeg,.gif,.webp,image/*" />
+                <div id="brm_logo_preview" class="brm-logo-preview" style="display:none;"></div>
+                <div class="brm-btns">
+                    <button type="button" class="btn_medium green" id="brm_btn_save">저장</button>
+                    <button type="button" class="btn_medium bx-white" id="brm_btn_reset">초기화</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+    <div id="brm_ready_msg" class="brm-empty brm-empty--err" style="display:none;"></div>
 </div>
-<div class="local_frm01">
-	<input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
-<div class="tbl_head01">
-	<table>
-	<colgroup>
-		<col class="w50">
-		<col class="w50">
-		<col>
-		<col>
-		<col class="w130">
-		<col class="w80">
-		<col class="w110">
-		<col class="w60">
-	</colgroup>
-	<thead>
-	<tr>
-		<th scope="col"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
-		<th scope="col">번호</th>
-		<th scope="col"><a href="admin/goods.php?code=brand_list&amp;page=&amp;filed=br_name&amp;orderby=asc">브랜드명 (KOR)</a></th>
-		<th scope="col"><a href="admin/goods.php?code=brand_list&amp;page=&amp;filed=br_name_eng&amp;orderby=asc">브랜드명 (ENG)</a></th>
-		<th scope="col"><a href="admin/goods.php?code=brand_list&amp;page=&amp;filed=mb_id&amp;orderby=asc">회원ID</a></th>
-		<th scope="col">상품수</th>
-		<th scope="col">바로가기</th>
-		<th scope="col">관리</th>
-	</tr>
-	</thead>
-	<tbody class="list">
-	<tr class="list0">
-		<td>
-			<input type="hidden" name="br_id[0]" value="8">
-			<input type="checkbox" name="chk[]" value="0">
-		</td>
-		<td>8</td>
-		<td><input type="text" name="br_name[0]" value="테스트 기업" class="frm_input"></td>
-		<td><input type="text" name="br_name_eng[0]" value="TEST" class="frm_input"></td>
-		<td>admin</td>
-		<td>0</td>
-		<td><a href="shop/brandlist.php?br_id=8" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
-		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=8&amp;page=1" class="btn_small">수정</a></td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="br_id[1]" value="7">
-			<input type="checkbox" name="chk[]" value="1">
-		</td>
-		<td>7</td>
-		<td><input type="text" name="br_name[1]" value="테스트 기업" class="frm_input"></td>
-		<td><input type="text" name="br_name_eng[1]" value="TEST" class="frm_input"></td>
-		<td>admin</td>
-		<td>0</td>
-		<td><a href="shop/brandlist.php?br_id=7" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
-		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=7&amp;page=1" class="btn_small">수정</a></td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="br_id[2]" value="6">
-			<input type="checkbox" name="chk[]" value="2">
-		</td>
-		<td>6</td>
-		<td><input type="text" name="br_name[2]" value="테스트 기업" class="frm_input"></td>
-		<td><input type="text" name="br_name_eng[2]" value="TEST" class="frm_input"></td>
-		<td>admin</td>
-		<td>0</td>
-		<td><a href="shop/brandlist.php?br_id=6" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
-		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=6&amp;page=1" class="btn_small">수정</a></td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="br_id[3]" value="5">
-			<input type="checkbox" name="chk[]" value="3">
-		</td>
-		<td>5</td>
-		<td><input type="text" name="br_name[3]" value="테스트 기업" class="frm_input"></td>
-		<td><input type="text" name="br_name_eng[3]" value="TEST" class="frm_input"></td>
-		<td>admin</td>
-		<td>0</td>
-		<td><a href="shop/brandlist.php?br_id=5" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
-		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=5&amp;page=1" class="btn_small">수정</a></td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="br_id[4]" value="4">
-			<input type="checkbox" name="chk[]" value="4">
-		</td>
-		<td>4</td>
-		<td><input type="text" name="br_name[4]" value="테스트 기업" class="frm_input"></td>
-		<td><input type="text" name="br_name_eng[4]" value="TEST" class="frm_input"></td>
-		<td>admin</td>
-		<td>0</td>
-		<td><a href="shop/brandlist.php?br_id=4" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
-		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=4&amp;page=1" class="btn_small">수정</a></td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="br_id[5]" value="3">
-			<input type="checkbox" name="chk[]" value="5">
-		</td>
-		<td>3</td>
-		<td><input type="text" name="br_name[5]" value="테스트 기업" class="frm_input"></td>
-		<td><input type="text" name="br_name_eng[5]" value="TEST" class="frm_input"></td>
-		<td>admin</td>
-		<td>0</td>
-		<td><a href="shop/brandlist.php?br_id=3" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
-		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=3&amp;page=1" class="btn_small">수정</a></td>
-	</tr>
-		<tr class="list0">
-		<td>
-			<input type="hidden" name="br_id[6]" value="2">
-			<input type="checkbox" name="chk[]" value="6">
-		</td>
-		<td>2</td>
-		<td><input type="text" name="br_name[6]" value="테스트 기업" class="frm_input"></td>
-		<td><input type="text" name="br_name_eng[6]" value="TEST" class="frm_input"></td>
-		<td>admin</td>
-		<td>0</td>
-		<td><a href="shop/brandlist.php?br_id=2" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
-		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=2&amp;page=1" class="btn_small">수정</a></td>
-	</tr>
-		<tr class="list1">
-		<td>
-			<input type="hidden" name="br_id[7]" value="1">
-			<input type="checkbox" name="chk[]" value="7">
-		</td>
-		<td>1</td>
-		<td><input type="text" name="br_name[7]" value="테스트 기업" class="frm_input"></td>
-		<td><input type="text" name="br_name_eng[7]" value="TEST" class="frm_input"></td>
-		<td>admin</td>
-		<td>0</td>
-		<td><a href="shop/brandlist.php?br_id=1" target="_blank" class="btn_small grey">브랜드 바로가기</a></td>
-		<td><a href="admin/goods.php?code=brand_form&amp;w=u&amp;br_id=1&amp;page=1" class="btn_small">수정</a></td>
-	</tr>
-		</tbody>
-	</table>
-</div>
-<div class="local_frm02">
-	<input type="submit" name="act_button" value="선택수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value"></div>
-</form>
 
+<style>
+.brm-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px;}
+.brm-head h1{margin:0 0 4px;font-size:1.35rem;}
+.brm-desc{margin:0;color:#64748b;font-size:.9rem;max-width:560px;line-height:1.45;}
+.brm-tips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.brm-tips span{background:#ecfdf5;color:#047857;border-radius:999px;padding:4px 10px;font-size:.78rem;}
+.brm-layout{display:grid;grid-template-columns:1fr;gap:16px;}
+@@media(min-width:992px){.brm-layout{grid-template-columns:minmax(0,1fr) 320px;align-items:start;}}
+.brm-table-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:auto;}
+.brm-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.88rem;}
+.brm-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 10px;border-bottom:1px solid #e2e8f0;text-align:left;}
+.brm-table td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;height:72px;box-sizing:border-box;}
+.brm-table tbody tr{height:72px;}
+.brm-logo-cell{width:56px;}
+.brm-thumb,
+.brm-logo-ph{
+  width:40px;height:40px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;
+  display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+}
+.brm-thumb{object-fit:contain;padding:3px;background:#fff;display:block;}
+.brm-logo-ph{color:#94a3b8;font-size:.75rem;}
+.brm-name{font-weight:600;color:#0f172a;line-height:1.25;}
+.brm-desc-cell{color:#64748b;font-size:.82rem;line-height:1.35;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.brm-on{color:#047857;font-weight:600;}
+.brm-off{color:#94a3b8;}
+.brm-empty{text-align:center;padding:36px 12px;color:#94a3b8;height:auto !important;}
+.brm-empty--err{background:#fef2f2;color:#b91c1c;border-radius:8px;border:1px solid #fecaca;margin-top:12px;}
+.brm-panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;position:sticky;top:12px;}
+.brm-panel h3{margin:0 0 12px;font-size:1rem;}
+.brm-label{display:block;margin:10px 0 4px;font-size:.8rem;font-weight:600;color:#475569;}
+.brm-label em{color:#be4444;font-style:normal;}
+.brm-check{display:inline-flex;align-items:center;gap:8px;margin:12px 0;font-size:.88rem;color:#475569;cursor:pointer;user-select:none;}
+.brm-ck{position:absolute;opacity:0;width:0;height:0;margin:0;pointer-events:none;}
+.brm-ck-ui{
+  position:relative;width:18px;height:18px;flex:0 0 18px;
+  border:1.5px solid #94a3b8;background:#fff;box-sizing:border-box;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.brm-ck-ui::after{
+  content:"";position:absolute;left:5px;top:1px;
+  width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;
+  transform:rotate(45deg) scale(0);transition:transform .12s ease;
+}
+.brm-ck:checked + .brm-ck-ui{background:#cf4444;border-color:#cf4444;}
+.brm-ck:checked + .brm-ck-ui::after{transform:rotate(45deg) scale(1);}
+.brm-ck:focus-visible + .brm-ck-ui{box-shadow:0 0 0 3px rgba(207,68,68,.22);border-color:#cf4444;}
+.brm-check:hover .brm-ck-ui{border-color:#cf4444;}
+.brm-ck-text{line-height:1;font-weight:600;}
+.brm-btns{display:flex;gap:8px;margin-top:14px;}
+.brm-logo-preview{margin-top:8px;}
+.brm-logo-preview img{max-width:160px;max-height:80px;object-fit:contain;border:1px solid #e2e8f0;border-radius:8px;padding:6px;background:#f8fafc;}
+.brm-actions{
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:4px !important;
+  width:100%;
+  box-sizing:border-box;
+  white-space:nowrap;
+}
+.brm-actions .btn_small,
+.s_wrap.brm .brm-actions .btn_small,
+.s_wrap.brm td.brm-actions .btn_small,
+#wrapper .brm .brm-actions .btn_small,
+#wrapper .s_wrap.brm .brm-actions .btn_small{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 auto !important;
+  width:auto !important;
+  height:28px !important;
+  min-height:28px !important;
+  max-height:28px !important;
+  line-height:1 !important;
+  padding:0 8px !important;
+  margin:0 !important;
+  margin-left:0 !important;
+  box-sizing:border-box !important;
+  font-size:11px !important;
+  font-weight:600 !important;
+  white-space:nowrap !important;
+  border-radius:4px !important;
+  box-shadow:none !important;
+  filter:none !important;
+  background-image:none !important;
+}
+.brm-actions .btn_small.bx-white,
+.s_wrap.brm .brm-actions .btn_small.bx-white{
+  background:#fff !important;
+  border:1px solid #cbd5e1 !important;
+  color:#334155 !important;
+}
+.brm-actions .btn_small.green,
+.s_wrap.brm .brm-actions .btn_small.green{
+  background:#26c281 !important;
+  border:1px solid #26c281 !important;
+  color:#fff !important;
+}
+.brm-actions .btn_small.red,
+.s_wrap.brm .brm-actions .btn_small.red{
+  background:#ef4836 !important;
+  border:1px solid #ef4836 !important;
+  color:#fff !important;
+}
+.brm-table th:last-child,
+.brm-table td.brm-actions{width:168px;}
+#brm_desc{width:100%;resize:vertical;}
+</style>
 
 <script>
-function fbrandlist_submit(f)
-{
-    if(!is_checked("chk[]")) {
-        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
-        return false;
+(function ($) {
+    var listUrl = '@Url.Action("AdminBrandListJson", "AdminShop")';
+    var saveUrl = '@Url.Action("AdminBrandSaveAjax", "AdminShop")';
+    var delUrl = '@Url.Action("AdminBrandDeleteAjax", "AdminShop")';
+    var activeUrl = '@Url.Action("AdminBrandActiveAjax", "AdminShop")';
+    var items = [];
+
+    function esc(s) { return $('<div/>').text(s == null ? '' : String(s)).html(); }
+
+    function resetForm() {
+        $('#brm_id').val('');
+        $('#brm_name').val('');
+        $('#brm_slug').val('');
+        $('#brm_desc').val('');
+        $('#brm_active').prop('checked', true);
+        $('#brm_logo').val('');
+        $('#brm_logo_preview').hide().empty();
+        $('#brm_form_title').text('새 브랜드');
     }
 
-    if(document.pressed == "선택삭제") {
-        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
-            return false;
+    function render(list) {
+        items = list || [];
+        if (!items.length) {
+            $('#brm_tbody').html('<tr><td colspan="5" class="brm-empty">등록된 브랜드가 없습니다.</td></tr>');
+            return;
         }
+        var html = '';
+        items.forEach(function (b) {
+            var src = b.logo_url || b.logo_path || '';
+            var logo = src
+                ? '<img class="brm-thumb" src="' + esc(src) + '" alt="" />'
+                : '<span class="brm-logo-ph">-</span>';
+            html += '<tr data-id="' + b.id + '">' +
+                '<td class="brm-logo-cell">' + logo + '</td>' +
+                '<td><div class="brm-name">' + esc(b.name) + '</div><div class="brm-off"><code>' + esc(b.slug || '') + '</code></div></td>' +
+                '<td><div class="brm-desc-cell">' + esc(b.description || '-') + '</div></td>' +
+                '<td class="' + (b.is_active ? 'brm-on' : 'brm-off') + '">' + (b.is_active ? '표시' : '숨김') + '</td>' +
+                '<td class="brm-actions">' +
+                '<button type="button" class="btn_small bx-white brm-edit">수정</button>' +
+                '<button type="button" class="btn_small ' + (b.is_active ? 'bx-white' : 'green') + ' brm-toggle" data-active="' + (b.is_active ? '0' : '1') + '">' +
+                (b.is_active ? '숨김' : '표시') + '</button>' +
+                '<button type="button" class="btn_small red brm-del">삭제</button>' +
+                '</td></tr>';
+        });
+        $('#brm_tbody').html(html);
     }
 
-    return true;
-}
+    function loadList() {
+        $.getJSON(listUrl).done(function (r) {
+            if (!r || !r.ok) {
+                $('#brm_ready_msg').text((r && r.message) || '목록을 불러오지 못했습니다.').show();
+                $('#brm_tbody').html('<tr><td colspan="5" class="brm-empty">오류</td></tr>');
+                return;
+            }
+            if (r.ready === false) {
+                $('#brm_ready_msg').text('shop_brand 테이블이 없습니다.').show();
+            } else {
+                $('#brm_ready_msg').hide();
+            }
+            render(r.items || []);
+        }).fail(function () {
+            $('#brm_tbody').html('<tr><td colspan="5" class="brm-empty">요청 실패</td></tr>');
+        });
+    }
+
+    $('#brm_btn_new, #brm_btn_reset').on('click', resetForm);
+
+    $('#brm_logo').on('change', function () {
+        var f = this.files && this.files[0];
+        if (!f) { $('#brm_logo_preview').hide().empty(); return; }
+        var fr = new FileReader();
+        fr.onload = function (e) {
+            $('#brm_logo_preview').html('<img src="' + e.target.result + '" alt="" />').show();
+        };
+        fr.readAsDataURL(f);
+    });
+
+    $('#brm_btn_save').on('click', function () {
+        var name = ($('#brm_name').val() || '').trim();
+        if (!name) { alert('회사명/브랜드명을 입력해 주세요.'); $('#brm_name').focus(); return; }
+        var fd = new FormData();
+        var id = $('#brm_id').val();
+        if (id) fd.append('id', id);
+        fd.append('name', name);
+        fd.append('slug', ($('#brm_slug').val() || '').trim());
+        fd.append('description', ($('#brm_desc').val() || '').trim());
+        fd.append('isActive', $('#brm_active').prop('checked') ? 'true' : 'false');
+        var file = $('#brm_logo')[0].files[0];
+        if (file) fd.append('logoFile', file);
+        $.ajax({
+            url: saveUrl,
+            method: 'POST',
+            data: fd,
+            processData: false,
+            contentType: false
+        }).done(function (r) {
+            alert((r && r.message) || (r && r.ok ? '저장되었습니다.' : '실패'));
+            if (r && r.ok) {
+                render(r.items || []);
+                resetForm();
+            }
+        }).fail(function () { alert('저장 요청 실패'); });
+    });
+
+    $(document).on('click', '.brm-edit', function () {
+        var id = Number($(this).closest('tr').data('id'));
+        var b = items.filter(function (x) { return Number(x.id) === id; })[0];
+        if (!b) return;
+        $('#brm_id').val(b.id);
+        $('#brm_name').val(b.name || '');
+        $('#brm_slug').val(b.slug || '');
+        $('#brm_desc').val(b.description || '');
+        $('#brm_active').prop('checked', !!b.is_active);
+        $('#brm_logo').val('');
+        var src = b.logo_url || b.logo_path || '';
+        if (src) $('#brm_logo_preview').html('<img src="' + esc(src) + '" alt="" />').show();
+        else $('#brm_logo_preview').hide().empty();
+        $('#brm_form_title').text('브랜드 수정');
+        $('html,body').animate({ scrollTop: $('.brm-panel').offset().top - 20 }, 200);
+    });
+
+    $(document).on('click', '.brm-toggle', function () {
+        var id = $(this).closest('tr').data('id');
+        var active = String($(this).data('active'));
+        $.post(activeUrl, { id: id, active: active }).done(function (r) {
+            if (r && r.ok) render(r.items || []);
+            else alert((r && r.message) || '실패');
+        });
+    });
+
+    $(document).on('click', '.brm-del', function () {
+        var id = $(this).closest('tr').data('id');
+        if (!confirm('이 브랜드를 삭제할까요?')) return;
+        $.post(delUrl, { id: id }).done(function (r) {
+            alert((r && r.message) || (r && r.ok ? '삭제되었습니다.' : '실패'));
+            if (r && r.ok) {
+                render(r.items || []);
+                resetForm();
+            }
+        });
+    });
+
+    loadList();
+})(jQuery);
 </script>
-</div>

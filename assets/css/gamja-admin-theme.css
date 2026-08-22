@@ -83,12 +83,38 @@ body .header {
 }
 
 .header-stat-badge.is-zero {
-    background: #94a3b8;
-    color: #fff !important;
+    background: transparent;
+    color: #919191 !important;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
 }
 
 .header-stat-badge.is-hot {
     background: #ef4444;
+    color: #fff !important;
+}
+
+.header-stat--warn {
+    color: #ffe4c4 !important;
+}
+
+.header-stat--warn .header-stat-badge.is-zero {
+    background: transparent;
+    color: #919191 !important;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+}
+
+.header-stat.is-count-zero {
+    color: #919191 !important;
+}
+
+.header-stat.has-count,
+.header-stat--warn.has-count {
     color: #fff !important;
 }
 
@@ -131,17 +157,18 @@ body .header {
 
 .brand-lockup__banner {
     display: block;
-    height: 46px;
-    width: auto;
-    max-width: min(360px, 52vw);
-    object-fit: contain;
-    border-radius: 8px;
+    /* width: 42px; */
+    height: 42px;
+    object-fit: cover;
+    /* border-radius: 11px; */
+    box-shadow:
+        0 0 0 1px rgba(212, 175, 55, 0.42),
+        0 4px 10px rgba(0, 0, 0, 0.28);
 }
 
 @media (max-width: 575px) {
     .brand-lockup__banner {
-        height: 38px;
-        max-width: min(260px, 68vw);
+        height: 36px;
     }
 }
 
@@ -276,6 +303,19 @@ body .header {
     background-image: none !important;
 }
 
+/* 서브메뉴: 선택된 항목(li.active)만 강조 */
+.ice-theme .sidebar-wrapper .sidebar-menu .sidebar-submenu li:not(.active) > a {
+    color: #9eb7c3 !important;
+    font-weight: 400;
+}
+.ice-theme .sidebar-wrapper .sidebar-menu .sidebar-submenu li.active > a {
+    color: #38fbc7 !important;
+    font-weight: 700;
+}
+.ice-theme .sidebar-wrapper .sidebar-menu .sidebar-submenu li.active > a:before {
+    color: #38fbc7 !important;
+}
+
 /* ---------- Main panels / tables as cards ---------- */
 .page-content #wrapper,
 .page-content #main_wrap {
@@ -345,18 +385,91 @@ body .header {
 }
 
 .btn_small,
+.btn_ssmall,
+.btn_lsmall,
+.btn_medium,
+.btn_large,
 .page-content .btn_frmline,
-.page-content a.btn_small {
-    background: var(--gm-teal) !important;
-    color: #fff !important;
-    border-radius: 8px !important;
-    border: none !important;
-    padding: 0.35rem 0.75rem !important;
+.page-content a.btn_small,
+.page-content a.btn_medium,
+.page-content a.btn_lsmall {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.55rem 1rem !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(22, 163, 74, 0.35) !important;
+    background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    color: #166534 !important;
+    font-size: 0.875rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(22, 163, 74, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    user-select: none;
+    text-decoration: none !important;
+}
+
+.btn_ssmall {
+    padding: 0.35rem 0.7rem !important;
+    font-size: 0.75rem !important;
 }
 
 .btn_small:hover,
-.page-content a.btn_small:hover {
-    background: var(--gm-teal-soft) !important;
+.btn_ssmall:hover,
+.btn_lsmall:hover,
+.btn_medium:hover,
+.btn_large:hover,
+.page-content .btn_frmline:hover,
+.page-content a.btn_small:hover,
+.page-content a.btn_medium:hover,
+.page-content a.btn_lsmall:hover {
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #16a34a !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    transform: translateY(-1px);
+}
+
+.btn_small.red,
+.btn_lsmall.red,
+.btn_medium.red,
+.btn_large.red,
+.btn_ssmall.red {
+    border-color: rgba(220, 38, 38, 0.35) !important;
+    background: linear-gradient(180deg, #fef2f2 0%, #fecaca 100%) !important;
+    color: #991b1b !important;
+    box-shadow: 0 1px 2px rgba(220, 38, 38, 0.12);
+}
+.btn_small.red:hover,
+.btn_lsmall.red:hover,
+.btn_medium.red:hover,
+.btn_large.red:hover,
+.btn_ssmall.red:hover {
+    background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%) !important;
+    border-color: #dc2626 !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+}
+
+.btn_small.grey,
+.btn_lsmall.grey,
+.btn_medium.grey,
+.btn_large.grey {
+    border-color: rgba(100, 116, 139, 0.35) !important;
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%) !important;
+    color: #334155 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+.btn_small.grey:hover,
+.btn_lsmall.grey:hover,
+.btn_medium.grey:hover,
+.btn_large.grey:hover {
+    background: linear-gradient(180deg, #64748b 0%, #475569 100%) !important;
+    border-color: #64748b !important;
     color: #fff !important;
 }
 
@@ -554,3 +667,65 @@ body .header {
     cursor: pointer;
     user-select: none;
 }
+
+/* icheck-primary 브랜드 레드 */
+.icheck-primary > input:first-child:not(:checked):not(:disabled):hover + input[type=hidden] + label::before,
+.icheck-primary > input:first-child:not(:checked):not(:disabled):hover + label::before {
+    border-color: #a42e2e !important;
+}
+.icheck-primary > input:first-child:checked + input[type=hidden] + label::before,
+.icheck-primary > input:first-child:checked + label::before {
+    background-color: #b73333 !important;
+    border-color: #a42e2e !important;
+}
+/* 가맹점 관리: basic.css .fr{float:right} 충돌 방지 + 일반 s_wrap 폭 유지 */
+.s_wrap.frmng {
+    float: none !important;
+    clear: both;
+    width: auto;
+    max-width: 1400px;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+@media (min-width: 992px) {
+    .s_wrap.frmng {
+        margin-left: 20px;
+    }
+}
+
+.col-num,
+.td-num,
+th.col-num,
+td.col-num,
+th.td-num,
+td.td-num,
+.s_wrap table th.col-num,
+.s_wrap table td.col-num,
+.s_wrap table th.td-num,
+.s_wrap table td.td-num,
+.tbl_head01 th.col-num,
+.tbl_head01 td.col-num,
+#main_wrap table th.col-num,
+#main_wrap table td.col-num,
+#wrapper table th.col-num,
+#wrapper table td.col-num,
+.page-content table th.col-num,
+.page-content table td.col-num,
+.apm-table th.col-num,
+.apm-table td.col-num,
+.prv-table th.col-num,
+.prv-table td.col-num,
+.paq-table th.col-num,
+.paq-table td.col-num,
+.plm-table th.col-num,
+.plm-table td.col-num,
+.pom-table th.col-num,
+.pom-table td.col-num,
+.pva-table th.col-num,
+.pva-table td.col-num,
+.swl-table th.col-num,
+.swl-table td.col-num {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+

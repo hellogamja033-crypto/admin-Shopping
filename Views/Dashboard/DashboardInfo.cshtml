@@ -3,195 +3,164 @@
     ViewBag.pTitle = "대시보드";
     ViewBag.pageTitle = "대시보드";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+    var dashUrl = Url.Action("AdminOpsDashboardJson", "AdminShop");
 }
+<style>
+.ops{max-width:1280px;margin:0;padding:4px 19px 28px;}
+.ops-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 16px;}
+.ops-hero h1{margin:0;font-size:22px;font-weight:800;color:#1f2937;}
+.ops-hero p{margin:4px 0 0;color:#6b7280;font-size:13px;}
+.ops-prog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px;}
+.ops-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,42,.04);}
+.ops-card__hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #f1f5f9;}
+.ops-card__hd h3{margin:0;font-size:14px;font-weight:800;}
+.ops-card__hd a{font-size:12px;color:#c34444;font-weight:700;text-decoration:none;}
+.ops-card__hd.consult{background:linear-gradient(180deg,#fff7ed,#fff);}
+.ops-card__hd.order{background:linear-gradient(180deg,#eff6ff,#fff);}
+.ops-card__hd.work{background:linear-gradient(180deg,#ecfdf5,#fff);}
+.ops-list{min-height:220px;}
+.ops-row{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #f8fafc;text-decoration:none;color:inherit;}
+.ops-row:hover{background:#f8fafc;}
+.ops-row:last-child{border-bottom:0;}
+.ops-row strong{display:block;font-size:13px;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ops-row span.sub{display:block;font-size:12px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ops-row .when{margin-left:auto;font-size:11px;color:#94a3b8;white-space:nowrap;}
+.ops-badge{flex:0 0 auto;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;}
+.ops-badge.waiting,.ops-badge.deposit_wait,.ops-badge.planned{background:#fff7ed;color:#c2410c;}
+.ops-badge.progress,.ops-badge.ready,.ops-badge.doing{background:#eff6ff;color:#1d4ed8;}
+.ops-badge.shipping,.ops-badge.paid{background:#ecfdf5;color:#047857;}
+.ops-empty{padding:36px 16px;text-align:center;color:#94a3b8;font-size:13px;}
+.ops-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.ops-stat{background:#fff;border:1px solid #d1d5db;border-radius:14px;overflow:hidden;}
+.ops-stat h4{margin:0;padding:14px 16px 10px;text-align:center;font-size:15px;font-weight:800;color:#111827;border-bottom:1px solid #e5e7eb;}
+.ops-item{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid #f1f5f9;text-decoration:none;color:#1f2937;}
+.ops-item:last-child{border-bottom:0;}
+.ops-item:hover{background:#fafafa;}
+.ops-item .lab{flex:1;font-size:13px;line-height:1.45;}
+.ops-item .num{min-width:42px;text-align:right;font-size:16px;font-weight:800;color:#c34444;}
+.ops-item .num.is-zero{color:#9ca3af;font-weight:700;}
+.ops-item .hint{display:block;font-size:11px;color:#9ca3af;margin-top:1px;}
+@@media (max-width:1100px){.ops-prog,.ops-grid{grid-template-columns:1fr;}}
+</style>
 
-<div id="wrapper">
-	
-<div id="main_wrap">
-	<section>
-		<h2>전체 주문통계<a href="@Url.Action("Index", "Order_Management", new { page = "Order_List" })" class="btn_small" style="margin-left: 10px;">주문내역 바로가기</a></h2>
-		<div class="order_vbx">
-			<dl class="od_bx1">
-				<dt>전체 주문현황</dt>
-				<dd>
-					<p class="ddtit">총 주문건수</p>
-					<p>9</p>
-				</dd>
-				<dd class="total">
-					<p class="ddtit">총 주문액</p>
-					<p>1,657,200</p>
-				</dd>
-			</dl>
+<div class="ops">
+    <div class="ops-hero">
+        <div>
+            <h1>운영 현황</h1>
+        </div>
+    </div>
 
-			<dl class="od_bx2">
-				<dt>주문상태 현황</dt>
-				<dd>
-					<p class="ddtit">입금대기</p>
-					<p>0</p>
-				</dd>
-				<dd>
-					<p class="ddtit">입금완료</p>
-					<p>0</p>
-				</dd>
-				<dd>
-					<p class="ddtit">배송준비</p>
-					<p>0</p>
-				</dd>
-				<dd>
-					<p class="ddtit">배송중</p>
-					<p>0</p>
-				</dd>
-				<dd>
-					<p class="ddtit">배송완료</p>
-					<p>1</p>
-				</dd>
-			</dl>
-			<dl class="od_bx2">
-				<dt>구매확정/클래임 현황</dt>
-				<dd>
-					<p class="ddtit">구매미확정</p>
-					<p>0</p>
-				</dd>
-				<dd>
-					<p class="ddtit">취소</p>
-					<p>8</p>
-				</dd>
-				<dd>
-					<p class="ddtit">환불</p>
-					<p>0</p>
-				</dd>
-				<dd>
-					<p class="ddtit">반품</p>
-					<p>0</p>
-				</dd>
-				<dd>
-					<p class="ddtit">교환</p>
-					<p>0</p>
-				</dd>
-			</dl>
-		</div>
-	</section>
+    <div class="ops-prog">
+        <section class="ops-card">
+            <div class="ops-card__hd consult">
+                <h3>상담 진행</h3>
+                <a href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List" })">전체보기</a>
+            </div>
+            <div class="ops-list" id="ops_consult_prog"><div class="ops-empty">불러오는 중…</div></div>
+        </section>
+        <section class="ops-card">
+            <div class="ops-card__hd order">
+                <h3>주문 진행</h3>
+                <a href="@Url.Action("Index", "Order_Management", new { page = "Order_List" })">전체보기</a>
+            </div>
+            <div class="ops-list" id="ops_order_prog"><div class="ops-empty">불러오는 중…</div></div>
+        </section>
+        <section class="ops-card">
+            <div class="ops-card__hd work">
+                <h3>공사 진행</h3>
+                <a href="@Url.Action("Index", "Work_Management", new { page = "Work_List" })">전체보기</a>
+            </div>
+            <div class="ops-list" id="ops_work_prog"><div class="ops-empty">불러오는 중…</div></div>
+        </section>
+    </div>
 
-	<section class="sidx_head01">
-		<h2>최근 주문내역<a href="@Url.Action("Index", "Order_Management", new { page = "Order_List" })" class="btn_small" style="margin-left: 10px;">주문내역 바로가기</a></h2>
-		<table>
-		<thead>
-		<tr>
-			<th scope="col">주문번호</th>
-			<th scope="col">주문자명</th>
-			<th scope="col">수령자명</th>
-			<th scope="col">전화번호</th>
-			<th scope="col">결제방법</th>
-			<th scope="col">총주문액</th>
-			<th scope="col">주문일시</th>
-		</tr>
-		</thead>
-		<tbody>
-				<tr class="tr_alignc">
-			<td>25102210135198</td>
-			<td>테스트A</td>
-			<td>테스트A</td>
-			<td>010-0000-0000</td>
-			<td>무통장</td>
-			<td>89,000</td>
-			<td>2025-10-22 10:14 (수)</td>
-		</tr>
-				<tr class="tr_alignc">
-			<td>25090411260805</td>
-			<td>관리자</td>
-			<td>관리자</td>
-			<td>010-0000-0000</td>
-			<td>포인트</td>
-			<td>0</td>
-			<td>2025-09-04 11:26 (목)</td>
-		</tr>
-				<tr class="tr_alignc">
-			<td>25072214510065</td>
-			<td>관리자</td>
-			<td>관리자</td>
-			<td>010-0000-0000</td>
-			<td>무통장</td>
-			<td>35,000</td>
-			<td>2025-07-22 14:52 (화)</td>
-		</tr>
-				<tr class="tr_alignc">
-			<td>25032009552090</td>
-			<td>한글만</td>
-			<td>한글만</td>
-			<td>010-1111-1111</td>
-			<td>무통장</td>
-			<td>89,000</td>
-			<td>2025-03-20 09:55 (목)</td>
-		</tr>
-				<tr class="tr_alignc">
-			<td>25032009244976</td>
-			<td>두글만</td>
-			<td>두글만</td>
-			<td>010-2222-2222</td>
-			<td>무통장</td>
-			<td>35,000</td>
-			<td>2025-03-20 09:25 (목)</td>
-		</tr>
-				</tbody>
-		</table>
-	</section>
-
-	<section class="sidx_head01">
-		<h2>최근 회원가입<a href="admin/member.php?code=list" class="btn_small"  style="margin-left: 10px;">회원관리 바로가기</a></h2>
-		<table>
-		<thead>
-		<tr>
-			<th scope="col">이름</th>
-			<th scope="col">아이디</th>
-			<th scope="col">레벨</th>
-			<th scope="col">이메일</th>
-			<th scope="col">접속횟수</th>
-			<th scope="col">추천인</th>
-			<th scope="col">가입일시</th>
-		</tr>
-		</thead>
-		<tbody>
-				<tr class="tr_alignc">
-			<td>가맹점몰</td>
-			<td>submall</td>
-			<td>가맹점</td>
-			<td>spmallnara@naver.com</td>
-			<td>19</td>
-			<td>admin</td>
-			<td>2024-12-16 06:14 (월)</td>
-		</tr>
-				<tr class="tr_alignc">
-			<td>세글만</td>
-			<td>test3</td>
-			<td>일반회원</td>
-			<td>test3@gmail.com</td>
-			<td>71</td>
-			<td>test1</td>
-			<td>2020-10-04 18:05 (일)</td>
-		</tr>
-				<tr class="tr_alignc">
-			<td>두글만</td>
-			<td>test2</td>
-			<td>일반회원</td>
-			<td>test2@gmail.com</td>
-			<td>841</td>
-			<td>admin</td>
-			<td>2020-10-04 18:05 (일)</td>
-		</tr>
-				<tr class="tr_alignc">
-			<td>한글만</td>
-			<td>test1</td>
-			<td>가맹점</td>
-			<td>test1@gmail.com</td>
-			<td>987</td>
-			<td>admin</td>
-			<td>2020-10-04 18:04 (일)</td>
-		</tr>
-				</tbody>
-		</table>
-	</section>
+    <div class="ops-grid">
+        <section class="ops-stat">
+            <h4>1-1. 상담 리스트</h4>
+            <a class="ops-item" href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "b2b" })"><span class="lab">대량 구매 및 B2B 견적 문의<span class="hint">처리 중인 건</span></span><span class="num" id="c_b2b">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "special" })"><span class="lab">회원의 특수 단가 및 세금계산서<span class="hint">처리 중인 건</span></span><span class="num" id="c_special">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "custom" })"><span class="lab">주문 제작/디자인 요청<span class="hint">처리 중인 건</span></span><span class="num" id="c_custom">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "install" })"><span class="lab">설치 환경 사전 문의<span class="hint">처리 중인 건</span></span><span class="num" id="c_install">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "measure" })"><span class="lab">실측 진행 여부<span class="hint">실측 대기</span></span><span class="num" id="c_measure">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Consult_Management", new { page = "Consult_List", type = "quote" })"><span class="lab">견적서 발행 여부<span class="hint">발행 대기</span></span><span class="num" id="c_quote">0</span></a>
+        </section>
+        <section class="ops-stat">
+            <h4>2-1. 전체 주문</h4>
+            <a class="ops-item" href="@Url.Action("Index", "Order_Management", new { page = "Order_Ready" })"><span class="lab">배송준비</span><span class="num" id="o_ready">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Order_Management", new { page = "Order_BeforeWithdraw" })"><span class="lab">배송전 환불<span class="hint">환불 요청</span></span><span class="num" id="o_refund">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Order_Management", new { page = "Ordering" })"><span class="lab">배송중</span><span class="num" id="o_shipping">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Order_Management", new { page = "Order_AfterChange" })"><span class="lab">배송후 교환<span class="hint">교환 요청</span></span><span class="num" id="o_exchange">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Order_Management", new { page = "Order_CancelCharge" })"><span class="lab">입금전 취소<span class="hint">취소 요청</span></span><span class="num" id="o_cancel">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Order_Management", new { page = "Order_Charge_Done" })"><span class="lab">입금완료</span><span class="num" id="o_paid">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Order_Management", new { page = "Order_ChargeReq" })"><span class="lab">입금대기</span><span class="num" id="o_wait">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Order_Management", new { page = "Order_CancelCharge" })"><span class="lab">취소/교환/반품/환불 관리<span class="hint">클레임 합계</span></span><span class="num" id="o_claim">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Order_Management", new { page = "AdminMemo" })"><span class="lab">관리자 메모</span><span class="num" id="o_memo">0</span></a>
+        </section>
+        <section class="ops-stat">
+            <h4>3-1. 공사 진행</h4>
+            <a class="ops-item" href="@Url.Action("Index", "Work_Management", new { page = "Work_List", type = "construct" })"><span class="lab">공사 진행 일정<span class="hint">예정·진행</span></span><span class="num" id="w_construct">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Work_Management", new { page = "Work_List", type = "as" })"><span class="lab">AS 일정<span class="hint">예정·진행</span></span><span class="num" id="w_as">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Work_Management", new { page = "Work_List", type = "manager" })"><span class="lab">담당자 방문 일정<span class="hint">예정·진행</span></span><span class="num" id="w_manager">0</span></a>
+            <a class="ops-item" href="@Url.Action("Index", "Work_Management", new { page = "Work_List", type = "worker" })"><span class="lab">시공자 방문 일정<span class="hint">예정·진행</span></span><span class="num" id="w_worker">0</span></a>
+        </section>
+    </div>
 </div>
-
-</div>
+<script>
+(function () {
+    var url = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(dashUrl));
+    function setNum(id, n) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        n = Number(n || 0);
+        el.textContent = n.toLocaleString();
+        if (n === 0) el.classList.add('is-zero'); else el.classList.remove('is-zero');
+    }
+    function rows(list, emptyText) {
+        if (!list || !list.length) return '<div class="ops-empty">' + emptyText + '</div>';
+        return list.map(function (x) {
+            return '<a class="ops-row" href="' + (x.href || '#') + '">' +
+                '<span class="ops-badge ' + (x.status || '') + '">' + (x.status_label || '') + '</span>' +
+                '<span style="min-width:0;flex:1;"><strong>' + (x.title || '-') + '</strong><span class="sub">' + (x.sub || '') + '</span></span>' +
+                '<span class="when">' + (x.when || '') + '</span></a>';
+        }).join('');
+    }
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        var boxC = document.getElementById('ops_consult_prog');
+        var boxO = document.getElementById('ops_order_prog');
+        var boxW = document.getElementById('ops_work_prog');
+        try {
+            var r = JSON.parse(xhr.responseText);
+            if (!r || !r.ok) throw new Error((r && r.message) || '실패');
+            boxC.innerHTML = rows(r.consult_progress, '진행 중인 상담이 없습니다.');
+            boxO.innerHTML = rows(r.order_progress, '진행 중인 주문이 없습니다.');
+            boxW.innerHTML = rows(r.work_progress, '예정된 공사·방문이 없습니다.');
+            setNum('c_b2b', r.consult && r.consult.b2b);
+            setNum('c_special', r.consult && r.consult.special);
+            setNum('c_custom', r.consult && r.consult.custom);
+            setNum('c_install', r.consult && r.consult.install);
+            setNum('c_measure', r.consult && r.consult.measure);
+            setNum('c_quote', r.consult && r.consult.quote);
+            setNum('o_ready', r.order && r.order.ready);
+            setNum('o_refund', r.order && r.order.refund_req);
+            setNum('o_shipping', r.order && r.order.shipping);
+            setNum('o_exchange', r.order && r.order.exchange_req);
+            setNum('o_cancel', r.order && r.order.cancel_req);
+            setNum('o_paid', r.order && r.order.paid);
+            setNum('o_wait', r.order && r.order.deposit_wait);
+            setNum('o_claim', r.order && r.order.claim);
+            setNum('o_memo', r.order && r.order.memo);
+            setNum('w_construct', r.work && r.work.construct);
+            setNum('w_as', r.work && r.work.as_visit);
+            setNum('w_manager', r.work && r.work.manager);
+            setNum('w_worker', r.work && r.work.worker);
+        } catch (e) {
+            var msg = '<div class="ops-empty">현황을 불러오지 못했습니다.</div>';
+            boxC.innerHTML = msg; boxO.innerHTML = msg; boxW.innerHTML = msg;
+        }
+    };
+    xhr.send();
+})();
+</script>

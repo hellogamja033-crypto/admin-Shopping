@@ -14,6 +14,8 @@
     function shouldSkip($input) {
         if (!$input.length) return true;
         if ($input.closest('[class*="icheck-"]').length) return true;
+        if ($input.closest(".apm-check, .apm-ck-ui, .preg-preview, .preg-flags, .preg-flag, .brm-check, .pva-check, .prv-check").length) return true;
+        if ($input.hasClass("apm-ck") || $input.hasClass("apm-row-ck") || $input.hasClass("preg-ck") || $input.hasClass("brm-ck") || $input.hasClass("pva-ck") || $input.hasClass("prv-ck") || $input.hasClass("paq-ck") || $input.hasClass("swm-ck") || $input.hasClass("csf-ck") || $input.hasClass("cfm-ck")) return true;
         if ($input.closest(".sidebar-wrapper, .note-editor, .cke, .xdsoft_datetimepicker, iframe").length) return true;
         var t = ($input.attr("type") || "").toLowerCase();
         if (t !== "checkbox" && t !== "radio") return true;
@@ -25,10 +27,13 @@
 
         var $parent = $input.parent();
 
-        /* <label><input>텍스트</label> */
+        /* <label><input>텍스트</label> 또는 <label><input><span>텍스트</span></label> */
         if ($parent.is("label")) {
             var id = uniqueId($input);
-            var labelText = $.trim($parent.clone().children().remove().end().text());
+            var $clone = $parent.clone();
+            $clone.find("input, select, textarea").remove();
+            var labelText = $.trim($clone.text());
+            if (!labelText) labelText = $.trim($parent.attr("title") || $parent.attr("aria-label") || "");
             var $wrap = $('<div class="icheck-primary icheck-inline"></div>');
             $input.detach();
             $wrap.append($input);

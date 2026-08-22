@@ -7,9 +7,22 @@
     var ready = ViewBag.CatalogReady as bool? ?? false;
     var cats = ViewBag.Categories as System.Collections.Generic.List<ShopCatalogHelper.CategoryRow>
         ?? new System.Collections.Generic.List<ShopCatalogHelper.CategoryRow>();
+    var naverDef = ViewBag.NaverAutoSyncDefault as bool? ?? false;
+    var kakaoDef = ViewBag.KakaoAutoSyncDefault as bool? ?? false;
+    var coupangDef = ViewBag.CoupangAutoSyncDefault as bool? ?? false;
+    var listUrl = Url.Action("Index", "Product_Management", new { page = "AllProudctMng" });
+    var editPid = Request["productId"] ?? Request["id"] ?? "";
 }
-<div class="s_wrap">
-    <h1>상품 등록 (DB)</h1>
+<div class="s_wrap preg">
+    <div class="preg-head">
+        <div>
+            <h1>상품 등록</h1>
+            <p class="preg-desc">카테고리·가격·이미지를 입력하면 쇼핑몰에 바로 반영됩니다. 왼쪽에서 미리보기를 확인하세요.</p>
+        </div>
+        <div class="preg-head-actions">
+            <a class="preg-link" href="@listUrl">← 전체 상품관리</a>
+        </div>
+    </div>
 
     @if (TempData["ProductRegisterMessage"] != null)
     {
@@ -18,171 +31,385 @@
 
     @if (!ready)
     {
-        <div class="tbl_frm01"><p class="fc_red">카탈로그 테이블이 없습니다. DB 스키마를 적용해 주세요.</p></div>
+        <div class="preg-empty preg-empty--err">카탈로그 테이블이 없습니다. DB 스키마를 적용해 주세요.</div>
     }
     else if (cats.Count == 0)
     {
-        <div class="tbl_frm01"><p class="fc_red">카테고리가 없습니다. 먼저 <a href="@Url.Action("Page", "AdminShop", new { folder = "카테고리관리", page = "카테고리관리" })">카테고리 관리</a>에서 카테고리를 추가해 주세요.</p></div>
+        <div class="preg-empty preg-empty--err">
+            카테고리가 없습니다. 먼저
+            <a href="@Url.Action("Index", "Category_Management", new { page = "Category_Management" })">카테고리 관리</a>에서 추가해 주세요.
+        </div>
     }
     else
     {
-        <form method="post" action="@Url.Action("CreateShopProduct", "AdminShop")" enctype="multipart/form-data" class="tbl_frm01" id="productEditorForm">
+        <div class="preg-tips">
+            <span>필수: 카테고리 · 상품명 · 판매가</span>
+            <span>저장 후 쇼핑몰 즉시 반영</span>
+        </div>
+
+        <form method="post" action="@Url.Action("CreateShopProduct", "AdminShop")" enctype="multipart/form-data" id="productEditorForm" class="preg-form">
             <input type="hidden" name="productId" id="productId" value="" />
-            <h2>상품 상세형 편집</h2>
-            <p class="local_desc02">상단 상품 선택 후 각 영역을 클릭해 수정할 수 있습니다. (이미지/상품명/가격/찜/리뷰/설명)</p>
-            <table>
-                <colgroup><col class="w180"><col></colgroup>
-                <tbody>
-                    <tr>
-                        <th scope="row">수정할 상품 선택</th>
-                        <td>
-                            <select id="editorProductSelect" class="frm_input" style="max-width:460px;">
-                                <option value="">새 상품 등록</option>
-                            </select>
-                            <button type="button" class="btn_small bx-white" id="btnNewProduct">새로 작성</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
 
-            <div class="mart20" style="display:grid;grid-template-columns:minmax(340px,500px) 1fr;gap:20px;align-items:start;">
-                <div id="productPreviewCard" style="border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;">
-                    <div class="pointer" data-edit-target="imageFile" title="클릭하여 대표이미지 변경">
-                        <img id="previewImage" src="https://dummyimage.com/640x640/f3f3f3/999999&text=Product+Image" alt="미리보기" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;border:1px solid #eee;" />
-                    </div>
-                    <div class="mart10">
-                        <strong id="previewName" class="pointer" data-edit-target="productName" style="font-size:1.2rem;display:block;">상품명을 입력하세요</strong>
-                        <div class="mart5">
-                            <span id="previewPrice" class="pointer" data-edit-target="salePrice" style="font-size:1.1rem;color:#111;">0원</span>
-                        </div>
-                        <div class="mart10" style="display:flex;gap:12px;color:#555;font-size:0.95rem;">
-                            <span class="pointer" data-edit-target="wishlistCount">찜 <b id="previewWish">0</b></span>
-                            <span class="pointer" data-edit-target="reviewCount">리뷰 <b id="previewReview">0</b></span>
-                            <span class="pointer" data-edit-target="ratingAvg">평점 <b id="previewRating">0.0</b></span>
-                        </div>
-                    </div>
-                    <div class="mart12 pointer" data-edit-target="contentHtml" title="클릭하여 설명 수정" style="min-height:120px;border-top:1px dashed #ddd;padding-top:10px;color:#444;white-space:pre-wrap;" id="previewDesc">상품 설명을 입력하세요</div>
+            <div class="preg-toolbar">
+                <div class="preg-toolbar__left">
+                    <label class="preg-label" for="editorProductSelect">편집할 상품</label>
+                    <select id="editorProductSelect" class="frm_input preg-select">
+                        <option value="">새 상품 등록</option>
+                    </select>
                 </div>
-
-                <div>
-                    <table>
-                        <colgroup><col class="w180"><col></colgroup>
-                        <tbody>
-                            <tr>
-                                <th scope="row">카테고리</th>
-                                <td>
-                                    <select name="categoryId" id="categoryId" class="frm_input required" required>
-                                        @foreach (var c in cats)
-                                        {
-                                            var indent = new string('·', Math.Max(0, c.depth - 1));
-                                            <option value="@c.id">@indent @c.name</option>
-                                        }
-                                    </select>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th scope="row">상품명</th>
-                                <td>
-                                    <input type="text" name="productName" id="productName" class="frm_input required" maxlength="200" required />
-                                    <button type="button" class="btn_small bx-white" id="btn_ai_name">AI 상품명 생성</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th scope="row">정가 (list)</th>
-                                <td><input type="number" name="listPrice" id="listPrice" class="frm_input" min="0" step="0.01" value="0" /></td>
-                            </tr>
-                            <tr>
-                                <th scope="row">판매가</th>
-                                <td><input type="number" name="salePrice" id="salePrice" class="frm_input" min="0" step="0.01" value="0" required /></td>
-                            </tr>
-                            <tr>
-                                <th scope="row">재고</th>
-                                <td><input type="number" name="stock" id="stock" class="frm_input" min="0" step="1" value="0" /></td>
-                            </tr>
-                            <tr>
-                                <th scope="row">노출 플래그</th>
-                                <td>
-                                    <input type="hidden" name="isActive" value="false" />
-                                    <input type="hidden" name="isNew" value="false" />
-                                    <input type="hidden" name="isBest" value="false" />
-                                    <input type="hidden" name="isSale" value="false" />
-                                    <input type="hidden" name="isRecommend" value="false" />
-                                    <input type="hidden" name="isPopular" value="false" />
-                                    <label><input type="checkbox" name="isActive" value="true" checked="checked" /> 판매중</label>
-                                    <label class="marl10"><input type="checkbox" name="isNew" value="true" checked="checked" /> NEW</label>
-                                    <label class="marl10"><input type="checkbox" name="isBest" value="true" /> BEST</label>
-                                    <label class="marl10"><input type="checkbox" name="isSale" value="true" /> SALE</label>
-                                    <label class="marl10"><input type="checkbox" name="isRecommend" value="true" /> 추천</label>
-                                    <label class="marl10"><input type="checkbox" name="isPopular" value="true" /> 인기</label>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th scope="row">대표 이미지</th>
-                                <td>
-                                    <input type="file" name="imageFile" id="imageFile" accept=".jpg,.jpeg,.png,.gif,.webp" />
-                                </td>
-                            </tr>
-                            <tr>
-                                <th scope="row">추가 이미지</th>
-                                <td>
-                                    <input type="file" name="extraImageFiles" id="extraImageFiles" accept=".jpg,.jpeg,.png,.gif,.webp" multiple />
-                                    <div class="local_desc02">여러 장 선택 가능 (상세 이미지용)</div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th scope="row">찜 수</th>
-                                <td><input type="number" name="wishlistCount" id="wishlistCount" class="frm_input" min="0" value="0" /></td>
-                            </tr>
-                            <tr>
-                                <th scope="row">리뷰 수</th>
-                                <td><input type="number" name="reviewCount" id="reviewCount" class="frm_input" min="0" value="0" /></td>
-                            </tr>
-                            <tr>
-                                <th scope="row">평점</th>
-                                <td><input type="number" name="ratingAvg" id="ratingAvg" class="frm_input" min="0" max="5" step="0.1" value="0" /></td>
-                            </tr>
-                            <tr>
-                                <th scope="row">상품 설명</th>
-                                <td>
-                                    <textarea name="contentHtml" id="contentHtml" class="frm_input" rows="10" style="width:100%;max-width:720px;"></textarea>
-                                    <div class="mart10">
-                                        <button type="button" class="btn_small bx-white" id="btn_ai_desc">AI 상품 설명 생성</button>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="mart20">
-                <h2>추가 이미지 미리보기</h2>
-                <div id="extraImageGallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;"></div>
+                <button type="button" class="btn_medium bx-white" id="btnNewProduct">+ 새로 작성</button>
             </div>
 
-            <h2 class="mart30">외부 채널 연동</h2>
-            <p class="local_desc02">저장 시 선택한 채널로 동기화합니다. API 키가 없으면 모의(MOCK) ID로 상태가 기록됩니다.
-                <a href="@Url.Action("Index", "Settings", new { page = "ChannelSettings" })">채널 연동 설정</a> ·
-                <a href="@Url.Action("Index", "Product_Management", new { page = "ChannelProductMng" })">채널 상품 관리</a>
-            </p>
-            @{
-                var naverDef = ViewBag.NaverAutoSyncDefault as bool? ?? false;
-                var kakaoDef = ViewBag.KakaoAutoSyncDefault as bool? ?? false;
-            }
-            <p>
-                <label class="padl0"><input type="checkbox" name="syncNaver" value="true" @(naverDef ? "checked=\"checked\"" : "") /> 네이버에 등록</label>
-                <label class="padl20"><input type="checkbox" name="syncKakao" value="true" @(kakaoDef ? "checked=\"checked\"" : "") /> 카카오에 등록</label>
-            </p>
+            <div class="preg-layout">
+                <aside class="preg-preview-col">
+                    <div class="preg-preview" id="productPreviewCard">
+                        <p class="preg-preview__badge" id="previewModeBadge">새 상품</p>
+                        <div class="preg-preview__img pointer" data-edit-target="imageFile" title="클릭하여 대표이미지 변경">
+                            <img id="previewImage" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Crect fill='%23f1f5f9' width='640' height='640'/%3E%3Ctext x='50%25' y='50%25' fill='%2394a3b8' font-size='28' text-anchor='middle' dy='.3em' font-family='sans-serif'%3E이미지 추가%3C/text%3E%3C/svg%3E" alt="미리보기" />
+                            <span class="preg-preview__hint">클릭하여 이미지 변경</span>
+                        </div>
+                        <div class="preg-preview__body">
+                            <p class="preg-preview__size">대표 이미지 정사각 800×800 권장</p>
+                            <strong id="previewName" class="pointer" data-edit-target="productName">상품명을 입력하세요</strong>
+                            <div class="preg-preview__price">
+                                <span id="previewPrice" class="pointer" data-edit-target="salePrice">0원</span>
+                                <span id="previewListPrice" class="preg-preview__list" style="display:none;"></span>
+                            </div>
+                            <div class="preg-preview__meta">
+                                <span class="pointer" data-edit-target="wishlistCount">찜 <b id="previewWish">0</b></span>
+                                <span class="pointer" data-edit-target="reviewCount">리뷰 <b id="previewReview">0</b></span>
+                                <span class="pointer" data-edit-target="ratingAvg">평점 <b id="previewRating">0.0</b></span>
+                            </div>
+                            <div class="preg-preview__desc pointer" data-edit-target="contentHtml" id="previewDesc">상품 설명을 입력하세요</div>
+                        </div>
+                    </div>
+                </aside>
 
-            <div class="btn_confirm mart30">
-                <button type="submit" class="btn_large" id="btnSubmitEditor">저장</button>
+                <div class="preg-fields">
+                    <section class="preg-card">
+                        <h2 class="preg-card__title"><span class="preg-step">1</span> 기본 정보</h2>
+                        <div class="preg-grid">
+                            <div class="preg-field preg-field--full">
+                                <label class="preg-label" for="productName">상품명 <em>*</em></label>
+                                <div class="preg-inline">
+                                    <input type="text" name="productName" id="productName" class="frm_input required" maxlength="200" required placeholder="예: 유기농 현미 4kg" />
+                                    <button type="button" class="btn_small bx-white" id="btn_ai_name">AI</button>
+                                </div>
+                            </div>
+                            <div class="preg-field preg-field--full">
+                                <label class="preg-label" for="categoryId">카테고리 <em>*</em></label>
+                                <select name="categoryId" id="categoryId" class="frm_input required" required>
+                                    @foreach (var c in cats)
+                                    {
+                                        var indent = new string('·', Math.Max(0, (c.depth - 1) * 2));
+                                        <option value="@c.id">@(string.IsNullOrEmpty(indent) ? "" : indent + " ")@c.name</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="preg-card">
+                        <h2 class="preg-card__title"><span class="preg-step">2</span> 가격 · 재고</h2>
+                        <div class="preg-grid preg-grid--3">
+                            <div class="preg-field">
+                                <label class="preg-label" for="listPrice">정가 (시중가)</label>
+                                <input type="number" name="listPrice" id="listPrice" class="frm_input" min="0" step="1" value="0" placeholder="0" />
+                            </div>
+                            <div class="preg-field">
+                                <label class="preg-label" for="salePrice">판매가 <em>*</em></label>
+                                <input type="number" name="salePrice" id="salePrice" class="frm_input required" min="0" step="1" value="0" required placeholder="0" />
+                            </div>
+                            <div class="preg-field">
+                                <label class="preg-label" for="stock">재고</label>
+                                <input type="number" name="stock" id="stock" class="frm_input" min="0" step="1" value="0" />
+                            </div>
+                        </div>
+                        <p class="preg-hint" id="discountHint"></p>
+                    </section>
+
+                    <section class="preg-card">
+                        <h2 class="preg-card__title"><span class="preg-step">3</span> 이미지</h2>
+                        <p class="preg-hint">권장 크기: 정사각 800×800px (쇼핑몰은 1:1로 보여 가로·세로 비율이 다르면 늘어납니다)</p>
+                        <div class="preg-grid">
+                            <div class="preg-field">
+                                <label class="preg-label" for="imageFile">대표 이미지</label>
+                                <label class="preg-drop" for="imageFile" id="mainDrop">
+                                    <input type="file" name="imageFile" id="imageFile" accept=".jpg,.jpeg,.png,.gif,.webp,image/*" />
+                                    <span class="preg-drop__icon"><i class="fa fa-camera"></i></span>
+                                    <span class="preg-drop__txt">클릭하거나 파일을 선택하세요</span>
+                                    <span class="preg-drop__sub" id="mainFileName">jpg/png/webp · 정사각 800×800 권장</span>
+                                </label>
+                            </div>
+                            <div class="preg-field">
+                                <label class="preg-label" for="extraImageFiles">추가 이미지</label>
+                                <label class="preg-drop" for="extraImageFiles">
+                                    <input type="file" name="extraImageFiles" id="extraImageFiles" accept=".jpg,.jpeg,.png,.gif,.webp,image/*" multiple />
+                                    <span class="preg-drop__icon"><i class="fa fa-picture-o"></i></span>
+                                    <span class="preg-drop__txt">여러 장 선택 · 계속 추가 가능</span>
+                                    <span class="preg-drop__sub" id="extraFileName">정사각 800×800 · +로 추가</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="preg-gallery" id="extraImageGallery"></div>
+                    </section>
+
+                    <section class="preg-card">
+                        <h2 class="preg-card__title"><span class="preg-step">4</span> 판매 설정</h2>
+                        <input type="hidden" name="isActive" value="false" />
+                        <input type="hidden" name="isNew" value="false" />
+                        <input type="hidden" name="isBest" value="false" />
+                        <input type="hidden" name="isSale" value="false" />
+                        <input type="hidden" name="isRecommend" value="false" />
+                        <input type="hidden" name="isPopular" value="false" />
+                        <div class="preg-flags">
+                            <label class="preg-flag">
+                                <input type="checkbox" class="preg-ck" name="isActive" value="true" checked="checked" />
+                                <span class="preg-ck-ui" aria-hidden="true"></span>
+                                <span class="preg-ck-text">진열</span>
+                            </label>
+                            <label class="preg-flag">
+                                <input type="checkbox" class="preg-ck" name="isNew" value="true" checked="checked" />
+                                <span class="preg-ck-ui" aria-hidden="true"></span>
+                                <span class="preg-ck-text">NEW</span>
+                            </label>
+                            <label class="preg-flag">
+                                <input type="checkbox" class="preg-ck" name="isBest" value="true" />
+                                <span class="preg-ck-ui" aria-hidden="true"></span>
+                                <span class="preg-ck-text">BEST</span>
+                            </label>
+                            <label class="preg-flag">
+                                <input type="checkbox" class="preg-ck" name="isSale" value="true" />
+                                <span class="preg-ck-ui" aria-hidden="true"></span>
+                                <span class="preg-ck-text">SALE</span>
+                            </label>
+                            <label class="preg-flag">
+                                <input type="checkbox" class="preg-ck" name="isRecommend" value="true" />
+                                <span class="preg-ck-ui" aria-hidden="true"></span>
+                                <span class="preg-ck-text">추천</span>
+                            </label>
+                            <label class="preg-flag">
+                                <input type="checkbox" class="preg-ck" name="isPopular" value="true" />
+                                <span class="preg-ck-ui" aria-hidden="true"></span>
+                                <span class="preg-ck-text">인기</span>
+                            </label>
+                        </div>
+                        <div class="preg-timesale mart15">
+                            <input type="hidden" name="timesaleEnabled" value="false" />
+                            <label class="preg-flag">
+                                <input type="checkbox" class="preg-ck" name="timesaleEnabled" id="timesaleEnabled" value="true" />
+                                <span class="preg-ck-ui" aria-hidden="true"></span>
+                                <span class="preg-ck-text">타임세일 사용</span>
+                            </label>
+                            <p class="preg-hint" style="margin:8px 0 0;">체크 시 유저몰 홈 타임세일(#timeS)에 노출됩니다. 상품당 활성 1건만 유지됩니다.</p>
+                            <div class="preg-grid preg-grid--3" id="timesaleFields" style="margin-top:12px;opacity:.45;pointer-events:none;">
+                                <div class="preg-field">
+                                    <label class="preg-label" for="timesaleStart">시작일시</label>
+                                    <input type="datetime-local" name="timesaleStart" id="timesaleStart" class="frm_input" />
+                                </div>
+                                <div class="preg-field">
+                                    <label class="preg-label" for="timesaleEnd">종료일시</label>
+                                    <input type="datetime-local" name="timesaleEnd" id="timesaleEnd" class="frm_input" />
+                                </div>
+                                <div class="preg-field">
+                                    <label class="preg-label" for="timesalePrice">타임세일 가격</label>
+                                    <input type="number" name="timesalePrice" id="timesalePrice" class="frm_input" min="0" step="1" placeholder="할인가" />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="preg-card">
+                        <h2 class="preg-card__title"><span class="preg-step">5</span> 상품 설명</h2>
+                        <div class="preg-field preg-field--full">
+                            <textarea name="contentHtml" id="contentHtml" class="frm_input preg-textarea" rows="8" placeholder="상품 특징, 구성, 주의사항 등을 입력하세요."></textarea>
+                            <div class="preg-inline mart8">
+                                <button type="button" class="btn_small bx-white" id="btn_ai_desc">AI 설명 생성</button>
+                            </div>
+                        </div>
+                        <details class="preg-advanced">
+                            <summary>표시용 수치 (찜 · 리뷰 · 평점)</summary>
+                            <div class="preg-grid preg-grid--3">
+                                <div class="preg-field">
+                                    <label class="preg-label" for="wishlistCount">찜 수</label>
+                                    <input type="number" name="wishlistCount" id="wishlistCount" class="frm_input" min="0" value="0" />
+                                </div>
+                                <div class="preg-field">
+                                    <label class="preg-label" for="reviewCount">리뷰 수</label>
+                                    <input type="number" name="reviewCount" id="reviewCount" class="frm_input" min="0" value="0" />
+                                </div>
+                                <div class="preg-field">
+                                    <label class="preg-label" for="ratingAvg">평점</label>
+                                    <input type="number" name="ratingAvg" id="ratingAvg" class="frm_input" min="0" max="5" step="0.1" value="0" />
+                                </div>
+                            </div>
+                        </details>
+                    </section>
+
+                    <section class="preg-card">
+                        <h2 class="preg-card__title"><span class="preg-step">6</span> 외부 채널</h2>
+                        <p class="preg-hint">저장 시 선택한 채널로 동기화합니다. API 키가 없으면 모의(MOCK) ID로 기록됩니다.</p>
+                        <div class="preg-flags">
+                            <label class="preg-flag">
+                                <input type="checkbox" class="preg-ck" name="syncNaver" value="true" @(naverDef ? "checked=\"checked\"" : "") />
+                                <span class="preg-ck-ui" aria-hidden="true"></span>
+                                <span class="preg-ck-text">네이버</span>
+                            </label>
+                            <label class="preg-flag">
+                                <input type="checkbox" class="preg-ck" name="syncKakao" value="true" @(kakaoDef ? "checked=\"checked\"" : "") />
+                                <span class="preg-ck-ui" aria-hidden="true"></span>
+                                <span class="preg-ck-text">카카오</span>
+                            </label>
+                            <label class="preg-flag">
+                                <input type="checkbox" class="preg-ck" name="syncCoupang" value="true" @(coupangDef ? "checked=\"checked\"" : "") />
+                                <span class="preg-ck-ui" aria-hidden="true"></span>
+                                <span class="preg-ck-text">쿠팡</span>
+                            </label>
+                        </div>
+                        <p class="preg-hint">
+                            <a href="@Url.Action("Index", "Settings", new { page = "ChannelSettings" })">채널 연동 설정</a>
+                            ·
+                            <a href="@Url.Action("Index", "Product_Management", new { page = "ChannelProductMng" })">채널 상품 관리</a>
+                        </p>
+                    </section>
+                </div>
+            </div>
+
+            <div class="preg-sticky">
+                <div class="preg-sticky__inner">
+                    <div class="preg-sticky__btns">
+                        <button type="button" class="btn_medium bx-white" id="btnNewProduct2">초기화</button>
+                        <button type="submit" class="btn_large green" id="btnSubmitEditor">상품 등록</button>
+                    </div>
+                </div>
             </div>
         </form>
     }
 </div>
 
+@if (ready && cats.Count > 0)
+{
+<style>
+.preg{padding-bottom:100px;}
+.preg-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.preg-head h1{margin:0 0 4px;font-size:1.35rem;}
+.preg-desc{margin:0;color:#64748b;font-size:.9rem;line-height:1.45;max-width:560px;}
+.preg-head-actions{display:flex;align-items:center;gap:10px;}
+.preg-link{color:#0f766e;font-weight:600;text-decoration:none;font-size:.9rem;}
+.preg-link:hover{text-decoration:underline;}
+.preg-tips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.preg-tips span{background:#ecfdf5;color:#047857;border-radius:999px;padding:4px 10px;font-size:.78rem;}
+.preg-empty{padding:24px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;}
+.preg-empty--err{background:#fef2f2;border-color:#fecaca;color:#b91c1c;}
+.preg-toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;padding:14px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;}
+.preg-toolbar__left{flex:1;min-width:220px;}
+.preg-select{width:100%;max-width:420px;}
+.preg-layout{display:grid;grid-template-columns:1fr;gap:18px;}
+@@media(min-width:992px){.preg-layout{grid-template-columns:minmax(280px,360px) minmax(0,1fr);align-items:start;}}
+.preg-preview-col{position:relative;}
+@@media(min-width:992px){.preg-preview{position:sticky;top:16px;}}
+.preg-preview{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,.06);}
+.preg-preview__badge{margin:0;padding:8px 14px;font-size:.75rem;font-weight:700;letter-spacing:.02em;background:#bd3c3c;color:#fff;}
+.preg-preview__img{position:relative;background:#f1f5f9;max-height:400px;overflow:hidden;}
+.preg-preview__img img{display:block;width:100%;max-height:400px;aspect-ratio:1/1;object-fit:cover;}
+.preg-preview__hint{position:absolute;left:0;right:0;bottom:0;padding:8px;text-align:center;font-size:.75rem;color:#fff;background:rgba(15,23,42,.45);}
+.preg-preview__body{padding:14px 16px 18px;}
+.preg-preview__size{margin:0 0 8px;text-align:center;font-size:.78rem;font-weight:600;color:#b73333;line-height:1.35;}
+.preg-preview__body strong{display:block;font-size:1.1rem;line-height:1.35;color:#0f172a;margin-bottom:8px;}
+.preg-preview__price{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;}
+.preg-preview__price #previewPrice{font-size:1.25rem;font-weight:700;color:#be4444;}
+.preg-preview__list{font-size:.85rem;color:#94a3b8;text-decoration:line-through;}
+.preg-preview__meta{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;color:#64748b;margin-bottom:12px;}
+.preg-preview__desc{min-height:72px;padding-top:12px;border-top:1px dashed #e2e8f0;color:#475569;font-size:.9rem;line-height:1.5;white-space:pre-wrap;}
+.preg-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 18px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.04);}
+.preg-card__title{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:1.05rem;color:#0f172a;}
+.preg-step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#c14444;color:#fff;font-size:.8rem;font-weight:700;}
+.preg-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+@@media(min-width:700px){.preg-grid{grid-template-columns:1fr 1fr;}.preg-grid--3{grid-template-columns:1fr 1fr 1fr;}.preg-field--full{grid-column:1/-1;}}
+.preg-field{display:flex;flex-direction:column;gap:6px;}
+.preg-label{font-size:.82rem;font-weight:600;color:#334155;}
+.preg-label em{color:#be4444;font-style:normal;}
+.preg-inline{display:flex;gap:8px;align-items:center;}
+.preg-inline .frm_input{flex:1;}
+.preg-hint{margin:8px 0 0;font-size:.82rem;color:#64748b;line-height:1.45;}
+.preg-textarea{width:100%;min-height:140px;resize:vertical;}
+.preg-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;padding:16px;border:2px dashed #cbd5e1;border-radius:12px;background:#f8fafc;cursor:pointer;text-align:center;transition:border-color .15s,background .15s;}
+.preg-drop:hover{border-color:#0f766e;background:#f0fdfa;}
+.preg-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;}
+.preg-drop{position:relative;}
+.preg-drop__icon{font-size:1.4rem;line-height:1;}
+.preg-drop__txt{font-size:.88rem;font-weight:600;color:#334155;}
+.preg-drop__sub{font-size:.75rem;color:#94a3b8;}
+.preg-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-top:12px;align-items:stretch;}
+.preg-gallery:empty{display:none;}
+.preg-gallery.has-items{display:grid;}
+.preg-gallery-item{
+  display:flex;flex-direction:column;gap:6px;
+  min-height:210px;height:auto;overflow:visible;
+  border:1px solid #e2e8f0;border-radius:10px;padding:8px;background:#fff;box-sizing:border-box;
+}
+.preg-gallery-item.is-main{border:2px solid #2563eb;}
+.preg-gallery-item.is-pending{border-style:dashed;}
+.preg-gallery-item__img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px;background:#f1f5f9;flex:0 0 auto;}
+.preg-gallery-item__badge{text-align:center;margin:0;flex:0 0 auto;}
+.preg-gallery-item__ctrl{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:auto;flex:0 0 auto;
+}
+.preg-gallery .btn_small,
+.preg-gallery-item__ctrl .btn_small{
+  margin:0 !important;width:100%;justify-content:center;
+  padding:0.28rem 0.35rem !important;font-size:0.72rem !important;
+  box-sizing:border-box;white-space:nowrap;
+}
+.preg-gallery-add{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  min-height:210px;padding:12px;box-sizing:border-box;
+  border:2px dashed #cbd5e1;border-radius:10px;background:#f8fafc;
+  cursor:pointer;color:#64748b;text-align:center;user-select:none;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.preg-gallery-add:hover{border-color:#0f766e;background:#f0fdfa;color:#0f766e;}
+.preg-gallery-add__plus{font-size:1.75rem;font-weight:700;line-height:1;}
+.preg-gallery-add__txt{font-size:.82rem;font-weight:600;}
+.preg-gallery-add__sub{font-size:.72rem;color:#94a3b8;}
+.preg-flags{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;}
+.preg-flag{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 12px;border:1px solid #e2e8f0;border-radius:999px;
+  background:#f8fafc;cursor:pointer;font-size:.88rem;color:#334155;
+  user-select:none;margin:0;
+}
+.preg-ck{position:absolute;opacity:0;width:0;height:0;margin:0;pointer-events:none;}
+.preg-ck-ui{
+  position:relative;width:18px;height:18px;flex:0 0 18px;
+  border:1.5px solid #94a3b8;background:#fff;box-sizing:border-box;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.preg-ck-ui::after{
+  content:"";position:absolute;left:5px;top:1px;
+  width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;
+  transform:rotate(45deg) scale(0);transition:transform .12s ease;
+}
+.preg-ck:checked + .preg-ck-ui{background:#cf4444;border-color:#cf4444;}
+.preg-ck:checked + .preg-ck-ui::after{transform:rotate(45deg) scale(1);}
+.preg-ck:focus-visible + .preg-ck-ui{box-shadow:0 0 0 3px rgba(207,68,68,.22);border-color:#cf4444;}
+.preg-flag:hover .preg-ck-ui{border-color:#cf4444;}
+.preg-ck-text{line-height:1;font-weight:600;}
+.preg-flag.is-on{border-color:#cf4444;background:#fef2f2;color:#b91c1c;}
+.preg-flag.is-on .preg-ck-text{color:#b91c1c;}
+.preg-advanced{margin-top:14px;border-top:1px dashed #e2e8f0;padding-top:10px;}
+.preg-advanced summary{cursor:pointer;font-size:.85rem;color:#64748b;font-weight:600;margin-bottom:10px;}
+.preg-sticky{position:fixed;left:0;right:0;bottom:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-top:1px solid #e2e8f0;box-shadow:0 -4px 20px rgba(15,23,42,.06);}
+.preg-sticky__inner{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;}
+.preg-sticky__btns{display:flex;gap:8px;}
+.mart8{margin-top:8px;}
+</style>
+
 <script>
 (function () {
     var currentMainImageUrl = '';
+    var placeholderImg = document.getElementById('previewImage').src;
+    var initialEditId = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(editPid));
 
     function postJson(url, data, cb) {
         var xhr = new XMLHttpRequest();
@@ -204,6 +431,22 @@
         return num.toLocaleString('ko-KR') + '원';
     }
 
+    function updateDiscountHint() {
+        var list = Number(document.getElementById('listPrice').value || 0);
+        var sale = Number(document.getElementById('salePrice').value || 0);
+        var el = document.getElementById('discountHint');
+        var listEl = document.getElementById('previewListPrice');
+        if (!el) return;
+        if (list > 0 && sale > 0 && list > sale) {
+            var pct = Math.round((1 - sale / list) * 100);
+            el.textContent = '할인율 약 ' + pct + '% (정가 ' + fmtWon(list) + ' → 판매가 ' + fmtWon(sale) + ')';
+            if (listEl) { listEl.style.display = ''; listEl.textContent = fmtWon(list); }
+        } else {
+            el.textContent = '';
+            if (listEl) listEl.style.display = 'none';
+        }
+    }
+
     function updatePreview() {
         var name = (document.getElementById('productName').value || '').trim();
         var price = document.getElementById('salePrice').value || 0;
@@ -217,6 +460,19 @@
         document.getElementById('previewReview').textContent = review;
         document.getElementById('previewRating').textContent = Number(rating || 0).toFixed(1);
         document.getElementById('previewDesc').textContent = desc || '상품 설명을 입력하세요';
+        updateDiscountHint();
+    }
+
+    function setModeBadge(isEdit) {
+        var b = document.getElementById('previewModeBadge');
+        var btn = document.getElementById('btnSubmitEditor');
+        if (isEdit) {
+            if (b) { b.textContent = '상품 수정'; b.style.background = '#1d4ed8'; }
+            if (btn) btn.textContent = '수정 저장';
+        } else {
+            if (b) { b.textContent = '새 상품'; b.style.background = '#bd3c3c'; }
+            if (btn) btn.textContent = '상품 등록';
+        }
     }
 
     function bindPreviewSync(id) {
@@ -225,94 +481,235 @@
         el.addEventListener('input', updatePreview);
         el.addEventListener('change', updatePreview);
     }
+    ['productName', 'salePrice', 'listPrice', 'wishlistCount', 'reviewCount', 'ratingAvg', 'contentHtml'].forEach(bindPreviewSync);
 
-    ['productName', 'salePrice', 'wishlistCount', 'reviewCount', 'ratingAvg', 'contentHtml'].forEach(bindPreviewSync);
+    function syncFlagStyles() {
+        document.querySelectorAll('.preg-flag').forEach(function (lab) {
+            var inp = lab.querySelector('input[type=checkbox]');
+            if (!inp) return;
+            if (inp.checked) lab.classList.add('is-on');
+            else lab.classList.remove('is-on');
+        });
+    }
+    document.querySelectorAll('.preg-flag input[type=checkbox]').forEach(function (inp) {
+        inp.addEventListener('change', syncFlagStyles);
+    });
+    syncFlagStyles();
 
     var imageInput = document.getElementById('imageFile');
     if (imageInput) {
         imageInput.addEventListener('change', function () {
             var f = imageInput.files && imageInput.files[0];
-            if (!f) return;
+            var nameEl = document.getElementById('mainFileName');
+            if (!f) {
+                if (nameEl) nameEl.textContent = 'jpg/png/webp · 정사각 800×800 권장';
+                return;
+            }
+            if (nameEl) nameEl.textContent = f.name;
             var fr = new FileReader();
-            fr.onload = function (e) {
-                document.getElementById('previewImage').src = e.target.result;
-            };
+            fr.onload = function (e) { document.getElementById('previewImage').src = e.target.result; };
             fr.readAsDataURL(f);
         });
     }
 
+    var galleryServer = [];
+    var galleryPending = []; // { key, url, file }
+    var pendingKeySeq = 1;
     var extraImageInput = document.getElementById('extraImageFiles');
+    var uploadImagesUrl = '@Url.Action("UploadShopProductImages", "AdminShop")';
+
     function getCurrentProductId() {
         var pid = document.getElementById('productId').value || '';
         return pid ? Number(pid) : 0;
     }
 
+    function updateExtraFileLabel() {
+        var nameEl = document.getElementById('extraFileName');
+        if (!nameEl) return;
+        var n = galleryPending.length;
+        var s = galleryServer.length;
+        if (n > 0) nameEl.textContent = '추가 대기 ' + n + '장' + (s ? ' · 저장됨 ' + s + '장' : '');
+        else if (s > 0) nameEl.textContent = '저장됨 ' + s + '장 · +로 계속 추가';
+        else nameEl.textContent = '상세 이미지용 · +로 추가';
+    }
+
+    function syncPendingToFileInput() {
+        if (!extraImageInput) return;
+        try {
+            var dt = new DataTransfer();
+            galleryPending.forEach(function (p) {
+                if (p && p.file) dt.items.add(p.file);
+            });
+            extraImageInput.files = dt.files;
+        } catch (ex) { /* DataTransfer 미지원 시 무시 */ }
+    }
+
     function renderExtraPreview(images) {
+        if (images) {
+            galleryServer = Array.isArray(images) ? images.slice() : [];
+            galleryPending = [];
+            syncPendingToFileInput();
+        }
         var wrap = document.getElementById('extraImageGallery');
         if (!wrap) return;
         wrap.innerHTML = '';
-        if (!images || !images.length) {
-            wrap.innerHTML = '<div style="color:#888;">추가 이미지가 없습니다.</div>';
-            return;
-        }
-        images.forEach(function (item) {
+        wrap.classList.add('has-items');
+
+        galleryServer.forEach(function (item) {
             var src = (typeof item === 'string') ? item : (item.image_url || '');
             var id = (typeof item === 'string') ? 0 : Number(item.id || 0);
             var div = document.createElement('div');
             var isMain = !!currentMainImageUrl && src === currentMainImageUrl;
-            div.style.border = isMain ? '2px solid #2563eb' : '1px solid #ddd';
-            div.style.borderRadius = '8px';
-            div.style.padding = '4px';
+            div.className = 'preg-gallery-item' + (isMain ? ' is-main' : '');
             var ctrl = '';
-            var badge = isMain ? '<div style="margin-top:4px;"><span class="badge bg-primary">대표</span></div>' : '';
+            var badge = isMain ? '<div class="preg-gallery-item__badge"><span class="badge bg-primary">대표</span></div>' : '';
             if (id > 0) {
                 ctrl =
-                    '<div style="display:flex;gap:4px;margin-top:6px;">' +
-                    '<button type="button" class="btn_small blue btn_img_main" data-id="' + id + '">대표지정</button>' +
+                    '<div class="preg-gallery-item__ctrl">' +
                     '<button type="button" class="btn_small bx-white btn_img_up" data-id="' + id + '">↑</button>' +
                     '<button type="button" class="btn_small bx-white btn_img_down" data-id="' + id + '">↓</button>' +
+                    '<button type="button" class="btn_small blue btn_img_main" data-id="' + id + '">대표</button>' +
                     '<button type="button" class="btn_small red btn_img_del" data-id="' + id + '">삭제</button>' +
                     '</div>';
             }
-            div.innerHTML = '<img src="' + src + '" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px;" />' + badge + ctrl;
+            div.innerHTML = '<img class="preg-gallery-item__img" src="' + src + '" alt="" />' + badge + ctrl;
             wrap.appendChild(div);
         });
+
+        galleryPending.forEach(function (p) {
+            var div = document.createElement('div');
+            div.className = 'preg-gallery-item is-pending';
+            div.innerHTML =
+                '<img class="preg-gallery-item__img" src="' + p.url + '" alt="" />' +
+                '<div class="preg-gallery-item__badge"><span class="badge bg-secondary">추가예정</span></div>' +
+                '<div class="preg-gallery-item__ctrl">' +
+                '<button type="button" class="btn_small red btn_img_pending_del" data-key="' + p.key + '" style="grid-column:1/-1;">취소</button>' +
+                '</div>';
+            wrap.appendChild(div);
+        });
+
+        var add = document.createElement('div');
+        add.className = 'preg-gallery-add';
+        add.setAttribute('role', 'button');
+        add.setAttribute('tabindex', '0');
+        add.innerHTML =
+            '<span class="preg-gallery-add__plus">+</span>' +
+            '<span class="preg-gallery-add__txt">이미지 추가</span>' +
+            '<span class="preg-gallery-add__sub">여러 장 선택 가능</span>';
+        add.addEventListener('click', function () {
+            if (extraImageInput) extraImageInput.click();
+        });
+        add.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (extraImageInput) extraImageInput.click();
+            }
+        });
+        wrap.appendChild(add);
+        updateExtraFileLabel();
     }
+
+    function appendSelectedFiles(fileList) {
+        var files = Array.prototype.slice.call(fileList || []);
+        if (!files.length) return;
+
+        var pid = getCurrentProductId();
+        if (pid > 0) {
+            // 수정 모드: 즉시 서버 업로드 → 기존 이미지 유지 + 계속 추가
+            var fd = new FormData();
+            fd.append('productId', String(pid));
+            files.forEach(function (f) { fd.append('files', f); });
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', uploadImagesUrl, true);
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) return;
+                try {
+                    var r = JSON.parse(xhr.responseText);
+                    if (!r || !r.ok) { alert((r && r.message) || '이미지 추가 실패'); return; }
+                    renderExtraPreview(r.images || []);
+                } catch (e) { alert('응답 처리 오류'); }
+            };
+            xhr.send(fd);
+            if (extraImageInput) extraImageInput.value = '';
+            return;
+        }
+
+        // 신규 모드: 로컬 누적 (저장 시 form 으로 전송)
+        var pending = files.length;
+        files.forEach(function (f) {
+            var fr = new FileReader();
+            var key = pendingKeySeq++;
+            fr.onload = function (e) {
+                galleryPending.push({ key: key, url: e.target.result, file: f });
+                pending -= 1;
+                if (pending === 0) {
+                    syncPendingToFileInput();
+                    renderExtraPreview();
+                }
+            };
+            fr.onerror = function () {
+                pending -= 1;
+                if (pending === 0) {
+                    syncPendingToFileInput();
+                    renderExtraPreview();
+                }
+            };
+            fr.readAsDataURL(f);
+        });
+        if (extraImageInput) extraImageInput.value = '';
+    }
+
     if (extraImageInput) {
         extraImageInput.addEventListener('change', function () {
-            var files = Array.prototype.slice.call(extraImageInput.files || []);
-            if (!files.length) {
-                renderExtraPreview([]);
-                return;
-            }
-            var pending = files.length;
-            var urls = [];
-            files.forEach(function (f) {
-                var fr = new FileReader();
-                fr.onload = function (e) {
-                    urls.push(e.target.result);
-                    pending -= 1;
-                    if (pending === 0) renderExtraPreview(urls);
-                };
-                fr.onerror = function () {
-                    pending -= 1;
-                    if (pending === 0) renderExtraPreview(urls);
-                };
-                fr.readAsDataURL(f);
-            });
+            appendSelectedFiles(extraImageInput.files);
         });
     }
+
+    $(document).on('click', '.btn_img_pending_del', function () {
+        var key = Number($(this).data('key') || 0);
+        galleryPending = galleryPending.filter(function (p) { return p.key !== key; });
+        syncPendingToFileInput();
+        renderExtraPreview();
+    });
 
     document.querySelectorAll('[data-edit-target]').forEach(function (el) {
         el.addEventListener('click', function () {
             var targetId = el.getAttribute('data-edit-target');
             var target = document.getElementById(targetId);
+            if (target && target.type === 'file') { target.click(); return; }
             if (target) target.focus();
-            if (target && target.type === 'file') target.click();
         });
     });
 
-    function fillFormByProduct(p, images) {
+    function syncTimesaleFields() {
+        var on = !!(document.getElementById('timesaleEnabled') && document.getElementById('timesaleEnabled').checked);
+        var box = document.getElementById('timesaleFields');
+        if (!box) return;
+        box.style.opacity = on ? '1' : '.45';
+        box.style.pointerEvents = on ? 'auto' : 'none';
+    }
+
+    function fillTimesale(ts) {
+        var ck = document.getElementById('timesaleEnabled');
+        var start = document.getElementById('timesaleStart');
+        var end = document.getElementById('timesaleEnd');
+        var price = document.getElementById('timesalePrice');
+        if (ts && ts.is_active !== false) {
+            if (ck) ck.checked = true;
+            if (start) start.value = ts.start_at || '';
+            if (end) end.value = ts.end_at || '';
+            if (price) price.value = ts.sale_price != null ? ts.sale_price : '';
+        } else {
+            if (ck) ck.checked = false;
+            if (start) start.value = '';
+            if (end) end.value = '';
+            if (price) price.value = '';
+        }
+        syncTimesaleFields();
+        if (typeof syncFlagStyles === 'function') syncFlagStyles();
+    }
+
+    function fillFormByProduct(p, images, timesale) {
         document.getElementById('productId').value = p && p.id ? p.id : '';
         document.getElementById('productName').value = p && p.name ? p.name : '';
         document.getElementById('salePrice').value = p && p.sale_price != null ? p.sale_price : 0;
@@ -348,13 +745,20 @@
             document.getElementById('previewImage').src = p.image_url;
             currentMainImageUrl = p.image_url;
         } else {
-            document.getElementById('previewImage').src = 'https://dummyimage.com/640x640/f3f3f3/999999&text=Product+Image';
+            document.getElementById('previewImage').src = placeholderImg;
             currentMainImageUrl = '';
         }
+        if (document.getElementById('imageFile')) document.getElementById('imageFile').value = '';
         if (document.getElementById('extraImageFiles')) document.getElementById('extraImageFiles').value = '';
+        var mainName = document.getElementById('mainFileName');
+        var extraName = document.getElementById('extraFileName');
+        if (mainName) mainName.textContent = 'jpg/png/webp · 정사각 800×800 권장';
+        if (extraName) extraName.textContent = '정사각 800×800 · +로 추가';
         renderExtraPreview(images || []);
+        fillTimesale(timesale || null);
+        setModeBadge(!!(p && p.id));
         updatePreview();
-        document.getElementById('btnSubmitEditor').textContent = (p && p.id) ? '수정 저장' : '저장';
+        if (typeof syncFlagStyles === 'function') syncFlagStyles();
     }
 
     function loadEditorData(pid) {
@@ -378,11 +782,9 @@
                 });
                 if (pid) sel.value = String(pid);
                 else if (keep) sel.value = keep;
-                if (r.selected) {
-                    fillFormByProduct(r.selected, (r.images || []));
-                } else {
-                    fillFormByProduct(null, []);
-                }
+                // productId 없이 열면 항상 새 등록 (서버가 첫 상품을 내려줘도 무시)
+                if (pid && r.selected) fillFormByProduct(r.selected, (r.images || []), r.timesale || null);
+                else fillFormByProduct(null, [], null);
             } catch (e) { }
         };
         xhr.send();
@@ -392,21 +794,26 @@
     if (selectBox) {
         selectBox.addEventListener('change', function () {
             var pid = selectBox.value;
-            if (!pid) {
-                fillFormByProduct(null, []);
-                return;
-            }
+            if (!pid) { fillFormByProduct(null, [], null); return; }
             loadEditorData(pid);
         });
     }
 
-    var btnNew = document.getElementById('btnNewProduct');
-    if (btnNew) btnNew.onclick = function () {
-        document.getElementById('editorProductSelect').value = '';
-        fillFormByProduct(null, []);
-    };
+    var tsCk = document.getElementById('timesaleEnabled');
+    if (tsCk) tsCk.addEventListener('change', syncTimesaleFields);
+    syncTimesaleFields();
 
-    loadEditorData();
+    function resetNew() {
+        document.getElementById('editorProductSelect').value = '';
+        fillFormByProduct(null, [], null);
+    }
+    var btnNew = document.getElementById('btnNewProduct');
+    if (btnNew) btnNew.onclick = resetNew;
+    var btnNew2 = document.getElementById('btnNewProduct2');
+    if (btnNew2) btnNew2.onclick = resetNew;
+
+    if (initialEditId) loadEditorData(initialEditId);
+    else loadEditorData();
     updatePreview();
 
     $(document).on('click', '.btn_img_del', function () {
@@ -448,8 +855,9 @@
     var nameBtn = document.getElementById('btn_ai_name');
     if (nameBtn) nameBtn.onclick = function () {
         var kw = prompt('상품 키워드(예: 유기농 현미 4kg)', '') || '';
+        if (!kw) return;
         postJson('@Url.Action("AiSuggestProductName", "AdminShop")', { keywords: kw }, function (r) {
-            if (r.ok) document.getElementById('productName').value = r.text;
+            if (r.ok) { document.getElementById('productName').value = r.text; updatePreview(); }
             else alert(r.message || '실패');
         });
     };
@@ -459,9 +867,17 @@
         var nm = document.getElementById('productName').value || '';
         var kw = prompt('추가 키워드', '') || '';
         postJson('@Url.Action("AiSuggestProductDescription", "AdminShop")', { name: nm, keywords: kw }, function (r) {
-            if (r.ok) document.getElementById('contentHtml').value = r.text;
+            if (r.ok) { document.getElementById('contentHtml').value = r.text; updatePreview(); }
             else alert(r.message || '실패');
         });
     };
+
+    document.getElementById('productEditorForm').addEventListener('submit', function (e) {
+        var name = (document.getElementById('productName').value || '').trim();
+        var sale = Number(document.getElementById('salePrice').value || 0);
+        if (!name) { e.preventDefault(); alert('상품명을 입력해 주세요.'); document.getElementById('productName').focus(); return; }
+        if (!(sale > 0)) { e.preventDefault(); alert('판매가를 입력해 주세요.'); document.getElementById('salePrice').focus(); return; }
+    });
 })();
 </script>
+}

@@ -1,0 +1,174 @@
+@{
+    var statusFilter = (ViewBag.OrderStatusFilter as string ?? "").Trim();
+    var isAll = string.IsNullOrEmpty(statusFilter);
+    var isCancel = statusFilter.IndexOf("cancel", StringComparison.OrdinalIgnoreCase) >= 0;
+    var isRefund = statusFilter.IndexOf("refund", StringComparison.OrdinalIgnoreCase) >= 0;
+    var isExchange = statusFilter.IndexOf("exchange", StringComparison.OrdinalIgnoreCase) >= 0;
+    var isReturn = statusFilter.IndexOf("return", StringComparison.OrdinalIgnoreCase) >= 0;
+    var isException = isCancel || isRefund || isExchange || isReturn;
+
+    // 정상 흐름 인덱스: 0=입금대기 … 4=배송완료 / -1=해당없음(전체·예외)
+    var mainIndex = -1;
+    if (!isException && !isAll)
+    {
+        if (statusFilter == "deposit_wait") { mainIndex = 0; }
+        else if (statusFilter == "paid") { mainIndex = 1; }
+        else if (statusFilter == "ready") { mainIndex = 2; }
+        else if (statusFilter == "shipping") { mainIndex = 3; }
+        else if (statusFilter == "delivered") { mainIndex = 4; }
+    }
+
+    var stepCls0 = mainIndex == 0 ? "is-active" : (mainIndex > 0 ? "is-passed" : "");
+    var stepCls1 = mainIndex == 1 ? "is-active" : (mainIndex > 1 ? "is-passed" : "");
+    var stepCls2 = mainIndex == 2 ? "is-active" : (mainIndex > 2 ? "is-passed" : "");
+    var stepCls3 = mainIndex == 3 ? "is-active" : (mainIndex > 3 ? "is-passed" : "");
+    var stepCls4 = mainIndex == 4 ? "is-active" : "";
+    var arrowCls0 = mainIndex >= 0 ? "is-hot" : "";
+    var arrowCls1 = mainIndex >= 1 ? "is-hot" : "";
+    var arrowCls2 = mainIndex >= 2 ? "is-hot" : "";
+    var arrowCls3 = mainIndex >= 3 ? "is-hot" : "";
+
+    var countsUrl = Url.Action("AdminOrderCountsJson", "AdminShop");
+    var urlAll = Url.Action("Order_List", "Order_Management");
+    var urlDeposit = Url.Action("Order_ChargeReq", "Order_Management");
+    var urlPaid = Url.Action("Order_Charge_Done", "Order_Management");
+    var urlReady = Url.Action("Order_Ready", "Order_Management");
+    var urlShip = Url.Action("Ordering", "Order_Management");
+    var urlDone = Url.Action("Order_Done", "Order_Management");
+    var urlCancel = Url.Action("Order_CancelCharge", "Order_Management");
+    var urlRefund = Url.Action("Order_BeforeWithdraw", "Order_Management");
+    var urlExchange = Url.Action("Order_AfterChange", "Order_Management");
+    var urlReturn = Url.Action("Order_Refund", "Order_Management");
+}
+<style>
+.om-flow{margin:0 0 16px}
+.om-flow-main{
+  display:flex;align-items:stretch;gap:0;width:100%;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 4px
+}
+.om-flow-step{
+  flex:1 1 0;min-width:108px;display:flex;align-items:center;justify-content:center;gap:8px;
+  height:46px;padding:0 10px;border:1px solid #d1d5db;border-radius:2px;
+  background:#fff;color:#9ca3af;text-decoration:none;font-size:13px;font-weight:600;
+  white-space:nowrap;transition:background .15s,color .15s,border-color .15s,box-shadow .15s
+}
+.om-flow-step i{font-size:15px;width:16px;text-align:center}
+.om-flow-step:hover{color:#374151;border-color:#9ca3af;background:#f9fafb}
+.om-flow-step.is-active{
+  background:#c94444;border-color:#c94444;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)
+}
+.om-flow-step.is-active:hover{background:#b73333;color:#fff;border-color:#b73333}
+.om-flow-step.is-passed{
+  background:#c94444;border-color:#c94444;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)
+}
+.om-flow-step.is-passed:hover{background:#b73333;color:#fff;border-color:#b73333}
+.om-flow-step .om-flow-cnt{
+  display:inline-block;min-width:18px;padding:0 5px;margin-left:2px;height:18px;line-height:18px;
+  border-radius:9px;font-size:11px;font-weight:700;background:rgba(0,0,0,.08);color:inherit;text-align:center
+}
+.om-flow-step.is-active .om-flow-cnt,
+.om-flow-step.is-passed .om-flow-cnt{background:rgba(255,255,255,.22);color:#fff}
+.om-flow-arrow{
+  flex:0 0 28px;display:flex;align-items:center;justify-content:center;position:relative;min-width:28px
+}
+.om-flow-arrow:before{
+  content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#d1d5db;z-index:0
+}
+.om-flow-arrow span{
+  position:relative;z-index:1;width:18px;height:18px;border-radius:50%;
+  background:#d1d5db;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px
+}
+.om-flow-arrow.is-hot span{background:#c94444}
+.om-flow-ex{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;
+  border-top:1px dashed #e5e7eb
+}
+.om-flow-chip{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;
+  border:1px solid #d1d5db;border-radius:2px;background:#fff;color:#9ca3af;
+  text-decoration:none;font-size:12px;font-weight:600;transition:all .15s
+}
+.om-flow-chip:hover{color:#374151;border-color:#9ca3af;background:#f9fafb}
+.om-flow-chip.is-active{background:#c94444;border-color:#c94444;color:#fff}
+.om-flow-chip .om-flow-cnt{
+  display:inline-block;min-width:16px;padding:0 4px;height:16px;line-height:16px;
+  border-radius:8px;font-size:10px;font-weight:700;background:rgba(0,0,0,.08);text-align:center
+}
+.om-flow-chip.is-active .om-flow-cnt{background:rgba(255,255,255,.22)}
+.om-flow-all{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;margin-left:auto;
+  border:1px solid #d1d5db;border-radius:2px;background:#fff;color:#6b7280;
+  text-decoration:none;font-size:12px;font-weight:600
+}
+.om-flow-all.is-active{background:#c94444;border-color:#c94444;color:#fff}
+@@media (max-width:900px){
+  .om-flow-step{min-width:96px;font-size:12px;padding:0 8px;gap:6px}
+  .om-flow-arrow{flex-basis:20px;min-width:20px}
+  .om-flow-arrow span{width:16px;height:16px;font-size:9px}
+}
+</style>
+
+<div class="om-flow" id="om_flow" data-counts="@countsUrl">
+    <div class="om-flow-main" role="navigation" aria-label="주문 처리 단계">
+        <a class="om-flow-step @stepCls0" href="@urlDeposit" title="입금대기">
+            <i class="fa fa-krw" aria-hidden="true"></i><span>입금대기</span><span class="om-flow-cnt" data-cnt="deposit_wait">0</span>
+        </a>
+        <div class="om-flow-arrow @arrowCls0"><span><i class="fa fa-chevron-right"></i></span></div>
+
+        <a class="om-flow-step @stepCls1" href="@urlPaid" title="입금완료">
+            <i class="fa fa-check-circle" aria-hidden="true"></i><span>입금완료</span><span class="om-flow-cnt" data-cnt="paid">0</span>
+        </a>
+        <div class="om-flow-arrow @arrowCls1"><span><i class="fa fa-chevron-right"></i></span></div>
+
+        <a class="om-flow-step @stepCls2" href="@urlReady" title="배송준비">
+            <i class="fa fa-cube" aria-hidden="true"></i><span>배송준비</span><span class="om-flow-cnt" data-cnt="ready">0</span>
+        </a>
+        <div class="om-flow-arrow @arrowCls2"><span><i class="fa fa-chevron-right"></i></span></div>
+
+        <a class="om-flow-step @stepCls3" href="@urlShip" title="배송중">
+            <i class="fa fa-truck" aria-hidden="true"></i><span>배송중</span><span class="om-flow-cnt" data-cnt="shipping">0</span>
+        </a>
+        <div class="om-flow-arrow @arrowCls3"><span><i class="fa fa-chevron-right"></i></span></div>
+
+        <a class="om-flow-step @stepCls4" href="@urlDone" title="배송완료">
+            <i class="fa fa-flag-checkered" aria-hidden="true"></i><span>배송완료</span><span class="om-flow-cnt" data-cnt="delivered">0</span>
+        </a>
+    </div>
+
+    <div class="om-flow-ex">
+        <a class="om-flow-chip cancel @(isCancel ? "is-active" : "")" href="@urlCancel" title="취소">
+            <i class="fa fa-ban"></i>취소<span class="om-flow-cnt" data-cnt="cancel_total">0</span>
+        </a>
+        <a class="om-flow-chip refund @(isRefund ? "is-active" : "")" href="@urlRefund" title="환불">
+            <i class="fa fa-undo"></i>환불<span class="om-flow-cnt" data-cnt="refund_total">0</span>
+        </a>
+        <a class="om-flow-chip @(isExchange ? "is-active" : "")" href="@urlExchange" title="교환">
+            <i class="fa fa-exchange"></i>교환<span class="om-flow-cnt" data-cnt="exchange_total">0</span>
+        </a>
+        <a class="om-flow-chip @(isReturn ? "is-active" : "")" href="@urlReturn" title="반품">
+            <i class="fa fa-reply"></i>반품<span class="om-flow-cnt" data-cnt="return_total">0</span>
+        </a>
+        <a class="om-flow-all @(isAll ? "is-active" : "")" href="@urlAll" title="전체 주문">
+            <i class="fa fa-list"></i>전체 주문
+        </a>
+    </div>
+</div>
+<script>
+(function () {
+    var root = document.getElementById('om_flow');
+    if (!root || !window.jQuery) return;
+    var url = root.getAttribute('data-counts');
+    if (!url) return;
+    jQuery.getJSON(url).done(function (res) {
+        if (!res || !res.ok) return;
+        var nodes = root.querySelectorAll('[data-cnt]');
+        for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            var key = el.getAttribute('data-cnt');
+            var n = Number(res[key] || 0);
+            el.textContent = String(n);
+            if (n <= 0) el.style.opacity = '0.55';
+        }
+    });
+})();
+</script>

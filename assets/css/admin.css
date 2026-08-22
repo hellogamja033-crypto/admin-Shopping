@@ -2554,25 +2554,33 @@ a {
 .s_wrap .btn_small {
     display: inline-flex;
     align-items: center;
-    padding: 0.35rem 0.85rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.55rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
     line-height: 1.2;
-    color: #fff !important;
-    background: linear-gradient(180deg, #4299e1, #3182ce);
-    border-radius: 8px;
+    color: #166534 !important;
+    background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+    border-radius: 10px;
     text-decoration: none !important;
-    border: 1px solid #2c5282;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-    margin-left: auto;
+    border: 1px solid rgba(22, 163, 74, 0.35);
+    box-shadow: 0 1px 2px rgba(22, 163, 74, 0.12);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    user-select: none;
 }
 
 #main_wrap .btn_small:hover,
 #wrapper .btn_small:hover,
 .sidx_head01 .btn_small:hover,
 .s_wrap .btn_small:hover {
-    filter: brightness(1.06);
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+    border-color: #16a34a;
     color: #fff !important;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    transform: translateY(-1px);
+    filter: none;
 }
 
 /* 주문 통계 상단 박스 */
@@ -2786,9 +2794,9 @@ input[type="reset"],
 
 .local_frm01 .btn_lsmall.bx-white,
 .local_frm02 .btn_lsmall.bx-white {
-    background-color: rgba(37, 99, 235, 0.08) !important;
-    border-color: rgba(37, 99, 235, 0.22) !important;
-    color: #1d4ed8 !important;
+    background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    border-color: rgba(22, 163, 74, 0.35) !important;
+    color: #166534 !important;
 }
 
 /* 주문관리 등 legacy white 버튼 대응 */
@@ -2796,9 +2804,9 @@ input[type="reset"],
 .local_frm02 .btn_lsmall.white,
 .local_frm01 .btn_lsmall:not(.red):not(.bx-blue):not(.bx-white),
 .local_frm02 .btn_lsmall:not(.red):not(.bx-blue):not(.bx-white) {
-    background-color: rgba(37, 99, 235, 0.08) !important;
-    border-color: rgba(37, 99, 235, 0.22) !important;
-    color: #1d4ed8 !important;
+    background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    border-color: rgba(22, 163, 74, 0.35) !important;
+    color: #166534 !important;
 }
 
 .local_frm01 .btn_lsmall.red,
@@ -2816,8 +2824,8 @@ input[type="reset"],
 
 .local_frm01 .btn_lsmall.bx-white:hover,
 .local_frm02 .btn_lsmall.bx-white:hover {
-    background-color: #2563eb !important;
-    border-color: #2563eb !important;
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #16a34a !important;
     color: #fff !important;
 }
 
@@ -2825,8 +2833,8 @@ input[type="reset"],
 .local_frm02 .btn_lsmall.white:hover,
 .local_frm01 .btn_lsmall:not(.red):not(.bx-blue):not(.bx-white):hover,
 .local_frm02 .btn_lsmall:not(.red):not(.bx-blue):not(.bx-white):hover {
-    background-color: #2563eb !important;
-    border-color: #2563eb !important;
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #16a34a !important;
     color: #fff !important;
 }
 
@@ -2904,6 +2912,16 @@ tr.tr_alignc td {
 #main_wrap tbody tr.list0 td,
 #main_wrap tbody tr.list1 td {
     text-align: left;
+}
+
+/* 번호/ID 열은 가운데 (위 left 규칙 예외) */
+.tbl_head01 tbody td.col-num,
+.tbl_head01 thead th.col-num,
+#main_wrap tbody td.col-num,
+#main_wrap thead th.col-num,
+.s_wrap tbody td.col-num,
+.s_wrap thead th.col-num {
+    text-align: center !important;
 }
 
 .tbl_head01 tbody th,
@@ -3065,9 +3083,9 @@ footer#ft.layout-page-footer {
 
 .s_wrap .btn_confirm .btn_medium {
     transition: all 0.18s ease;
-    background-color: rgba(37, 99, 235, 0.08) !important;
-    border-color: rgba(37, 99, 235, 0.22) !important;
-    color: #1d4ed8 !important;
+    background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    border-color: rgba(22, 163, 74, 0.35) !important;
+    color: #166534 !important;
 }
 
 .s_wrap .btn_confirm .btn_medium.green {
@@ -3107,8 +3125,11 @@ footer#ft.layout-page-footer {
 }
 
 .s_wrap .btn_confirm .btn_medium:hover {
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+    border-color: #16a34a !important;
+    color: #fff !important;
     transform: translateY(-1px);
-    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
 }
 
 /* Order_Management 전용: 검색/목록 블록을 information 톤으로 */

@@ -1,0 +1,126 @@
+@{
+    ViewBag.Title = "임대 품목/일정";
+    ViewBag.pTitle = "임대 품목/일정";
+    ViewBag.pageTitle = "임대 품목/일정";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="s_wrap ctq">
+    <div class="ctq-head">
+        <div>
+            <h1>임대 품목 / 일정</h1>
+            <p class="ctq-desc">임대 가능 품목을 등록하고, 고객별 임대 기간 일정을 관리합니다.</p>
+        </div>
+        <div>
+            <button type="button" class="btn_medium green" id="ri_new">품목 등록</button>
+            <button type="button" class="btn_medium" id="rs_new" style="background:#0f766e;border-color:#0f766e;color:#fff;">임대 일정 등록</button>
+        </div>
+    </div>
+
+    <h3 style="margin:8px 0;">임대 품목</h3>
+    <div class="ctq-table-wrap" style="margin-bottom:20px;">
+        <table class="ctq-table">
+            <thead><tr><th style="width:50px;">ID</th><th>품목명</th><th style="width:100px;">코드</th><th style="width:70px;">수량</th><th style="width:70px;">단위</th><th style="width:70px;">상태</th><th style="width:120px;">관리</th></tr></thead>
+            <tbody id="ri_tbody"><tr><td colspan="7" class="ctq-empty">불러오는 중…</td></tr></tbody>
+        </table>
+    </div>
+
+    <h3 style="margin:8px 0;">임대 일정</h3>
+    <div class="ctq-table-wrap">
+        <table class="ctq-table">
+            <thead><tr><th style="width:50px;">ID</th><th>품목</th><th style="width:110px;">고객</th><th>현장</th><th style="width:120px;">시작</th><th style="width:120px;">종료</th><th style="width:80px;">상태</th><th style="width:120px;">관리</th></tr></thead>
+            <tbody id="rs_tbody"><tr><td colspan="8" class="ctq-empty">불러오는 중…</td></tr></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="ctq-modal" id="ri_modal"><div class="ctq-modal__bd" data-close="1"></div><div class="ctq-modal__panel" style="max-width:520px;">
+    <div class="ctq-modal__head"><h3 id="ri_title">품목 등록</h3><button type="button" class="ctq-x" data-close="1">&times;</button></div>
+    <input type="hidden" id="ri_id" />
+    <label class="ctq-label">품목명</label><input type="text" id="ri_name" class="frm_input" />
+    <label class="ctq-label">코드</label><input type="text" id="ri_code" class="frm_input" />
+    <div style="display:flex;gap:8px;"><div style="flex:1;"><label class="ctq-label">수량</label><input type="number" id="ri_qty" class="frm_input" value="1" /></div>
+    <div style="flex:1;"><label class="ctq-label">단위</label><input type="text" id="ri_unit" class="frm_input" placeholder="대/EA" /></div></div>
+    <label class="ctq-label">메모</label><textarea id="ri_memo" class="frm_input ctq-ta" rows="3"></textarea>
+    <label class="ctq-label"><input type="checkbox" id="ri_active" checked /> 사용</label>
+    <div class="ctq-modal__btns"><button type="button" class="btn_medium green" id="ri_save">저장</button><button type="button" class="btn_medium bx-white" data-close="1">취소</button></div>
+</div></div>
+
+<div class="ctq-modal" id="rs_modal"><div class="ctq-modal__bd" data-close="1"></div><div class="ctq-modal__panel" style="max-width:560px;">
+    <div class="ctq-modal__head"><h3 id="rs_title">임대 일정</h3><button type="button" class="ctq-x" data-close="1">&times;</button></div>
+    <input type="hidden" id="rs_id" />
+    <label class="ctq-label">품목</label><select id="rs_item" class="frm_input"></select>
+    <label class="ctq-label">고객명</label><input type="text" id="rs_customer" class="frm_input" />
+    <label class="ctq-label">현장 주소</label><input type="text" id="rs_addr" class="frm_input" />
+    <div style="display:flex;gap:8px;"><div style="flex:1;"><label class="ctq-label">시작</label><input type="datetime-local" id="rs_start" class="frm_input" /></div>
+    <div style="flex:1;"><label class="ctq-label">종료</label><input type="datetime-local" id="rs_end" class="frm_input" /></div></div>
+    <label class="ctq-label">상태</label>
+    <select id="rs_status" class="frm_input"><option value="planned">예정</option><option value="renting">임대중</option><option value="done">반납완료</option><option value="cancel">취소</option></select>
+    <label class="ctq-label">메모</label><textarea id="rs_memo" class="frm_input ctq-ta" rows="3"></textarea>
+    <div class="ctq-modal__btns"><button type="button" class="btn_medium green" id="rs_save">저장</button><button type="button" class="btn_medium bx-white" data-close="1">취소</button></div>
+</div></div>
+
+<style>
+.ctq-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.ctq-head h1{margin:0 0 4px;font-size:1.35rem;} .ctq-desc{margin:0;color:#64748b;font-size:.9rem;}
+.ctq-table-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:auto;}
+.ctq-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.86rem;}
+.ctq-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:left;}
+.ctq-table td{padding:10px 8px;border-bottom:1px solid #f1f5f9;} .ctq-empty{text-align:center;padding:36px;color:#94a3b8;}
+.ctq-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;}
+.ctq-modal.is-open{display:flex;} .ctq-modal__bd{position:absolute;inset:0;background:rgba(15,23,42,.45);}
+.ctq-modal__panel{position:relative;width:100%;max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:18px;}
+.ctq-modal__head{display:flex;justify-content:space-between;align-items:center;} .ctq-x{border:0;background:transparent;font-size:1.5rem;cursor:pointer;}
+.ctq-label{display:block;margin:10px 0 4px;font-size:.8rem;font-weight:600;color:#475569;} .ctq-ta{min-height:70px;resize:vertical;}
+.ctq-modal__btns{display:flex;gap:8px;margin-top:14px;}
+</style>
+<script>
+(function($){
+    var itemListUrl='@Url.Action("RentalItemListJson","AdminShop")';
+    var itemSaveUrl='@Url.Action("RentalItemSaveAjax","AdminShop")';
+    var itemDelUrl='@Url.Action("RentalItemDeleteAjax","AdminShop")';
+    var schListUrl='@Url.Action("RentalScheduleListJson","AdminShop")';
+    var schSaveUrl='@Url.Action("RentalScheduleSaveAjax","AdminShop")';
+    var schDelUrl='@Url.Action("RentalScheduleDeleteAjax","AdminShop")';
+    var items=[], schedules=[];
+    function esc(s){return $('<div/>').text(s==null?'':String(s)).html();}
+    function toDate(v){ if(!v) return null; var s=String(v),m=/\/Date\((-?\d+)/.exec(s),d; if(m)d=new Date(Number(m[1])); else d=new Date(s.replace(' ','T')); return (!d||isNaN(d.getTime()))?null:d; }
+    function fmt(v){ var d=toDate(v); if(!d) return '-'; function p(n){return n<10?'0'+n:String(n);} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+    function toLocal(v){ var d=toDate(v); if(!d) return ''; function p(n){return n<10?'0'+n:String(n);} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
+    function stLab(s){return s==='renting'?'임대중':(s==='done'?'반납완료':(s==='cancel'?'취소':'예정'));}
+    function fillItems(){
+        var h=items.map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+'</option>';}).join('');
+        $('#rs_item').html(h||'<option value="">품목 없음</option>');
+    }
+    function renderItems(){
+        if(!items.length){$('#ri_tbody').html('<tr><td colspan="7" class="ctq-empty">품목이 없습니다.</td></tr>');return;}
+        $('#ri_tbody').html(items.map(function(x){
+            return '<tr data-id="'+x.id+'"><td>'+x.id+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.code)+'</td><td>'+x.qty+'</td><td>'+esc(x.unit)+'</td><td>'+(x.is_active?'사용':'중지')+'</td>'+
+                '<td><button type="button" class="btn_small bx-white ri-edit">수정</button> <button type="button" class="btn_small red ri-del">삭제</button></td></tr>';
+        }).join(''));
+    }
+    function renderSch(){
+        if(!schedules.length){$('#rs_tbody').html('<tr><td colspan="8" class="ctq-empty">일정이 없습니다.</td></tr>');return;}
+        $('#rs_tbody').html(schedules.map(function(x){
+            return '<tr data-id="'+x.id+'"><td>'+x.id+'</td><td>'+esc(x.item_name)+'</td><td>'+esc(x.customer_name)+'</td><td>'+esc(x.site_address)+'</td>'+
+                '<td>'+fmt(x.start_at)+'</td><td>'+fmt(x.end_at)+'</td><td>'+stLab(x.status)+'</td>'+
+                '<td><button type="button" class="btn_small bx-white rs-edit">수정</button> <button type="button" class="btn_small red rs-del">삭제</button></td></tr>';
+        }).join(''));
+    }
+    function load(){
+        $.getJSON(itemListUrl).done(function(r){ if(!r||!r.ok) return; items=r.items||[]; fillItems(); renderItems(); });
+        $.getJSON(schListUrl).done(function(r){ if(!r||!r.ok) return; schedules=r.items||[]; renderSch(); });
+    }
+    $(document).on('click','[data-close]',function(){$('.ctq-modal').removeClass('is-open');});
+    $('#ri_new').on('click',function(){ $('#ri_id').val(''); $('#ri_title').text('품목 등록'); $('#ri_name,#ri_code,#ri_unit,#ri_memo').val(''); $('#ri_qty').val(1); $('#ri_active').prop('checked',true); $('#ri_modal').addClass('is-open'); });
+    $(document).on('click','.ri-edit',function(){ var id=$(this).closest('tr').data('id'); var x=items.filter(function(i){return i.id==id;})[0]; if(!x)return;
+        $('#ri_id').val(x.id); $('#ri_title').text('품목 수정'); $('#ri_name').val(x.name); $('#ri_code').val(x.code); $('#ri_qty').val(x.qty); $('#ri_unit').val(x.unit); $('#ri_memo').val(x.memo); $('#ri_active').prop('checked',!!x.is_active); $('#ri_modal').addClass('is-open'); });
+    $(document).on('click','.ri-del',function(){ var id=$(this).closest('tr').data('id'); if(!confirm('삭제?'))return; $.post(itemDelUrl,{id:id}).done(function(r){alert((r&&r.message)||''); load();}); });
+    $('#ri_save').on('click',function(){ $.post(itemSaveUrl,{id:$('#ri_id').val(),name:$('#ri_name').val(),code:$('#ri_code').val(),qty:$('#ri_qty').val(),unit:$('#ri_unit').val(),memo:$('#ri_memo').val(),isActive:$('#ri_active').is(':checked')}).done(function(r){ if(!r||!r.ok){alert((r&&r.message)||'실패');return;} $('#ri_modal').removeClass('is-open'); load(); }); });
+    $('#rs_new').on('click',function(){ if(!items.length){alert('먼저 품목을 등록하세요.');return;} $('#rs_id').val(''); $('#rs_title').text('임대 일정 등록'); $('#rs_customer,#rs_addr,#rs_memo,#rs_start,#rs_end').val(''); $('#rs_status').val('planned'); fillItems(); $('#rs_modal').addClass('is-open'); });
+    $(document).on('click','.rs-edit',function(){ var id=$(this).closest('tr').data('id'); var x=schedules.filter(function(i){return i.id==id;})[0]; if(!x)return;
+        fillItems(); $('#rs_id').val(x.id); $('#rs_title').text('임대 일정 수정'); $('#rs_item').val(x.item_id); $('#rs_customer').val(x.customer_name); $('#rs_addr').val(x.site_address); $('#rs_start').val(toLocal(x.start_at)); $('#rs_end').val(toLocal(x.end_at)); $('#rs_status').val(x.status||'planned'); $('#rs_memo').val(x.memo); $('#rs_modal').addClass('is-open'); });
+    $(document).on('click','.rs-del',function(){ var id=$(this).closest('tr').data('id'); if(!confirm('삭제?'))return; $.post(schDelUrl,{id:id}).done(function(r){alert((r&&r.message)||''); load();}); });
+    $('#rs_save').on('click',function(){ $.post(schSaveUrl,{id:$('#rs_id').val(),itemId:$('#rs_item').val(),customerName:$('#rs_customer').val(),siteAddress:$('#rs_addr').val(),startAt:$('#rs_start').val(),endAt:$('#rs_end').val(),status:$('#rs_status').val(),memo:$('#rs_memo').val()}).done(function(r){ if(!r||!r.ok){alert((r&&r.message)||'실패');return;} $('#rs_modal').removeClass('is-open'); load(); }); });
+    load();
+})(jQuery);
+</script>

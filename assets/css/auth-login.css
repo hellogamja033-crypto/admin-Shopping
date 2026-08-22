@@ -129,7 +129,7 @@
     align-items: center;
     justify-content: center;
     padding: 1.5rem 1rem 2rem;
-    background: linear-gradient(180deg, #f4f7f6 0%, #e8efee 100%);
+    background: linear-gradient(180deg, #000000 0%, #086566 100%);
     position: relative;
 }
 
@@ -154,63 +154,41 @@
         0 1px 2px rgba(15, 23, 42, 0.04),
         0 12px 40px rgba(15, 23, 42, 0.1),
         0 0 0 1px rgba(255, 255, 255, 0.8) inset;
-    padding: 2rem 1.75rem 2.25rem;
+    padding: 0 0 2.25rem;
+    overflow: hidden;
 }
 
 @media (min-width: 576px) {
     .auth-card {
-        padding: 2.25rem 2.25rem 2.5rem;
+        padding-bottom: 2.5rem;
+    }
+}
+
+.auth-card form {
+    padding: 0 1.75rem;
+}
+
+@media (min-width: 576px) {
+    .auth-card form {
+        padding: 0 2.25rem;
     }
 }
 
 .auth-card__head {
-    text-align: center;
-    margin-bottom: 1.75rem;
-}
-
-.auth-card__icon {
-    width: 3.25rem;
-    height: 3.25rem;
-    margin: 0 auto 1rem;
-    border-radius: 0.875rem;
-    background: linear-gradient(135deg, #014d4e 0%, #0a6b6c 100%);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.35rem;
-    box-shadow: 0 8px 20px rgba(1, 77, 78, 0.35);
-}
-
-.auth-card__icon--logo {
-    width: 4rem;
-    height: 4rem;
+    margin: 0 0 1.75rem;
     padding: 0;
-    overflow: hidden;
-    background: #fff;
-    box-shadow: 0 8px 20px rgba(1, 77, 78, 0.2);
+    text-align: center;
 }
 
-.auth-card__icon--logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.auth-card__brand {
     display: block;
-}
-
-.auth-card__head h1 {
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: #0f172a;
-    margin: 0 0 0.35rem;
-    letter-spacing: -0.02em;
-}
-
-.auth-card__head p {
+    width: 100%;
+    max-width: none;
+    height: auto;
     margin: 0;
-    font-size: 0.875rem;
-    color: #64748b;
-    line-height: 1.45;
+    border-radius: 0;
+    box-shadow: none;
+    vertical-align: top;
 }
 
 .auth-field label {

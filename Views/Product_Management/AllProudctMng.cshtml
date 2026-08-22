@@ -1,633 +1,548 @@
 @{
-    ViewBag.Title = "업소 관리";
-    ViewBag.pTitle = "업소 관리";
-    ViewBag.pageTitle = "업소 관리";
+    ViewBag.Title = "전체 상품관리";
+    ViewBag.pTitle = "전체 상품관리";
+    ViewBag.pageTitle = "전체 상품관리";
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    int agentLevel = Convert.ToInt32(HttpContext.Current.Session["superlevel"]);
+    var registerUrl = Url.Action("Index", "Product_Management", new { page = "RegisterProduct" });
 }
-<div class="s_wrap">
+<div class="s_wrap apm">
+    <div class="apm-head">
+        <div>
 	<h1>전체 상품관리</h1>
-<script>
-jQuery(function($){
-    $.datepicker.regional["ko"] = {
-        closeText: "닫기",
-        prevText: "이전달",
-        nextText: "다음달",
-        currentText: "오늘",
-        monthNames: ["1월(JAN)","2월(FEB)","3월(MAR)","4월(APR)","5월(MAY)","6월(JUN)", "7월(JUL)","8월(AUG)","9월(SEP)","10월(OCT)","11월(NOV)","12월(DEC)"],
-        monthNamesShort: ["1월","2월","3월","4월","5월","6월", "7월","8월","9월","10월","11월","12월"],
-        dayNames: ["일","월","화","수","목","금","토"],
-        dayNamesShort: ["일","월","화","수","목","금","토"],
-        dayNamesMin: ["일","월","화","수","목","금","토"],
-        weekHeader: "Wk",
-        dateFormat: "yymmdd",
-        firstDay: 0,
-        isRTL: false,
-        showMonthAfterYear: true,
-        yearSuffix: ""
-    };
-	$.datepicker.setDefaults($.datepicker.regional["ko"]);
-});
-</script>
-<h2>기본검색</h2>
-<form name="fsearch" id="fsearch" method="get">
-<input type="hidden" name="code" value="list">
-<div class="tbl_frm01">
-	<table class="tablef">
-	<colgroup>
-		<col class="w100">
-		<col>
-		<col class="w100">
-		<col>
-	</colgroup>
-	<tbody>
-	<tr>
-		<th scope="row">검색어</th>
-		<td colspan="3">
-			<select name="sfl">
-				<option value="gname">상품명</option>
-				<option value="gcode">상품코드</option>
-				<option value="mb_id">업체코드</option>
-				<option value="maker">제조사</option>
-				<option value="origin">원산지</option>
-				<option value="model">모델명</option>
-				<option value="explan">짧은설명</option>
-			</select>
-			<input type="text" name="stx" value="" class="frm_input" size="30">
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">카테고리</th>
-		<td colspan="3">
-			<select id="sel_ca1" name="sel_ca1">
-<option value="">=카테고리선택=</option>
-<option value="002">식품/생필품</option>
-<option value="001">패션의류/잡화/뷰티</option>
-<option value="003">출산/유아동</option>
-<option value="004">생활/건강</option>
-<option value="005">가구/인테리어</option>
-<option value="007">스포츠/레저/자동차/공구</option>
-<option value="006">가전/디지털/컴퓨터</option>
-<option value="008">도서/여행/e쿠폰/취미</option>
-</select>
-			<select id="sel_ca2" name="sel_ca2">
-<option value="">=카테고리선택=</option>
-</select>
-			<select id="sel_ca3" name="sel_ca3">
-<option value="">=카테고리선택=</option>
-</select>
-			<select id="sel_ca4" name="sel_ca4">
-<option value="">=카테고리선택=</option>
-</select>
-			<select id="sel_ca5" name="sel_ca5">
-<option value="">=카테고리선택=</option>
-</select>
+            <p class="apm-desc">상품을 검색·필터하고 진열 상태를 일괄 변경할 수 있습니다.</p>
+        </div>
+    </div>
 
-			<script>
-			$(function() {
-				$("#sel_ca1").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
-				$("#sel_ca2").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
-				$("#sel_ca3").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
-				$("#sel_ca4").multi_select_box("#sel_ca",5,tb_admin_url+"/ajax.category_select_json.php","=카테고리선택=");
-				$("#sel_ca5").multi_select_box("#sel_ca",5,"","=카테고리선택=");
-			});
-			</script>
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">기간검색</th>
-		<td colspan="3">
-			<select name="q_date_field" id="q_date_field">
-				<option value="update_time">최근수정일</option>
-				<option value="reg_time">최초등록일</option>
+    <div class="apm-tips">
+        <span>검색: 상품명 · 코드 · ID</span>
+        <span>일괄: 삭제 · 진열 · 숨김</span>
+        <span>수정 시 상품등록 화면으로 이동</span>
+    </div>
+
+    <div class="apm-toolbar">
+        <select id="apm_status" class="frm_input apm-select">
+            <option value="">전체 상태</option>
+            <option value="active">판매중</option>
+            <option value="hidden">숨김</option>
+            <option value="soldout">품절</option>
 			</select>
-			<label for="fr_date" class="sound_only">시작일</label>
-<input type="text" name="fr_date" value="" id="fr_date" class="frm_input w80 hasDatepicker" maxlength="10">
- ~ 
-<label for="to_date" class="sound_only">종료일</label>
-<input type="text" name="to_date" value="" id="to_date" class="frm_input w80 hasDatepicker" maxlength="10">
-<span class="btn_group"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="오늘"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="어제"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="일주일"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="지난달"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="1개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="3개월"><input type="button" onclick="search_date(&#39;fr_date&#39;,&#39;to_date&#39;,this.value);" class="btn_small white" value="전체"></span>		</td>
-	</tr>
-	<tr>
-		<th scope="row">브랜드</th>
-		<td>
-			<select name="q_brand">
-				<option value="" selected="selected">전체</option>
-<option value="1">테스트 기업</option>
-<option value="2">테스트 기업</option>
-<option value="3">테스트 기업</option>
-<option value="4">테스트 기업</option>
-<option value="5">테스트 기업</option>
-<option value="6">테스트 기업</option>
-<option value="7">테스트 기업</option>
-<option value="8">테스트 기업</option>
+        <select id="apm_category" class="frm_input apm-select">
+            <option value="">전체 카테고리</option>
 			</select>
-		</td>
-		<th scope="row">배송가능 지역</th>
-		<td>
-			<select name="q_zone">
-				<option value="" selected="selected">전체</option>
-				<option value="전국">전국</option>
-				<option value="강원도">강원도</option>
-				<option value="경기도">경기도</option>
-				<option value="경상도">경상도</option>
-				<option value="서울/경기도">서울/경기도</option>
-				<option value="서울특별시">서울특별시</option>
-				<option value="전라도">전라도</option>
-				<option value="제주도">제주도</option>
-				<option value="충청도">충청도</option>
-			</select>
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">상품재고</th>
-		<td>
-			<select name="q_stock_field" id="q_stock_field">
-				<option value="stock_qty">재고수량</option>
-				<option value="noti_qty">통보수량</option>
-			</select>
-			<label for="fr_stock" class="sound_only">재고수량 시작</label>
-			<input type="text" name="fr_stock" value="" id="fr_stock" class="frm_input" size="6"> 개 이상 ~
-			<label for="to_stock" class="sound_only">재고수량 끝</label>
-			<input type="text" name="to_stock" value="" id="to_stock" class="frm_input" size="6"> 개 이하
-		</td>
-		<th scope="row">상품가격</th>
-		<td>
-			<select name="q_price_field" id="q_price_field">
-				<option value="goods_price">판매가격</option>
-				<option value="supply_price">공급가격</option>
-				<option value="normal_price">시중가격</option>
-				<option value="gpoint">포인트</option>
-			</select>
-			<label for="fr_price" class="sound_only">상품가격 시작</label>
-			<input type="text" name="fr_price" value="" id="fr_price" class="frm_input" size="6"> 원 이상 ~
-			<label for="to_price" class="sound_only">상품가격 끝</label>
-			<input type="text" name="to_price" value="" id="to_price" class="frm_input" size="6"> 원 이하
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">판매여부</th>
-		<td>
-			<label><input type="radio" name="q_isopen" value="" checked="checked"> 전체</label>
-			<label><input type="radio" name="q_isopen" value="1"> 진열</label>
-			<label><input type="radio" name="q_isopen" value="2"> 품절</label>
-			<label><input type="radio" name="q_isopen" value="3"> 단종</label>
-			<label><input type="radio" name="q_isopen" value="4"> 중지</label>
-		</td>
-		<th scope="row">필수옵션</th>
-		<td>
-			<label><input type="radio" name="q_option" value="" checked="checked"> 전체</label>
-			<label><input type="radio" name="q_option" value="1"> 사용</label>
-			<label><input type="radio" name="q_option" value="0"> 미사용</label>
-		</td>
-	</tr>
-	<tr>
-		<th scope="row">과세유형</th>
-		<td>
-			<label><input type="radio" name="q_notax" value="" checked="checked"> 전체</label>
-			<label><input type="radio" name="q_notax" value="1"> 과세</label>
-			<label><input type="radio" name="q_notax" value="0"> 비과세</label>
-		</td>
-		<th scope="row">추가옵션</th>
-		<td>
-			<label><input type="radio" name="q_supply" value="" checked="checked"> 전체</label>
-			<label><input type="radio" name="q_supply" value="1"> 사용</label>
-			<label><input type="radio" name="q_supply" value="0"> 미사용</label>
-		</td>
-	</tr>
-	</tbody>
-	</table>
+        <input type="search" id="apm_q" class="frm_input apm-search" placeholder="상품명, 코드, ID 검색" />
+        <button type="button" class="btn_medium" id="apm_btn_search"><i class="fa fa-search"></i> 검색</button>
+        <span class="apm-count" id="apm_count"></span>
 </div>
-<div class="btn_confirm">
-	<input type="submit" value="검색" class="btn_medium">
-	<input type="button" value="초기화" id="frmRest" class="btn_medium grey">
+
+    <div class="apm-bulk">
+        <label class="apm-check" for="apm_check_all">
+            <input type="checkbox" id="apm_check_all" class="apm-ck" />
+            <span class="apm-ck-ui" aria-hidden="true"></span>
+            <span class="apm-ck-text">전체선택</span>
+        </label>
+        <button type="button" class="btn_small apm-bulk-btn apm-bulk-btn--active" id="apm_bulk_active"><i class="fas fa-eye"></i> 진열</button>
+        <button type="button" class="btn_small apm-bulk-btn apm-bulk-btn--hidden" id="apm_bulk_hidden"><i class="fas fa-eye-slash"></i> 숨김</button>
+        <button type="button" class="btn_small apm-bulk-btn apm-bulk-btn--delete" id="apm_bulk_delete"><i class="fas fa-trash-alt"></i> 삭제</button>
+        <a class="btn_medium apm-bulk-register" href="@registerUrl"><i class="fa fa-plus"></i> 상품 등록</a>
 </div>
-</form>
 
-<form name="fgoodslist" id="fgoodslist" method="post" action="admin/goods/goods_list_update.php" onsubmit="return fgoodslist_submit(this);">
-<input type="hidden" name="q1" value="code=list">
-<input type="hidden" name="page" value="1">
-
-<div class="local_ov mart30">
-	전체 : <b class="fc_red">13</b> 건 조회
-	<span class="ov_a">
-		<select id="page_rows" onchange="location=&#39;/admin/goods.php?code=list&amp;page=1&amp;page_rows=&#39;+this.value;">
-			<option value="30" selected="selected">30줄 정렬</option>
-			<option value="50">50줄 정렬</option>
-			<option value="100">100줄 정렬</option>
-			<option value="150">150줄 정렬</option>
-		</select>
-	</span>
-</div>
-<div class="local_frm01">
-	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<input type="submit" name="act_button" value="선택순위수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<input type="submit" name="act_button" value="선택상품복사" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<a href="admin/goods/goods_list_excel.php?code=list" class="btn_lsmall bx-white"><i class="fa fa-file-excel-o"></i> 엑셀저장</a>
-<a href="admin/goods.php?code=form" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 상품등록</a></div>
-
-<div class="tbl_head02">
-	<table id="sodr_list" class="tablef">
-	<colgroup>
-		<col class="w50">
-		<col class="w50">
-		<col class="w60">
-		<col class="w120">
-		<col>
-		<col>
-		<col class="w80">
-		<col class="w80">
-		<col class="w90">
-		<col class="w90">
-		<col class="w90">
-		<col class="w90">
-		<col class="w60">
-		<col class="w60">
-	</colgroup>
+    <div class="apm-table-wrap">
+        <table class="apm-table">
 	<thead>
 	<tr>
-		<th scope="col" rowspan="2"><input type="checkbox" name="chkall" value="1" onclick="check_all(this.form);"></th>
-		<th scope="col" rowspan="2">번호</th>
-		<th scope="col" rowspan="2">이미지</th>
-		<th scope="col"><a href="admin/goods.php?code=list&amp;page=&amp;filed=gcode&amp;orderby=asc">상품코드</a></th>
-		<th scope="col" colspan="2"><a href="admin/goods.php?code=list&amp;page=&amp;filed=gname&amp;orderby=asc">상품명</a></th>
-		<th scope="col"><a href="admin/goods.php?code=list&amp;page=&amp;filed=reg_time&amp;orderby=asc">최초등록일</a></th>
-		<th scope="col"><a href="admin/goods.php?code=list&amp;page=&amp;filed=isopen&amp;orderby=asc">진열</a></th>
-		<th scope="col" colspan="4" class="th_bg">가격정보</th>
-		<th scope="col" rowspan="2"><a href="admin/goods.php?code=list&amp;page=&amp;filed=rank&amp;orderby=asc">순위</a></th>
-		<th scope="col" rowspan="2">관리</th>
-	</tr>
-	<tr class="rows">
-		<th scope="col"><a href="admin/goods.php?code=list&amp;page=&amp;filed=mb_id&amp;orderby=asc">업체코드</a></th>
-		<th scope="col">공급사명</th>
-		<th scope="col">카테고리</th>
-		<th scope="col"><a href="admin/goods.php?code=list&amp;page=&amp;filed=update_time&amp;orderby=asc">최근수정일</a></th>
-		<th scope="col"><a href="admin/goods.php?code=list&amp;page=&amp;filed=stock_qty&amp;orderby=asc">재고</a></th>
-		<th scope="col" class="th_bg"><a href="admin/goods.php?code=list&amp;page=&amp;filed=normal_price&amp;orderby=asc">시중가</a></th>
-		<th scope="col" class="th_bg"><a href="admin/goods.php?code=list&amp;page=&amp;filed=supply_price&amp;orderby=asc">공급가</a></th>
-		<th scope="col" class="th_bg"><a href="admin/goods.php?code=list&amp;page=&amp;filed=goods_price&amp;orderby=asc">판매가</a></th>
-		<th scope="col" class="th_bg"><a href="admin/goods.php?code=list&amp;page=&amp;filed=gpoint&amp;orderby=asc">포인트</a></th>
+                    <th class="apm-th-ck"></th>
+                    <th class="col-num" style="width:64px;">ID</th>
+                    <th style="width:56px;">이미지</th>
+                    <th>상품명</th>
+                    <th style="width:120px;">카테고리</th>
+                    <th style="width:90px;">판매가</th>
+                    <th style="width:70px;">재고</th>
+                    <th style="width:140px;">플래그</th>
+                    <th style="width:100px;">등록일</th>
+                    <th style="width:88px;">진열</th>
+                    <th style="width:128px;">관리</th>
 	</tr>
 	</thead>
-	<tbody>
-		<tr class="list0">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[0]" value="13">
-			<input type="checkbox" name="chk[]" value="0">
-		</td>
-		<td rowspan="2">13</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=13" target="_blank"><img src="./전체상품관리_files/thumb-L1HcL19cWvrb9W1DvdDN46aaTm9BTh_40x40.jpg" width="40" height="40"></a></td>
-		<td>1735175576</td>
-		<td colspan="2" class="tal">테스트 상품3</td>
-		<td>24-12-26</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[0]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=13&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list0 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">가전/디지털/컴퓨터 &gt; 노트북/PC</span></td>
-		<td class="fc_00f">24-12-26</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list1">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[1]" value="12">
-			<input type="checkbox" name="chk[]" value="1">
-		</td>
-		<td rowspan="2">12</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=12" target="_blank"><img src="./전체상품관리_files/thumb-12_Mldks366mBjnWJd2fh4qlnX491lr3K_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045860</td>
-		<td colspan="2" class="tal">테스트 상품 - 플라워 프린팅 플라운스 원피스 F7093  287</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">684,000</td>
-		<td rowspan="2" class="tar">492,480</td>
-		<td rowspan="2" class="tar">615,600</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[1]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=12&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list1 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span> 외 1건</td>
-		<td class="fc_00f">24-10-08</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list0">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[2]" value="11">
-			<input type="checkbox" name="chk[]" value="2">
-		</td>
-		<td rowspan="2">11</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=11" target="_blank"><img src="./전체상품관리_files/thumb-11_SRBXGgqj9P8AftNpfQyHedUUk4KzAf_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045859</td>
-		<td colspan="2" class="tal">테스트 상품 스몰 체리 롱 슬리브 티셔츠</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">140,000</td>
-		<td rowspan="2" class="tar">71,200</td>
-		<td rowspan="2" class="tar">89,000</td>
-		<td rowspan="2" class="tar">4,450</td>
-		<td rowspan="2"><input type="text" name="rank[2]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=11&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list0 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span></td>
-		<td class="fc_00f">24-12-04</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list1">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[3]" value="10">
-			<input type="checkbox" name="chk[]" value="3">
-		</td>
-		<td rowspan="2">10</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=10" target="_blank"><img src="./전체상품관리_files/thumb-10_37tXzNudBWjLx9cZWEFbE3R5PSbZUm_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045858</td>
-		<td colspan="2" class="tal">테스트 플랫 카라 골지 니트 (GBSKN045P)</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">70,000</td>
-		<td rowspan="2" class="tar">28,000</td>
-		<td rowspan="2" class="tar">35,000</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[3]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=10&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list1 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span></td>
-		<td class="fc_00f">24-12-04</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list0">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[4]" value="9">
-			<input type="checkbox" name="chk[]" value="4">
-		</td>
-		<td rowspan="2">9</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=9" target="_blank"><img src="./전체상품관리_files/thumb-9_4_37tXzNudBWjLx9cZWEFbE3R5PSbZUm_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045857</td>
-		<td colspan="2" class="tal">테스트 플랫 카라 골지 니트 (GBSKN045P)</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">70,000</td>
-		<td rowspan="2" class="tar">28,000</td>
-		<td rowspan="2" class="tar">35,000</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[4]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=9&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list0 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span></td>
-		<td class="fc_00f">24-09-11</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list1">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[5]" value="8">
-			<input type="checkbox" name="chk[]" value="5">
-		</td>
-		<td rowspan="2">8</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=8" target="_blank"><img src="./전체상품관리_files/thumb-8_5_SRBXGgqj9P8AftNpfQyHedUUk4KzAf_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045856</td>
-		<td colspan="2" class="tal">테스트 상품 스몰 체리 롱 슬리브 티셔츠</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">140,000</td>
-		<td rowspan="2" class="tar">71,200</td>
-		<td rowspan="2" class="tar">89,000</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[5]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=8&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list1 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span></td>
-		<td class="fc_00f">24-09-11</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list0">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[6]" value="7">
-			<input type="checkbox" name="chk[]" value="6">
-		</td>
-		<td rowspan="2">7</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=7" target="_blank"><img src="./전체상품관리_files/thumb-7_6_Mldks366mBjnWJd2fh4qlnX491lr3K_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045855</td>
-		<td colspan="2" class="tal">테스트 상품 - 플라워 프린팅 플라운스 원피스 F7093  287</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">684,000</td>
-		<td rowspan="2" class="tar">492,480</td>
-		<td rowspan="2" class="tar">615,600</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[6]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=7&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list0 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span> 외 1건</td>
-		<td class="fc_00f">24-09-11</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list1">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[7]" value="6">
-			<input type="checkbox" name="chk[]" value="7">
-		</td>
-		<td rowspan="2">6</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=6" target="_blank"><img src="./전체상품관리_files/thumb-6_Mldks366mBjnWJd2fh4qlnX491lr3K_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045851</td>
-		<td colspan="2" class="tal">테스트 상품 - 플라워 프린팅 플라운스 원피스 F7093  287</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">684,000</td>
-		<td rowspan="2" class="tar">492,480</td>
-		<td rowspan="2" class="tar">615,600</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[7]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=6&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list1 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span> 외 1건</td>
-		<td class="fc_00f">24-09-11</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list0">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[8]" value="5">
-			<input type="checkbox" name="chk[]" value="8">
-		</td>
-		<td rowspan="2">5</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=5" target="_blank"><img src="./전체상품관리_files/thumb-5_SRBXGgqj9P8AftNpfQyHedUUk4KzAf_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045850</td>
-		<td colspan="2" class="tal">테스트 상품 스몰 체리 롱 슬리브 티셔츠</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">140,000</td>
-		<td rowspan="2" class="tar">71,200</td>
-		<td rowspan="2" class="tar">89,000</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[8]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=5&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list0 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span></td>
-		<td class="fc_00f">24-09-11</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list1">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[9]" value="4">
-			<input type="checkbox" name="chk[]" value="9">
-		</td>
-		<td rowspan="2">4</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=4" target="_blank"><img src="./전체상품관리_files/thumb-4_37tXzNudBWjLx9cZWEFbE3R5PSbZUm_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045849</td>
-		<td colspan="2" class="tal">테스트 플랫 카라 골지 니트 (GBSKN045P)</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">70,000</td>
-		<td rowspan="2" class="tar">28,000</td>
-		<td rowspan="2" class="tar">35,000</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[9]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=4&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list1 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span></td>
-		<td class="fc_00f">24-09-11</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list0">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[10]" value="3">
-			<input type="checkbox" name="chk[]" value="10">
-		</td>
-		<td rowspan="2">3</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=3" target="_blank"><img src="./전체상품관리_files/thumb-37tXzNudBWjLx9cZWEFbE3R5PSbZUm_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045737</td>
-		<td colspan="2" class="tal">테스트 플랫 카라 골지 니트 (GBSKN045P)</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">70,000</td>
-		<td rowspan="2" class="tar">28,000</td>
-		<td rowspan="2" class="tar">35,000</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[10]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=3&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list0 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span></td>
-		<td class="fc_00f">24-09-11</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list1">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[11]" value="2">
-			<input type="checkbox" name="chk[]" value="11">
-		</td>
-		<td rowspan="2">2</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=2" target="_blank"><img src="./전체상품관리_files/thumb-SRBXGgqj9P8AftNpfQyHedUUk4KzAf_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726045193</td>
-		<td colspan="2" class="tal">테스트 상품 스몰 체리 롱 슬리브 티셔츠</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">140,000</td>
-		<td rowspan="2" class="tar">71,200</td>
-		<td rowspan="2" class="tar">89,000</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[11]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=2&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list1 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span></td>
-		<td class="fc_00f">24-12-04</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
-		<tr class="list0">
-		<td rowspan="2">
-			<input type="hidden" name="gs_id[12]" value="1">
-			<input type="checkbox" name="chk[]" value="12">
-		</td>
-		<td rowspan="2">1</td>
-		<td rowspan="2"><a href="shop/view.php?index_no=1" target="_blank"><img src="./전체상품관리_files/thumb-Mldks366mBjnWJd2fh4qlnX491lr3K_40x40.jpg" width="40" height="40"></a></td>
-		<td>1726043335</td>
-		<td colspan="2" class="tal">테스트 상품 - 플라워 프린팅 플라운스 원피스 F7093  287</td>
-		<td>24-09-11</td>
-		<td>진열</td>
-		<td rowspan="2" class="tar">684,000</td>
-		<td rowspan="2" class="tar">492,480</td>
-		<td rowspan="2" class="tar">615,600</td>
-		<td rowspan="2" class="tar">0</td>
-		<td rowspan="2"><input type="text" name="rank[12]" value="0" class="frm_input"></td>
-		<td rowspan="2"><a href="admin/goods.php?code=form&amp;w=u&amp;gs_id=1&amp;page=1&amp;bak=list" class="btn_small">수정</a></td>
-	</tr>
-	<tr class="list0 rows">
-		<td class="fc_00f">admin</td>
-		<td class="tal txt_succeed">샘플샵</td>
-		<td class="tal txt_succeed"><span class="fsitem">패션의류/잡화/뷰티</span> 외 1건</td>
-		<td class="fc_00f">24-09-11</td>
-		<td><span class="txt_false">무제한</span></td>
-	</tr>
+            <tbody id="apm_tbody">
+                <tr><td colspan="11" class="apm-empty">불러오는 중…</td></tr>
 		</tbody>
 	</table>
 </div>
-<div class="local_frm02">
-	<input type="submit" name="act_button" value="선택삭제" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<input type="submit" name="act_button" value="선택순위수정" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<input type="submit" name="act_button" value="선택상품복사" class="btn_lsmall bx-white" onclick="document.pressed=this.value">
-<a href="admin/goods/goods_list_excel.php?code=list" class="btn_lsmall bx-white"><i class="fa fa-file-excel-o"></i> 엑셀저장</a>
-<a href="admin/goods.php?code=form" class="fr btn_lsmall green"><i class="ionicons ion-android-add"></i> 상품등록</a></div>
-</form>
 
+    <div class="apm-pager" id="apm_pager"></div>
+</div>
+
+<style>
+.apm-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.apm-head h1{margin:0 0 4px;font-size:1.35rem;}
+.apm-desc{margin:0;color:#64748b;font-size:.9rem;line-height:1.45;max-width:520px;}
+.apm-head-actions{display:flex;align-items:center;gap:10px;}
+.apm-tips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.apm-tips span{background:#ecfdf5;color:#047857;border-radius:999px;padding:4px 10px;font-size:.78rem;}
+.apm-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;}
+.apm-search{flex:1;min-width:160px;max-width:280px;}
+.apm-select{width:auto;min-width:120px;}
+.apm-count{color:#94a3b8;font-size:.85rem;margin-left:auto;}
+.apm-toolbar .btn_ssmall,
+.apm-toolbar .btn_small,
+.apm-toolbar .btn_lsmall,
+.apm-toolbar .btn_medium,
+.apm-toolbar .btn_large,
+.s_wrap.apm .apm-toolbar .btn_ssmall,
+.s_wrap.apm .apm-toolbar .btn_small,
+.s_wrap.apm .apm-toolbar .btn_lsmall,
+.s_wrap.apm .apm-toolbar .btn_medium,
+.s_wrap.apm .apm-toolbar .btn_large,
+#wrapper .apm .apm-toolbar .btn_ssmall,
+#wrapper .apm .apm-toolbar .btn_small,
+#wrapper .apm .apm-toolbar .btn_lsmall,
+#wrapper .apm .apm-toolbar .btn_medium,
+#wrapper .apm .apm-toolbar .btn_large{
+  background:#c33f3f !important;
+  border:1px solid #c33f3f !important;
+  color:#fff !important;
+  box-shadow:none !important;
+  margin-left:0 !important;
+}
+.apm-toolbar .btn_ssmall:hover,
+.apm-toolbar .btn_small:hover,
+.apm-toolbar .btn_lsmall:hover,
+.apm-toolbar .btn_medium:hover,
+.apm-toolbar .btn_large:hover,
+.s_wrap.apm .apm-toolbar .btn_medium:hover,
+#wrapper .apm .apm-toolbar .btn_medium:hover{
+  background:#a83232 !important;
+  border-color:#a83232 !important;
+  color:#fff !important;
+  filter:none !important;
+}
+.apm-bulk{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  margin-bottom:10px;
+  width:100%;
+  margin-left:18px;
+  box-sizing:border-box;
+  padding-right:18px;
+}
+.apm-bulk-register{
+  margin-left:auto !important;
+}
+.apm-bulk .btn_small,
+.s_wrap.apm .apm-bulk .btn_small,
+#wrapper .apm .apm-bulk .btn_small,
+.apm-bulk .apm-bulk-register,
+.s_wrap.apm .apm-bulk .apm-bulk-register,
+#wrapper .apm .apm-bulk .apm-bulk-register{
+  margin-left:0 !important;
+  margin-right:0 !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+  padding:0.35rem 0.75rem !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  font-weight:600 !important;
+  filter:none !important;
+  gap:5px !important;
+}
+.apm-bulk .apm-bulk-btn i,
+.apm-bulk .apm-bulk-register i{
+  font-size:12px;
+  line-height:1;
+}
+.apm-bulk .apm-bulk-register,
+.s_wrap.apm .apm-bulk .apm-bulk-register,
+#wrapper .apm .apm-bulk .apm-bulk-register{
+  margin-left:auto !important;
+  background:#289f47 !important;
+  border:1px solid #2e94a4 !important;
+  color:#fff !important;
+  text-decoration:none !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:6px !important;
+}
+.apm-bulk .apm-bulk-register:hover,
+.s_wrap.apm .apm-bulk .apm-bulk-register:hover{
+  background:#218a3c !important;
+  border-color:#267f8c !important;
+  color:#fff !important;
+}
+.apm-bulk .apm-bulk-btn--active,
+.s_wrap.apm .apm-bulk .apm-bulk-btn--active,
+#wrapper .apm .apm-bulk .apm-bulk-btn--active{
+  background:#fff !important;
+  border:1px solid #2563eb !important;
+  color:#2563eb !important;
+}
+.apm-bulk .apm-bulk-btn--active:hover,
+.s_wrap.apm .apm-bulk .apm-bulk-btn--active:hover{
+  background:#eff6ff !important;
+  border-color:#2563eb !important;
+  color:#1d4ed8 !important;
+}
+.apm-bulk .apm-bulk-btn--hidden,
+.s_wrap.apm .apm-bulk .apm-bulk-btn--hidden,
+#wrapper .apm .apm-bulk .apm-bulk-btn--hidden{
+  background:#64748b !important;
+  border:1px solid #64748b !important;
+  color:#fff !important;
+}
+.apm-bulk .apm-bulk-btn--hidden:hover,
+.s_wrap.apm .apm-bulk .apm-bulk-btn--hidden:hover{
+  background:#475569 !important;
+  border-color:#475569 !important;
+  color:#fff !important;
+}
+.apm-bulk .apm-bulk-btn--delete,
+.s_wrap.apm .apm-bulk .apm-bulk-btn--delete,
+#wrapper .apm .apm-bulk .apm-bulk-btn--delete{
+  background:#c33f3f !important;
+  border:1px solid #c33f3f !important;
+  color:#fff !important;
+}
+.apm-bulk .apm-bulk-btn--delete:hover,
+.s_wrap.apm .apm-bulk .apm-bulk-btn--delete:hover{
+  background:#a83232 !important;
+  border-color:#a83232 !important;
+  color:#fff !important;
+}
+.apm-check{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;color:#475569;cursor:pointer;user-select:none;margin:0;}
+.apm-check--solo{justify-content:center;gap:0;}
+.apm-ck{position:absolute;opacity:0;width:0;height:0;margin:0;pointer-events:none;}
+.apm-ck-ui{
+  position:relative;
+  width:18px;height:18px;flex:0 0 18px;
+  border:1.5px solid #94a3b8;
+  background:#fff;
+  box-sizing:border-box;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.apm-ck-ui::after{
+  content:"";position:absolute;left:5px;top:1px;
+  width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;
+  transform:rotate(45deg) scale(0);transition:transform .12s ease;
+}
+.apm-ck:focus-visible + .apm-ck-ui{box-shadow:0 0 0 3px rgba(207,68,68,.22);border-color:#cf4444;}
+.apm-ck:checked + .apm-ck-ui{background:#cf4444;border-color:#cf4444;}
+.apm-ck:checked + .apm-ck-ui::after{transform:rotate(45deg) scale(1);}
+.apm-check:hover .apm-ck-ui{border-color:#cf4444;}
+.apm-ck-text{line-height:1;}
+.apm-table-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:auto;}
+.apm-table{width:100%;border-collapse:collapse;font-size:.88rem;table-layout:fixed;}
+.apm-table th{background:#f8fafc;color:#475569;font-weight:600;padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:left;white-space:nowrap;height:40px;box-sizing:border-box;}
+.apm-table th.col-num,.apm-table td.col-num{text-align:center !important;vertical-align:middle !important;}
+.apm-table th.apm-th-ck,.apm-table td.apm-td-ck{width:44px;text-align:center;padding-left:10px;padding-right:6px;}
+.apm-table td{
+  padding:6px 8px;
+  border-bottom:1px solid #f1f5f9;
+  vertical-align:middle;
+  color:#0f172a;
+  line-height:1.25;
+  height:56px;
+  box-sizing:border-box;
+}
+.apm-table tr:hover td{background:#f8fafc;}
+.apm-thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;background:#f1f5f9;display:block;}
+.apm-name{font-weight:600;color:#0f172a;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.apm-badges{display:flex;flex-wrap:nowrap;gap:3px;overflow:hidden;}
+.apm-date{font-size:.8rem;color:#64748b;white-space:nowrap;}
+.apm-badge{display:inline-block;font-size:.68rem;padding:2px 6px;border-radius:4px;font-weight:600;line-height:1.2;}
+.apm-badge--best{background:#fef3c7;color:#b45309;}
+.apm-badge--new{background:#dbeafe;color:#1d4ed8;}
+.apm-badge--sale{background:#fee2e2;color:#b91c1c;}
+.apm-badge--rec{background:#ecfdf5;color:#047857;}
+.apm-badge--pop{background:#fce7f3;color:#be185d;}
+.apm-on{color:#047857;font-weight:600;}
+.apm-off{color:#94a3b8;}
+.apm-status{
+  display:inline-block;
+  font-size:.75rem;
+  font-weight:700;
+  line-height:1;
+  padding:5px 8px;
+  border-radius:999px;
+  border:1px solid transparent;
+  white-space:nowrap;
+}
+.apm-status--on{
+  color:#047857;
+  background:#ecfdf5;
+  border-color:#a7f3d0;
+}
+.apm-status--off{
+  color:#64748b;
+  background:#f1f5f9;
+  border-color:#cbd5e1;
+}
+.apm-empty{text-align:center;padding:36px 12px;color:#94a3b8;height:auto !important;}
+.apm-pager{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px;}
+.apm-pager button{min-width:36px;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-size:.85rem;color:#334155;}
+.apm-pager button.is-on{background:#0f766e;color:#fff;border-color:#0f766e;}
+.apm-pager button:disabled{opacity:.4;cursor:default;}
+.apm-table td.apm-td-actions{width:128px;white-space:nowrap;}
+.apm .apm-actions,
+.s_wrap.apm .apm-actions{
+  display:inline-flex !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  gap:6px !important;
+  height:28px !important;
+  line-height:28px !important;
+  margin:0 !important;
+  padding:0 !important;
+  vertical-align:middle;
+}
+.apm .apm-actions .btn_small,
+.apm .apm-actions a.btn_small,
+.s_wrap.apm .apm-actions .btn_small,
+.s_wrap.apm .apm-actions a.btn_small,
+#wrapper .apm .apm-actions .btn_small,
+#wrapper .apm .apm-actions a.btn_small{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  height:28px !important;
+  min-height:28px !important;
+  max-height:28px !important;
+  line-height:1 !important;
+  padding:0 10px !important;
+  margin:0 !important;
+  box-sizing:border-box !important;
+  font-size:12px !important;
+  font-weight:600 !important;
+  white-space:nowrap !important;
+  border-radius:4px !important;
+  box-shadow:none !important;
+  background:#fff !important;
+  text-decoration:none !important;
+  filter:none !important;
+  gap:4px !important;
+}
+.apm .apm-actions .btn_small i,
+.s_wrap.apm .apm-actions .btn_small i{
+  font-size:11px;
+  line-height:1;
+}
+.apm .apm-actions .apm-btn-edit,
+.s_wrap.apm .apm-actions .apm-btn-edit,
+#wrapper .apm .apm-actions .apm-btn-edit{
+  color:#2563eb !important;
+  border:1px solid #2563eb !important;
+  background:#fff !important;
+}
+.apm .apm-actions .apm-btn-edit:hover,
+.s_wrap.apm .apm-actions .apm-btn-edit:hover{
+  background:#eff6ff !important;
+  color:#1d4ed8 !important;
+}
+.apm .apm-actions .apm-btn-hide,
+.s_wrap.apm .apm-actions .apm-btn-hide,
+#wrapper .apm .apm-actions .apm-btn-hide{
+  color:#64748b !important;
+  border:1px solid #94a3b8 !important;
+  background:#fff !important;
+}
+.apm .apm-actions .apm-btn-hide:hover,
+.s_wrap.apm .apm-actions .apm-btn-hide:hover{
+  background:#f8fafc !important;
+  color:#475569 !important;
+}
+.apm .apm-actions .apm-btn-show,
+.s_wrap.apm .apm-actions .apm-btn-show,
+#wrapper .apm .apm-actions .apm-btn-show{
+  color:#059669 !important;
+  border:1px solid #059669 !important;
+  background:#fff !important;
+}
+.apm .apm-actions .apm-btn-show:hover,
+.s_wrap.apm .apm-actions .apm-btn-show:hover{
+  background:#ecfdf5 !important;
+  color:#047857 !important;
+}</style>
 
 <script>
-function fgoodslist_submit(f)
-{
-    if(!is_checked("chk[]")) {
-        alert(document.pressed+" 하실 항목을 하나 이상 선택하세요.");
-        return false;
-    }
+(function ($) {
+    var page = 1, pageSize = 30, total = 0;
+    var listUrl = '@Url.Action("AdminProductListJson", "AdminShop")';
+    var delUrl = '@Url.Action("AdminProductDeleteAjax", "AdminShop")';
+    var activeUrl = '@Url.Action("AdminProductSetActiveAjax", "AdminShop")';
+    var catUrl = '@Url.Action("CatalogCategoriesJson", "AdminShop")';
+    var editBase = '@Url.Action("Index", "Product_Management", new { page = "RegisterProduct" })';
+    // onerror용: 작은 회색 PNG (따옴표 없는 data URI — SVG xmlns 따옴표로 JS 깨짐 방지)
+    var ph = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABYCAQAAAAlp99TAAAAPElEQVR42u3OMQEAAAjDMMC/5+ECfQYkS5YsWbJkyZIlS5YsWbJkyZIlS5YsWbJkyZIlS5YsWbJkyZIlS5YsWbL0syfYAAGPjqGmAAAAAElFTkSuQmCC';
 
-    if(document.pressed == "선택삭제") {
-        if(!confirm("선택한 자료를 정말 삭제하시겠습니까?")) {
-            return false;
+    function money(n) {
+        return (Number(n) || 0).toLocaleString() + '원';
+    }
+    function fmtDate(v) {
+        if (v == null || v === '') return '-';
+        var d = null;
+        if (v instanceof Date) {
+            d = v;
+        } else if (typeof v === 'number' && isFinite(v)) {
+            d = new Date(v < 1e12 ? v * 1000 : v);
+        } else {
+            var s = String(v).trim();
+            var m = /\/Date\((-?\d+)(?:[+-]\d+)?\)\//.exec(s);
+            if (m) {
+                var n = Number(m[1]);
+                d = new Date(Math.abs(n) < 1e12 ? n * 1000 : n);
+            } else {
+                // ISO 또는 "yyyy-MM-dd HH:mm:ss"
+                d = new Date(s.replace(' ', 'T'));
+                if (isNaN(d.getTime()) && /^\d{4}-\d{2}-\d{2}/.test(s)) {
+                    var p = s.replace('T', ' ').substring(0, 16);
+                    return p.length >= 16 ? p.replace('T', ' ') : s.substring(0, 10);
+                }
+            }
         }
+        if (!d || isNaN(d.getTime())) return '-';
+        function pad(n) { return n < 10 ? '0' + n : String(n); }
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+            + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     }
-
-    return true;
-}
-
-$(function(){
-	// 날짜 검색 : TODAY MAX값으로 인식 (maxDate: "+0d")를 삭제하면 MAX값 해제
-	$("#fr_date,#to_date").datepicker({ changeMonth: true, changeYear: true, dateFormat: "yy-mm-dd", showButtonPanel: true, yearRange: "c-99:c+99", maxDate: "+0d" });
-});
+    function esc(s) {
+        return $('<div/>').text(s == null ? '' : String(s)).html();
+    }
+    function escAttr(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;');
+    }
+    function selectedIds() {
+        return $('#apm_tbody input.apm-row-ck:checked').map(function () { return $(this).val(); }).get();
+    }
+    function badges(p) {
+        var h = '';
+        if (p.is_best) h += '<span class="apm-badge apm-badge--best">BEST</span>';
+        if (p.is_new) h += '<span class="apm-badge apm-badge--new">NEW</span>';
+        if (p.is_sale) h += '<span class="apm-badge apm-badge--sale">SALE</span>';
+        if (p.is_recommend) h += '<span class="apm-badge apm-badge--rec">추천</span>';
+        if (p.is_popular) h += '<span class="apm-badge apm-badge--pop">인기</span>';
+        return h || '<span class="apm-off">-</span>';
+    }
+    function loadCategories() {
+        $.getJSON(catUrl).done(function (r) {
+            if (!r || !r.ok || !r.categories) return;
+            var $sel = $('#apm_category');
+            (r.categories || []).forEach(function (c) {
+                var indent = '';
+                for (var i = 1; i < (c.depth || 1); i++) indent += '· ';
+                $sel.append($('<option/>').val(c.id).text(indent + (c.name || '')));
+            });
+        });
+    }
+    function renderPager() {
+        var pages = Math.max(1, Math.ceil(total / pageSize));
+        var $p = $('#apm_pager').empty();
+        if (pages <= 1) return;
+        var btn = function (label, p, disabled, on) {
+            var $b = $('<button type="button"/>').text(label);
+            if (on) $b.addClass('is-on');
+            if (disabled) $b.prop('disabled', true);
+            else $b.on('click', function () { page = p; loadList(); });
+            $p.append($b);
+        };
+        btn('‹', Math.max(1, page - 1), page <= 1, false);
+        var start = Math.max(1, page - 2), end = Math.min(pages, start + 4);
+        start = Math.max(1, end - 4);
+        for (var i = start; i <= end; i++) btn(String(i), i, false, i === page);
+        btn('›', Math.min(pages, page + 1), page >= pages, false);
+    }
+    function loadList() {
+        $('#apm_tbody').html('<tr><td colspan="11" class="apm-empty">불러오는 중…</td></tr>');
+        $('#apm_check_all').prop('checked', false);
+        $.getJSON(listUrl, {
+            q: $('#apm_q').val(),
+            status: $('#apm_status').val(),
+            categoryId: $('#apm_category').val() || null,
+            page: page,
+            pageSize: pageSize
+        }).done(function (r) {
+            if (!r || !r.ok) {
+                $('#apm_tbody').html('<tr><td colspan="11" class="apm-empty">' + esc((r && r.message) || '목록을 불러오지 못했습니다.') + '</td></tr>');
+                return;
+            }
+            total = r.total || 0;
+            $('#apm_count').text('총 ' + total.toLocaleString() + '건');
+            var items = r.items || [];
+            if (!items.length) {
+                $('#apm_tbody').html('<tr><td colspan="11" class="apm-empty">상품이 없습니다.</td></tr>');
+                renderPager();
+                return;
+            }
+            var html = '';
+            items.forEach(function (p) {
+                var img = p.image_url || ph;
+                var editUrl = editBase + (editBase.indexOf('?') >= 0 ? '&' : '?') + 'productId=' + encodeURIComponent(p.id);
+                html += '<tr data-id="' + p.id + '">' +
+                    '<td class="apm-td-ck"><label class="apm-check apm-check--solo">' +
+                    '<input type="checkbox" class="apm-ck apm-row-ck" value="' + p.id + '" />' +
+                    '<span class="apm-ck-ui" aria-hidden="true"></span>' +
+                    '</label></td>' +
+                    '<td class="col-num">' + p.id + '</td>' +
+                    '<td><img class="apm-thumb" src="' + escAttr(img) + '" alt="" data-ph="1" /></td>' +
+                    '<td><div class="apm-name">' + esc(p.name) + '</div></td>' +
+                    '<td>' + esc(p.category_name || '-') + '</td>' +
+                    '<td>' + money(p.sale_price) + '</td>' +
+                    '<td>' + (p.stock != null ? p.stock : 0) + '</td>' +
+                    '<td><div class="apm-badges">' + badges(p) + '</div></td>' +
+                    '<td class="apm-date">' + fmtDate(p.created_at) + '</td>' +
+                    '<td><span class="apm-status ' + (p.is_active ? 'apm-status--on' : 'apm-status--off') + '">' + (p.is_active ? '진열상태' : '숨김상태') + '</span></td>' +
+                    '<td class="apm-td-actions"><div class="apm-actions">' +
+                    '<a class="btn_small apm-btn-edit" href="' + editUrl + '">수정</a>' +
+                    '<button type="button" class="btn_small ' + (p.is_active ? 'apm-btn-hide' : 'apm-btn-show') + ' apm-toggle" data-id="' + p.id + '" data-active="' + (p.is_active ? '0' : '1') + '">' +
+                    (p.is_active ? '<i class="fas fa-eye-slash"></i> 숨김' : '<i class="fas fa-eye"></i> 진열') + '</button>' +
+                    '</div></td></tr>';
+            });
+            $('#apm_tbody').html(html);
+            $('#apm_tbody img[data-ph]').on('error', function () { this.onerror = null; this.src = ph; });
+            renderPager();
+        }).fail(function () {
+            $('#apm_tbody').html('<tr><td colspan="11" class="apm-empty">요청 실패</td></tr>');
+        });
+    }
+    function bulkActive(on) {
+        var ids = selectedIds();
+        if (!ids.length) { alert('상품을 선택해 주세요.'); return; }
+        $.post(activeUrl, { ids: ids.join(','), active: on ? 'true' : 'false' }).done(function (r) {
+            alert((r && r.message) || (r && r.ok ? '반영되었습니다.' : '실패'));
+            if (r && r.ok) loadList();
+        });
+    }
+    $('#apm_btn_search').on('click', function () { page = 1; loadList(); });
+    $('#apm_q').on('keydown', function (e) { if (e.keyCode === 13) { page = 1; loadList(); } });
+    $('#apm_status, #apm_category').on('change', function () { page = 1; loadList(); });
+    $('#apm_check_all').on('change', function () {
+        $('#apm_tbody .apm-row-ck').prop('checked', this.checked);
+    });
+    $('#apm_bulk_active').on('click', function () { bulkActive(true); });
+    $('#apm_bulk_hidden').on('click', function () { bulkActive(false); });
+    $('#apm_bulk_delete').on('click', function () {
+        var ids = selectedIds();
+        if (!ids.length) { alert('상품을 선택해 주세요.'); return; }
+        if (!confirm(ids.length + '건을 삭제할까요?')) return;
+        $.post(delUrl, { ids: ids.join(',') }).done(function (r) {
+            alert((r && r.message) || (r && r.ok ? '삭제되었습니다.' : '실패'));
+            if (r && r.ok) loadList();
+        });
+    });
+    $(document).on('click', '.apm-toggle', function () {
+        var id = $(this).data('id');
+        var active = String($(this).data('active'));
+        $.post(activeUrl, { ids: String(id), active: active }).done(function (r) {
+            if (r && r.ok) loadList();
+            else alert((r && r.message) || '실패');
+        });
+    });
+    loadCategories();
+    loadList();
+})(jQuery);
 </script>
-</div>
